@@ -162,6 +162,212 @@ for (const pauseOnPipClose of [true, false]) {
   });
 }
 
+test("Bilibili Document PiP keeps the player video in place and captures its stream", async () => {
+  let pipVideo;
+  let appendedVideo;
+  let streamStopped = false;
+  let sourcePlayCalls = 0;
+  let sourcePauseCalls = 0;
+  let pipPlayCalls = 0;
+  let pipPauseCalls = 0;
+  let now = 0;
+  let pipAudioStartCalls = 0;
+  const stream = {
+    getTracks: () => [{ stop: () => (streamStopped = true) }],
+  };
+  const videoDocument = {
+    createElement: () => ({ style: {}, setAttribute() {}, remove() {} }),
+  };
+  const parent = {
+    isConnected: true,
+    insertBefore() {},
+  };
+  const video = {
+    ownerDocument: videoDocument,
+    parentNode: parent,
+    nextSibling: null,
+    isConnected: true,
+    paused: false,
+    ended: false,
+    controls: true,
+    playbackRate: 1,
+    style: { cssText: "object-fit: contain" },
+    getBoundingClientRect: () => ({ width: 640, height: 360 }),
+    captureStream: () => stream,
+    play: async () => {
+      sourcePlayCalls++;
+    },
+    pause: () => {
+      sourcePauseCalls++;
+    },
+  };
+  const pipDocument = {
+    createElement() {
+      return {
+        muted: false,
+        defaultMuted: false,
+        playsInline: false,
+        autoplay: false,
+        srcObject: null,
+        paused: false,
+        ended: false,
+        readyState: 2,
+        currentTime: 10,
+        requestVideoFrameCallback: () => 1,
+        cancelVideoFrameCallback() {},
+        play: async () => {
+          pipPlayCalls++;
+        },
+        pause() {
+          pipPauseCalls++;
+        },
+      };
+    },
+    head: { replaceChildren() {} },
+    body: { append() {} },
+  };
+  const pipWindow = {
+    closed: true,
+    document: pipDocument,
+    addEventListener() {},
+  };
+  const pipUi = {
+    get video() {
+      return pipVideo;
+    },
+    setVideo(nextVideo) {
+      pipVideo = nextVideo;
+    },
+    screen: {
+      append(nextVideo) {
+        appendedVideo = nextVideo;
+      },
+    },
+    dispose() {},
+  };
+  const state = {
+    pauseOnPipClose: false,
+    pipSession: { phase: "active", window: pipWindow, ui: pipUi },
+    sourceVideo: video,
+    videoStash: null,
+    subtitlessOn: false,
+    feedbackTimer: 0,
+    nextClickTimer: 0,
+    nextClickPending: false,
+    subtitleObserver: null,
+    subtitleNode: null,
+    subtitleExtract: null,
+    subtitleLines: [],
+    get pipWindow() {
+      return this.pipSession.phase === "waiting" ||
+        this.pipSession.phase === "active"
+        ? this.pipSession.window
+        : null;
+    },
+    get pipUi() {
+      return this.pipSession.phase === "active" ? this.pipSession.ui : null;
+    },
+  };
+  const context = {
+    state,
+    document: videoDocument,
+    location: { hostname: "www.bilibili.com" },
+    console,
+    performance: { now: () => now },
+    HTMLMediaElement: { HAVE_CURRENT_DATA: 2 },
+    window: { clearTimeout() {}, clearInterval() {} },
+    chrome: {
+      runtime: {
+        id: "test-extension",
+        sendMessage: () => Promise.resolve({ ok: true }),
+      },
+    },
+    PipCompanion: {
+      util: { getMessage: (key) => key },
+      site: {
+        isBilibiliHost: (hostname) => hostname.endsWith("bilibili.com"),
+        isBilibiliLiveHost: () => false,
+        isHahowHost: () => false,
+      },
+      ContentPlayback: {
+        cancelNextVideoRequest() {},
+        updatePlaybackUi() {},
+      },
+      ContentVideo: { getDocumentPip: () => null },
+      ContentSubtitles: {
+        prepareNativeSubtitles() {},
+        restoreNativeSubtitleModes() {},
+      },
+      ContentStoryboard: { reset() {} },
+      PipAudio: {
+        start() {
+          pipAudioStartCalls++;
+          return true;
+        },
+        stop() {},
+      },
+    },
+  };
+  const source = readFileSync(
+    new URL("../src/content/pip/lifecycle.ts", import.meta.url),
+    "utf8",
+  ).replace(
+    "  return {\n    bindSourceVideo,",
+    "  globalThis.remountSourceVideoForTest = remountSourceVideo;\n  return {\n    bindSourceVideo,",
+  );
+  vm.runInNewContext(
+    ts.transpileModule(
+      `function initDanmakuInPip() {}\nfunction destroyDanmakuInPip() {}\nfunction toggleFloatingComments() {}\n${source}`,
+      { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
+    ).outputText,
+    context,
+  );
+
+  pipVideo = video;
+  assert.equal(context.remountSourceVideoForTest(), true);
+  assert.notEqual(pipVideo, video);
+  assert.equal(pipVideo.srcObject, stream);
+  assert.equal(appendedVideo, pipVideo);
+  assert.equal(video.parentNode, parent);
+  assert.equal(video.controls, true);
+  assert.equal(video.style.cssText, "object-fit: contain");
+  assert.equal(sourcePauseCalls, 0);
+  assert.equal(sourcePlayCalls, 0);
+  assert.equal(pipAudioStartCalls, 0);
+  pipPlayCalls = 0;
+  now = 3000;
+  assert.equal(
+    context.PipCompanion.ContentPipLifecycle.isPipVideoStalled(),
+    true,
+  );
+  assert.equal(
+    context.PipCompanion.ContentPipLifecycle.recoverStalledPipVideo(),
+    true,
+  );
+  assert.equal(pipPauseCalls, 1);
+  assert.equal(pipPlayCalls, 1);
+  assert.equal(sourcePauseCalls, 0);
+  assert.equal(sourcePlayCalls, 0);
+  await context.PipCompanion.ContentPipLifecycle.closePiP(true, false, false);
+  assert.equal(video.parentNode, parent);
+  assert.equal(sourcePauseCalls, 0);
+  assert.equal(sourcePlayCalls, 0);
+  assert.equal(streamStopped, true);
+
+  video.captureStream = () => null;
+  pipVideo = video;
+  state.pipSession = { phase: "active", window: pipWindow, ui: pipUi };
+  appendedVideo = null;
+  assert.equal(context.remountSourceVideoForTest(), false);
+  assert.equal(pipVideo, video);
+  assert.equal(appendedVideo, null);
+  assert.equal(video.parentNode, parent);
+  assert.equal(video.controls, true);
+  assert.equal(video.style.cssText, "object-fit: contain");
+  assert.equal(sourcePauseCalls, 0);
+  assert.equal(sourcePlayCalls, 0);
+});
+
 test("document PiP closes a window that resolves after a rapid cancel", async () => {
   const messages = [];
   let resolveWindow;
@@ -485,7 +691,11 @@ test("stalled PiP recovery does not overwrite a later seek", async () => {
     },
     PipCompanion: {
       util: { getMessage: (key) => key },
-      site: { isHahowHost: () => false },
+      site: {
+        isBilibiliHost: () => false,
+        isBilibiliLiveHost: () => false,
+        isHahowHost: () => false,
+      },
       ContentPlayback: {
         VOLUME_ICON_PATH: "",
         cancelNextVideoRequest() {},

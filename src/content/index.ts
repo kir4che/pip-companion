@@ -492,8 +492,11 @@ function scanPage() {
         : candidate;
   let video = pipActive && current ? current : found;
   const pipVideoStalled =
-    Boolean(state.pipWindow && state.videoStash && current) &&
-    globalThis.PipCompanion.ContentPipLifecycle.isPipVideoStalled();
+    Boolean(
+      state.pipWindow &&
+      current &&
+      (state.videoStash || (state.pipUi && state.pipUi.video !== current)),
+    ) && globalThis.PipCompanion.ContentPipLifecycle.isPipVideoStalled();
   if (pipActive && current && !current.isConnected) {
     pipSourceRecoveryStartedAt ||= Date.now();
     const container = nativePipSource?.parent ?? state.videoStash?.parent;

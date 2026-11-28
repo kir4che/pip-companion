@@ -19,6 +19,8 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
   const PIP_BOUNDS_SAVE_DEBOUNCE_MS = 1200;
   let cachedPipSize: { width: number; height: number } | null = null;
   let hahowPipStream: MediaStream | null = null;
+  let bilibiliPipStream: MediaStream | null = null;
+  let bilibiliPipSourceVideo: HTMLVideoElement | null = null;
   let nativePipVideo: HTMLVideoElement | null = null;
   let nativePipRequest: Promise<unknown> | null = null;
   let nativePipPlaybackHandler: (() => void) | null = null;
@@ -102,6 +104,14 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     return globalThis.PipCompanion.site.isHahowHost(location.hostname);
   }
 
+  function isBilibiliPage() {
+    const site = globalThis.PipCompanion.site;
+    return (
+      site.isBilibiliHost(location.hostname) ||
+      site.isBilibiliLiveHost(location.hostname)
+    );
+  }
+
   function captureVideoStream(video: HTMLVideoElement): MediaStream | null {
     const captureStream = (
       video as HTMLVideoElement & {
@@ -111,6 +121,18 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     return typeof captureStream === "function"
       ? captureStream.call(video)
       : null;
+  }
+
+  function tryCaptureVideoStream(video: HTMLVideoElement): MediaStream | null {
+    try {
+      return captureVideoStream(video);
+    } catch (err) {
+      console.warn(
+        "[Subtitle PiP] Could not capture Bilibili video stream:",
+        err,
+      );
+      return null;
+    }
   }
 
   function loadCachedPipSize() {
@@ -709,10 +731,48 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     return true;
   }
 
-  function remountSourceVideo() {
-    if (!state.pipUi || !state.sourceVideo) return;
+  function remountSourceVideo(): boolean {
+    if (!state.pipUi || !state.sourceVideo) return true;
     const wasPlaying = !state.sourceVideo.paused;
     globalThis.PipCompanion.ContentSubtitles.prepareNativeSubtitles();
+    if (isBilibiliPage()) {
+      const sourceVideo = state.sourceVideo;
+      const stream =
+        bilibiliPipSourceVideo === sourceVideo
+          ? bilibiliPipStream
+          : tryCaptureVideoStream(sourceVideo);
+      if (!stream) {
+        console.warn(
+          "[Subtitle PiP] Keeping the Bilibili player video in place because its stream cannot be captured.",
+        );
+        return false;
+      }
+
+      if (bilibiliPipSourceVideo !== sourceVideo) {
+        bilibiliPipStream?.getTracks().forEach((track) => track.stop());
+        bilibiliPipStream = stream;
+        bilibiliPipSourceVideo = sourceVideo;
+      }
+
+      let pipVideo = state.pipUi.video;
+      if (pipVideo === sourceVideo) {
+        const pipWindow = state.pipWindow;
+        if (!pipWindow) return false;
+        pipVideo = pipWindow.document.createElement("video");
+        pipVideo.muted = true;
+        pipVideo.defaultMuted = true;
+        pipVideo.playsInline = true;
+        pipVideo.autoplay = true;
+        state.pipUi.setVideo(pipVideo);
+      }
+      if (pipVideo.srcObject !== stream) pipVideo.srcObject = stream;
+      state.pipUi.screen.append(pipVideo);
+      startPipFrameTracking(pipVideo);
+      if (wasPlaying) void pipVideo.play().catch(() => {});
+      else pipVideo.pause();
+      return true;
+    }
+
     const hahowStream =
       isHahowPage() && state.pipUi.video !== state.sourceVideo
         ? (hahowPipStream ?? captureVideoStream(state.sourceVideo))
@@ -732,7 +792,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       );
       startPipFrameTracking(state.pipUi.video);
       if (wasPlaying) void state.pipUi.video.play().catch(() => {});
-      return;
+      return true;
     }
     state.pipUi.setVideo(state.sourceVideo);
     stashSourceVideo();
@@ -742,6 +802,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     globalThis.PipCompanion.PipAudio.start(state.sourceVideo, state.pipWindow);
     startPipFrameTracking(state.sourceVideo);
     if (wasPlaying) void state.sourceVideo.play().catch(() => {});
+    return true;
   }
 
   function showPipWaiting(win: Window) {
@@ -758,14 +819,14 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     root.append(message);
   }
 
-  function mountPipVideo(win: Window, video: HTMLVideoElement) {
+  function mountPipVideo(win: Window, video: HTMLVideoElement): boolean {
     if (video.ownerDocument !== document) {
       void closePiP(true).finally(() =>
         globalThis.PipCompanion.ContentFeedback.showPageToast(
           t("pipEmbeddedVideoRetry"),
         ),
       );
-      return;
+      return true;
     }
     const session = state.pipSession;
     if (
@@ -773,7 +834,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       session.window !== win ||
       state.sourceVideo !== video
     )
-      return;
+      return true;
     if (session.waitTimer !== null) window.clearTimeout(session.waitTimer);
     let pipVideo = video;
     if (isHahowPage()) {
@@ -796,11 +857,12 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     globalThis.PipCompanion.ContentSubtitles.initializeSubtitlesOn();
     state.pipUi?.refreshSubtitleTracks();
     globalThis.PipCompanion.ContentSubtitles.refreshSubtitle(true);
-    remountSourceVideo();
+    if (!remountSourceVideo()) return false;
     initDanmakuInPip(win, video);
     globalThis.PipCompanion.ContentSubtitles.refreshSubtitle(true);
     globalThis.PipCompanion.ContentPlayback.updatePlaybackUi();
     if (!video.paused) resumePlayback();
+    return true;
   }
 
   function releasePipVideo() {
@@ -824,6 +886,9 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     if (pipVideo && pipVideo !== state.sourceVideo) pipVideo.srcObject = null;
     hahowPipStream?.getTracks().forEach((track) => track.stop());
     hahowPipStream = null;
+    bilibiliPipStream?.getTracks().forEach((track) => track.stop());
+    bilibiliPipStream = null;
+    bilibiliPipSourceVideo = null;
     return videoRestored;
   }
 
@@ -974,8 +1039,21 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     if (state.thumbnailPreviewEnabled)
       globalThis.PipCompanion.ContentStoryboard.preload(video);
     if (state.pipWindow) {
-      if (state.pipUi) remountSourceVideo();
-      else mountPipVideo(state.pipWindow, video);
+      if (state.pipUi) {
+        if (!remountSourceVideo()) {
+          void closePiP(true, false, false).finally(() =>
+            globalThis.PipCompanion.ContentFeedback.showPageToast(
+              t("pipCannotOpen"),
+            ),
+          );
+        }
+      } else if (!mountPipVideo(state.pipWindow, video)) {
+        void closePiP(true, false, false).finally(() =>
+          globalThis.PipCompanion.ContentFeedback.showPageToast(
+            t("pipCannotOpen"),
+          ),
+        );
+      }
       globalThis.PipCompanion.ContentPlayback.applyPendingNextPlaybackState(
         video,
       );
@@ -1166,8 +1244,10 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
         { once: true },
       );
 
-      if (state.sourceVideo) mountPipVideo(nextWindow, state.sourceVideo);
-      else {
+      if (state.sourceVideo && !mountPipVideo(nextWindow, state.sourceVideo)) {
+        await closePiP(true, false, false);
+        return { ok: false, message: t("pipCannotOpen") };
+      } else {
         showPipWaiting(nextWindow);
         const waitTimer = window.setTimeout(() => {
           const session = state.pipSession;
