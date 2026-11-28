@@ -55,6 +55,8 @@ for (const pauseOnPipClose of [true, false]) {
     const context = {
       state,
       document: {},
+      location: { hostname: "example.test" },
+      DOMException,
       window: { clearTimeout() {}, clearInterval() {} },
       chrome: {
         runtime: {
@@ -67,6 +69,10 @@ for (const pauseOnPipClose of [true, false]) {
       },
       PipCompanion: {
         util: { getMessage: (key) => key },
+        site: {
+          isBilibiliHost: () => false,
+          isBilibiliLiveHost: () => false,
+        },
         ContentPlayback: { cancelNextVideoRequest() {} },
         ContentVideo: {
           getDocumentPip() {
@@ -366,6 +372,217 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
   assert.equal(video.style.cssText, "object-fit: contain");
   assert.equal(sourcePauseCalls, 0);
   assert.equal(sourcePlayCalls, 0);
+});
+
+test("Bilibili videos in another document still open the custom Document PiP", async () => {
+  let documentPipRequests = 0;
+  let nativePipRequests = 0;
+  let pipVideo;
+  let appendedVideo;
+  const stream = { getTracks: () => [] };
+  const sourceParent = {};
+  const iframeDocument = { pictureInPictureElement: null };
+  const sourceVideo = {
+    ownerDocument: iframeDocument,
+    parentNode: sourceParent,
+    paused: false,
+    ended: false,
+    readyState: 2,
+    currentTime: 10,
+    playbackRate: 1,
+    videoWidth: 640,
+    controls: true,
+    style: { cssText: "object-fit: contain" },
+    getBoundingClientRect: () => ({ width: 640, height: 360 }),
+    captureStream: () => stream,
+    addEventListener() {},
+    removeEventListener() {},
+    play: async () => {},
+    pause() {},
+    requestPictureInPicture: async () => {
+      nativePipRequests++;
+      iframeDocument.pictureInPictureElement = sourceVideo;
+    },
+  };
+  const pipDocument = {
+    head: { replaceChildren() {} },
+    body: { append() {} },
+    createElement() {
+      return {
+        muted: false,
+        defaultMuted: false,
+        playsInline: false,
+        autoplay: false,
+        paused: true,
+        ended: false,
+        readyState: 2,
+        currentTime: 0,
+        srcObject: null,
+        requestVideoFrameCallback: () => 1,
+        cancelVideoFrameCallback() {},
+        play: async function () {
+          this.paused = false;
+        },
+        pause() {
+          this.paused = true;
+        },
+      };
+    },
+  };
+  const pipWindow = {
+    closed: false,
+    document: pipDocument,
+    innerWidth: 640,
+    outerWidth: 640,
+    outerHeight: 360,
+    screenX: 0,
+    screenY: 0,
+    screen: { availWidth: 1920, availHeight: 1080 },
+    addEventListener() {},
+    close() {
+      this.closed = true;
+    },
+  };
+  const pipUi = {
+    get video() {
+      return pipVideo;
+    },
+    setVideo(video) {
+      pipVideo = video;
+    },
+    screen: {
+      append(video) {
+        appendedVideo = video;
+      },
+    },
+    refreshSubtitleTracks() {},
+    setThumbnailPreviewEnabled() {},
+    setDanmakuEnabled() {},
+    dispose() {},
+  };
+  const state = {
+    pipSession: { phase: "closed" },
+    sourceVideo,
+    videoStash: null,
+    subtitlessOn: false,
+    thumbnailPreviewEnabled: false,
+    danmakuEnabled: false,
+    seekSeconds: 5,
+    subtitleTranslationPreferences: {},
+    feedbackTimer: 0,
+    nextClickTimer: 0,
+    nextClickPending: false,
+    subtitleObserver: null,
+    subtitleNode: null,
+    subtitleExtract: null,
+    subtitleLines: [],
+    get pipWindow() {
+      return this.pipSession.phase === "waiting" ||
+        this.pipSession.phase === "active"
+        ? this.pipSession.window
+        : null;
+    },
+    get pipUi() {
+      return this.pipSession.phase === "active" ? this.pipSession.ui : null;
+    },
+  };
+  const noopApi = new Proxy(
+    {},
+    {
+      get: (_target, key) => {
+        if (key === "VOLUME_ICON_PATH" || key === "MUTED_VOLUME_ICON_PATH")
+          return "";
+        if (key === "getCapabilities") return () => ({ danmakuSend: false });
+        return () => {};
+      },
+    },
+  );
+  const pipWindowApi = {
+    requestWindow: async () => {
+      documentPipRequests++;
+      return pipWindow;
+    },
+  };
+  const context = {
+    state,
+    document: {},
+    location: { hostname: "www.bilibili.com" },
+    console,
+    performance: { now: () => 0 },
+    HTMLMediaElement: { HAVE_CURRENT_DATA: 2 },
+    DOMException,
+    window: {
+      clearTimeout() {},
+      clearInterval() {},
+      setTimeout() {
+        return 1;
+      },
+      setInterval() {
+        return 1;
+      },
+    },
+    chrome: {
+      runtime: {
+        id: "test-extension",
+        sendMessage: async () => ({ ok: true }),
+      },
+    },
+    PipCompanion: {
+      util: { getMessage: (key) => key },
+      site: {
+        isBilibiliHost: (hostname) => hostname.endsWith("bilibili.com"),
+        isBilibiliLiveHost: () => false,
+        isHahowHost: () => false,
+        isTwitchHost: () => false,
+        isBahamutHost: () => false,
+      },
+      ContentPlayback: noopApi,
+      ContentVideo: { getDocumentPip: () => pipWindowApi },
+      ContentSubtitles: noopApi,
+      ContentStoryboard: noopApi,
+      ContentFeedback: noopApi,
+      ContentDanmakuSender: noopApi,
+      ContentPlatform: { getCapabilities: () => ({ danmakuSend: false }) },
+      ContentScreenshot: noopApi,
+      ContentDanmakuSearch: noopApi,
+      ContentDanmakuJump: noopApi,
+      PipAudio: {
+        prepare() {},
+        start: () => true,
+        stop() {},
+        maxVolume: () => 1,
+      },
+      PipUI: {
+        create: (_win, _actions, video) => {
+          pipVideo = video;
+          return pipUi;
+        },
+      },
+    },
+  };
+  const source = readFileSync(
+    new URL("../src/content/pip/lifecycle.ts", import.meta.url),
+    "utf8",
+  );
+  vm.runInNewContext(
+    ts.transpileModule(
+      `function initDanmakuInPip() {}\nfunction destroyDanmakuInPip() {}\nfunction toggleFloatingComments() {}\n${source}`,
+      { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
+    ).outputText,
+    context,
+  );
+
+  const result = await context.PipCompanion.ContentPipLifecycle.openPiP();
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(documentPipRequests, 1);
+  assert.equal(nativePipRequests, 0);
+  assert.notEqual(pipVideo, sourceVideo);
+  assert.equal(pipVideo.srcObject, stream);
+  assert.equal(appendedVideo, pipVideo);
+  assert.equal(sourceVideo.parentNode, sourceParent);
+  assert.equal(sourceVideo.controls, true);
+  assert.equal(sourceVideo.style.cssText, "object-fit: contain");
+  await context.PipCompanion.ContentPipLifecycle.closePiP(true, false, false);
 });
 
 test("document PiP closes a window that resolves after a rapid cancel", async () => {

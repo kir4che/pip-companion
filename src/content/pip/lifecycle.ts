@@ -112,6 +112,10 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     );
   }
 
+  function shouldUseNativePip(video: HTMLVideoElement) {
+    return video.ownerDocument !== document && !isBilibiliPage();
+  }
+
   function captureVideoStream(video: HTMLVideoElement): MediaStream | null {
     const captureStream = (
       video as HTMLVideoElement & {
@@ -820,7 +824,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
   }
 
   function mountPipVideo(win: Window, video: HTMLVideoElement): boolean {
-    if (video.ownerDocument !== document) {
+    if (shouldUseNativePip(video)) {
       void closePiP(true).finally(() =>
         globalThis.PipCompanion.ContentFeedback.showPageToast(
           t("pipEmbeddedVideoRetry"),
@@ -1206,7 +1210,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     const openingVideo = state.sourceVideo;
 
     try {
-      if (openingVideo && openingVideo.ownerDocument !== document) {
+      if (openingVideo && shouldUseNativePip(openingVideo)) {
         await openNativePip(openingVideo);
         return { ok: true };
       }
@@ -1244,9 +1248,11 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
         { once: true },
       );
 
-      if (state.sourceVideo && !mountPipVideo(nextWindow, state.sourceVideo)) {
-        await closePiP(true, false, false);
-        return { ok: false, message: t("pipCannotOpen") };
+      if (state.sourceVideo) {
+        if (!mountPipVideo(nextWindow, state.sourceVideo)) {
+          await closePiP(true, false, false);
+          return { ok: false, message: t("pipCannotOpen") };
+        }
       } else {
         showPipWaiting(nextWindow);
         const waitTimer = window.setTimeout(() => {
