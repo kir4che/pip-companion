@@ -1,3 +1,8 @@
+## 0.7.1
+
+- Fixed Bilibili videos in embedded frames opening in the browser's native PiP instead of the custom player
+- Improved Bilibili PiP playback stability by keeping the source video in the website player and using a captured stream in custom PiP
+
 ## 0.7.0
 
 - Added Edge and Google Translate as built-in free subtitle translation providers
