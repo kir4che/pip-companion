@@ -351,12 +351,6 @@ globalThis.PipCompanion.SubtitleTranslation = (() => {
               role: "secondary",
               pairIndex: index,
             });
-          else
-            output.push({
-              line: sourceLine,
-              role: "primary",
-              pairIndex: index,
-            });
         }
         if (isBilingual) {
           return uniqueRenderedLines(

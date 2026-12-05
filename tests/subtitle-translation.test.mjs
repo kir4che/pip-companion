@@ -699,6 +699,19 @@ test("GET_SUBTITLE_TRANSLATION_SERVICES marks edge-web and google-web as configu
   assert.equal(msService?.configured, false);
 });
 
+test("translation-only hides primary lines while translation is pending and renders only translated lines", async () => {
+  const c = client();
+  c.change({ mode: "translation-only" });
+  const pending = c.render("hello");
+  assert.equal(pending.length, 0);
+  await c.tick();
+  await c.succeed();
+  const rendered = c.render("hello");
+  assert.equal(rendered.length, 1);
+  assert.equal(rendered[0].role, "secondary");
+  assert.equal(rendered[0].line.segments[0].text, "translated hello");
+});
+
 test("bilingual places primary lines on top and translated lines on bottom", async () => {
   const c = client();
   c.change({ mode: "bilingual" });
