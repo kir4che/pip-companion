@@ -1,6 +1,7 @@
 {
   "name": "pip-companion",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
