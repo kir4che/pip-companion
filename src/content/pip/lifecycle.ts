@@ -771,6 +771,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       }
       if (pipVideo.srcObject !== stream) pipVideo.srcObject = stream;
       state.pipUi.screen.append(pipVideo);
+      globalThis.PipCompanion.PipAudio.start(sourceVideo, state.pipWindow);
       startPipFrameTracking(pipVideo);
       if (wasPlaying) void pipVideo.play().catch(() => {});
       else pipVideo.pause();

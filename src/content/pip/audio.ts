@@ -144,7 +144,7 @@ globalThis.PipCompanion.PipAudio = (() => {
 
   function start(video: HTMLVideoElement | null, pipWindow: Window | null) {
     if (!video) return false;
-    if (!isSameOrigin(video.currentSrc)) return false;
+    if (!isSameOrigin(video.currentSrc) && !video.crossOrigin) return false;
 
     prepare();
     const ctx = context;

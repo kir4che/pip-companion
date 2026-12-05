@@ -178,6 +178,7 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
   let pipPauseCalls = 0;
   let now = 0;
   let pipAudioStartCalls = 0;
+  let pipAudioStartArgs = null;
   const stream = {
     getTracks: () => [{ stop: () => (streamStopped = true) }],
   };
@@ -306,8 +307,9 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
       },
       ContentStoryboard: { reset() {} },
       PipAudio: {
-        start() {
+        start(targetVideo, targetWindow) {
           pipAudioStartCalls++;
+          pipAudioStartArgs = [targetVideo, targetWindow];
           return true;
         },
         stop() {},
@@ -339,7 +341,8 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
   assert.equal(video.style.cssText, "object-fit: contain");
   assert.equal(sourcePauseCalls, 0);
   assert.equal(sourcePlayCalls, 0);
-  assert.equal(pipAudioStartCalls, 0);
+  assert.equal(pipAudioStartCalls, 1);
+  assert.deepEqual(pipAudioStartArgs, [video, pipWindow]);
   pipPlayCalls = 0;
   now = 3000;
   assert.equal(
