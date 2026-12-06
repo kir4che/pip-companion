@@ -96,11 +96,11 @@ globalThis.PipCompanion.ContentVideo = (() => {
     }
 
     for (const frame of root.querySelectorAll("iframe")) {
-      let doc: Document | null = null;
+      let doc: Document | null;
       try {
         doc = frame.contentDocument;
       } catch {
-        doc = null;
+        continue;
       }
       if (doc) collectVideosDeep(doc, out);
     }

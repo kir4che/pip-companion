@@ -760,7 +760,7 @@
         observedChatFrame = chatFrame;
       }
 
-      let chatDoc: Document | null = null;
+      let chatDoc: Document | null;
       try {
         chatDoc =
           chatFrame.contentDocument ||

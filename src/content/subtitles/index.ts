@@ -1047,7 +1047,6 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
           state.subtitleExtract = null;
         }
       }
-      nextNode = state.subtitleNode;
     } else {
       if (!force && Date.now() - state.lastSubtitleScan < SUBTITLE_SCAN_MS) {
         syncSecondarySubtitleTimeline();

@@ -314,7 +314,7 @@ openButton.addEventListener("click", async () => {
           entry.js?.includes("content/index.js"),
         )?.js;
       if (!contentScripts)
-        throw new Error("Content scripts are not configured");
+        throw new Error("Content scripts are not configured", { cause: err });
 
       await chrome.scripting.executeScript({
         target: { tabId: tab.id },
