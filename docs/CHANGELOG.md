@@ -1,3 +1,10 @@
+## 0.7.2
+
+- Fixed primary subtitles remaining visible in translation-only mode
+- Enabled Bilibili PiP volume boost above 100%
+- Updated development dependencies
+- Updated the project license to GNU GPL v3
+
 ## 0.7.1
 
 - Fixed Bilibili videos in embedded frames opening in the browser's native PiP instead of the custom player
