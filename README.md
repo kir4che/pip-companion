@@ -65,26 +65,26 @@ A browser extension that brings web videos into Picture-in-Picture, with subtitl
 
 ## Controls and Shortcuts
 
-- Open PiP: on supported platforms, press `Shift + Alt/Opt + P` or click the "Open PiP" button in the extension menu.
+- Open PiP: on supported platforms, press `Shift + Option + P` (macOS) or `Ctrl + Shift + P` (Windows/Linux), or click the "Open PiP" button in the extension menu.
 - Customize shortcuts: open the extension's "All settings" page, click a shortcut in "Shortcuts", then press a new combination.
 
-| Action                   | Default shortcut          |
-| ------------------------ | ------------------------- |
-| Open PiP                 | `Shift + Alt/Opt + P`     |
-| Play / Pause             | `Space`                   |
-| Seek (5s by default)     | `←` / `→`                 |
-| Adjust volume            | `↓` / `↑`                 |
-| Mute                     | `M`                       |
-| Subtitles                | `C`                       |
-| Danmaku                  | `D`                       |
-| Danmaku input            | `Enter`                   |
-| Danmaku search           | `Ctrl/Cmd + F`            |
-| Floating comments        | `Alt/Opt + C`             |
-| Take screenshot          | `Alt/Opt + P`             |
-| Adjust playback speed    | `Shift + ,` / `Shift + .` |
-| Step one frame           | `,` / `.`                 |
-| Auto-adjust aspect ratio | `R`                       |
-| Resize PiP               | `Ctrl/Cmd + scroll wheel` |
+| Action                   | Default shortcut                                                  |
+| ------------------------ | ----------------------------------------------------------------- |
+| Open PiP                 | `Shift + Option + P` (macOS) / `Ctrl + Shift + P` (Windows/Linux) |
+| Play / Pause             | `Space`                                                           |
+| Seek (5s by default)     | `←` / `→`                                                         |
+| Adjust volume            | `↓` / `↑`                                                         |
+| Mute                     | `M`                                                               |
+| Subtitles                | `C`                                                               |
+| Danmaku                  | `D`                                                               |
+| Danmaku input            | `Enter`                                                           |
+| Danmaku search           | `Ctrl/Cmd + F`                                                    |
+| Floating comments        | `Alt/Opt + C`                                                     |
+| Take screenshot          | `Alt/Opt + P`                                                     |
+| Adjust playback speed    | `Shift + ,` / `Shift + .`                                         |
+| Step one frame           | `,` / `.`                                                         |
+| Auto-adjust aspect ratio | `R`                                                               |
+| Resize PiP               | `Ctrl/Cmd + scroll wheel`                                         |
 
 ## Installation
 
