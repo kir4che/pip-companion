@@ -6,8 +6,9 @@ globalThis.PipCompanion.util = (() => {
   const SHORTCUT_DEFAULTS: Record<ShortcutKey, Shortcut> = {
     launchShortcut: {
       code: "KeyP",
-      ctrl: false,
-      alt: true,
+      // Windows 的 Alt+Shift 是系統切換輸入法，不能用
+      ctrl: !isMac,
+      alt: isMac,
       shift: true,
       meta: false,
     },
