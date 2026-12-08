@@ -15,6 +15,14 @@ registerTwitchChatListener();
 registerYouTubeChatListener();
 registerSubtitleTranslationListener();
 
+// 解除安裝時開啟回饋表單，這是唯一能聽到「為什麼移除」的管道
+const UNINSTALL_FEEDBACK_URL = "https://forms.gle/SSoKXNcoC8bEjTxF7";
+void chrome.runtime
+  .setUninstallURL(UNINSTALL_FEEDBACK_URL)
+  .catch((err: unknown) => {
+    console.warn("[PiP Companion] Could not set uninstall URL:", err);
+  });
+
 const isValidExtraDanmakuSourceUrl =
   globalThis.PipCompanion.isValidExtraDanmakuSourceUrl;
 

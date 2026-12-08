@@ -32,6 +32,7 @@ function createBackground() {
       runtime: {
         onInstalled: { addListener() {} },
         sendMessage: async () => ({}),
+        setUninstallURL: async () => {},
       },
       tabs: {
         onRemoved: { addListener() {} },
