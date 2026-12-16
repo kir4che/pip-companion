@@ -13,11 +13,13 @@ const DANMAKU_IS_BILIBILI_LIVE = danmakuSiteUtils.isBilibiliLiveHost(
 );
 const DANMAKU_IS_TWITCH = danmakuSiteUtils.isTwitchHost(location.hostname);
 const DANMAKU_IS_BAHAMUT = danmakuSiteUtils.isBahamutHost(location.hostname);
+const DANMAKU_IS_HUYA = danmakuSiteUtils.isHuyaHost(location.hostname);
 const DANMAKU_IS_SUPPORTED_SITE =
   DANMAKU_IS_YOUTUBE ||
   DANMAKU_IS_BILIBILI ||
   DANMAKU_IS_TWITCH ||
-  DANMAKU_IS_BAHAMUT;
+  DANMAKU_IS_BAHAMUT ||
+  DANMAKU_IS_HUYA;
 const REPLAY_LATE_TOLERANCE_SECONDS = 5;
 const REPLAY_RESTORE_WINDOW_SECONDS = 5;
 const MAX_SCROLL_DANMAKU_RESTORE_SECONDS = 3;
@@ -50,7 +52,12 @@ function updateAllDanmakuVisibility(): void {
   if (DANMAKU_IS_YOUTUBE) checkAndBindDanmakuChat();
   if (DANMAKU_IS_BILIBILI && !DANMAKU_IS_BILIBILI_LIVE)
     bilibiliDanmakuController.checkAndBind(null);
-  if (DANMAKU_IS_TWITCH || DANMAKU_IS_BAHAMUT || DANMAKU_IS_BILIBILI_LIVE)
+  if (
+    DANMAKU_IS_TWITCH ||
+    DANMAKU_IS_BAHAMUT ||
+    DANMAKU_IS_HUYA ||
+    DANMAKU_IS_BILIBILI_LIVE
+  )
     checkAndBindSiteDanmaku();
   checkAndBindExtraBilibiliDanmaku(state.sourceVideo);
 }
@@ -195,7 +202,12 @@ function initDanmakuInPip(
     bilibiliDanmakuController.checkAndBind(video);
   }
   if (DANMAKU_IS_YOUTUBE) checkAndBindDanmakuChat();
-  if (DANMAKU_IS_TWITCH || DANMAKU_IS_BAHAMUT || DANMAKU_IS_BILIBILI_LIVE)
+  if (
+    DANMAKU_IS_TWITCH ||
+    DANMAKU_IS_BAHAMUT ||
+    DANMAKU_IS_HUYA ||
+    DANMAKU_IS_BILIBILI_LIVE
+  )
     checkAndBindSiteDanmaku();
 }
 
@@ -472,7 +484,7 @@ function getAllDanmakuMessages(): DanmakuData[] {
   else if (DANMAKU_IS_BAHAMUT) list = bahamutFullMessages || [];
   else if (DANMAKU_IS_YOUTUBE)
     list = youtubeDanmakuController.getMessages?.() || [];
-  else if (DANMAKU_IS_TWITCH)
+  else if (DANMAKU_IS_TWITCH || DANMAKU_IS_HUYA)
     list = danmakuSourcesController.getMessages?.() || [];
 
   return mergeExtraDanmakuMessages(list).filter(
@@ -490,7 +502,7 @@ async function loadAllDanmakuMessages(): Promise<DanmakuData[]> {
   else if (DANMAKU_IS_BAHAMUT) list = await loadBahamutDanmakuMessages();
   else if (DANMAKU_IS_YOUTUBE)
     list = youtubeDanmakuController.getMessages?.() || [];
-  else if (DANMAKU_IS_TWITCH)
+  else if (DANMAKU_IS_TWITCH || DANMAKU_IS_HUYA)
     list = danmakuSourcesController.getMessages?.() || [];
 
   const extra =

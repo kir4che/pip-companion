@@ -23,6 +23,7 @@ function createDanmaku(enabled = true) {
         isYouTubeHost: () => true,
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
+        isHuyaHost: () => false,
         isTwitchHost: () => false,
         isBahamutHost: () => false,
       },

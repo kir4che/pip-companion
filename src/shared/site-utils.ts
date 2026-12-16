@@ -22,6 +22,10 @@ globalThis.PipCompanion.site = (() => {
     return hostname === "ani.gamer.com.tw";
   }
 
+  function isHuyaHost(hostname: string): boolean {
+    return /(^|\.)huya\.com$/.test(hostname);
+  }
+
   function isNetflixHost(hostname: string): boolean {
     return /(^|\.)netflix\.com$/.test(hostname);
   }
@@ -68,6 +72,7 @@ globalThis.PipCompanion.site = (() => {
     isBilibiliLiveHost,
     isTwitchHost,
     isBahamutHost,
+    isHuyaHost,
     isNetflixHost,
     isHahowHost,
     isGamerHost,

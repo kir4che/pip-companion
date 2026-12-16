@@ -592,7 +592,7 @@ function scanPage() {
       globalThis.PipCompanion.ContentPipLifecycle.recoverStalledPipVideo();
   }
   if (IS_YOUTUBE) checkAndBindDanmakuChat();
-  if (IS_TWITCH || IS_BAHAMUT || isBilibiliLivePage())
+  if (IS_TWITCH || IS_BAHAMUT || IS_HUYA || isBilibiliLivePage())
     checkAndBindSiteDanmaku();
   if (!video) {
     if (state.sourceVideo && !state.sourceVideo.isConnected) {

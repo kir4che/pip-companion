@@ -7,6 +7,7 @@ const IS_YOUTUBE = contentSiteUtils.isYouTubeHost(location.hostname);
 const IS_BILIBILI = contentSiteUtils.isBilibiliHost(location.hostname);
 const IS_TWITCH = contentSiteUtils.isTwitchHost(location.hostname);
 const IS_BAHAMUT = contentSiteUtils.isBahamutHost(location.hostname);
+const IS_HUYA = contentSiteUtils.isHuyaHost(location.hostname);
 
 const {
   SHORTCUT_DEFAULTS,

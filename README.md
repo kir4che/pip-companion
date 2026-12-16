@@ -27,7 +27,7 @@ A browser extension that brings web videos into Picture-in-Picture, with subtitl
   - **Playlists** (only supported on YouTube, Bilibili, and Bahamut Anime Crazy)
 - **Danmaku:**
   - Display native danmaku from Bilibili and Bahamut Anime Crazy
-  - Render chat messages from YouTube and Twitch as danmaku
+  - Render chat messages from YouTube, Twitch, and Huya as danmaku
   - **Danmaku search:** search current danmaku by keyword inside PiP, automatically discover Top 3 highlight timestamps, and click to jump directly to playback.
   - **Auto timestamp jump:** detect timestamp tags in danmaku (e.g., `空降 02:45`, `跳傘7:30`) with clickable jump boxes or opt-in automatic jumping
   - Danmaku input (Bahamut Anime Crazy, YouTube Live, Bilibili)

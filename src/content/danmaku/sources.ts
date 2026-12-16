@@ -5,6 +5,7 @@
   const SOURCE_IS_TWITCH = site.isTwitchHost(location.hostname);
   const SOURCE_IS_BAHAMUT = site.isBahamutHost(location.hostname);
   const SOURCE_IS_BILIBILI_LIVE = site.isBilibiliLiveHost(location.hostname);
+  const SOURCE_IS_HUYA = site.isHuyaHost(location.hostname);
 
   function getSuperChatColor(node: HTMLElement): string {
     const primary =
@@ -203,9 +204,10 @@
     const BAHAMUT_DANMAKU_SELECTOR =
       '[class*="danmu" i], [class*="danmaku" i], [id*="danmu" i], [id*="danmaku" i]';
     const BILIBILI_LIVE_DANMAKU_SELECTOR = ".danmaku-item";
+    const HUYA_DANMAKU_SELECTOR = ".msg-normal";
 
     function getSiteDanmakuPageKey(): string {
-      if (SOURCE_IS_TWITCH || SOURCE_IS_BILIBILI_LIVE)
+      if (SOURCE_IS_TWITCH || SOURCE_IS_BILIBILI_LIVE || SOURCE_IS_HUYA)
         return location.pathname.toLowerCase();
       if (SOURCE_IS_BAHAMUT) {
         const url = new URL(location.href);
@@ -231,6 +233,7 @@
         return location.pathname.startsWith("/videos/") ? document.body : null;
       }
       if (SOURCE_IS_BILIBILI_LIVE) return document.querySelector("#chat-items");
+      if (SOURCE_IS_HUYA) return document.querySelector("#chat-room__list");
       if (!SOURCE_IS_BAHAMUT) return null;
 
       const video = document.querySelector("video");
@@ -249,6 +252,7 @@
           ? TWITCH_VOD_MESSAGE_SELECTOR
           : TWITCH_MESSAGE_SELECTOR;
       if (SOURCE_IS_BILIBILI_LIVE) return BILIBILI_LIVE_DANMAKU_SELECTOR;
+      if (SOURCE_IS_HUYA) return HUYA_DANMAKU_SELECTOR;
       return BAHAMUT_DANMAKU_SELECTOR;
     }
 
@@ -299,6 +303,11 @@
         return text ? { text, parts, author } : null;
       }
       let replayTime: number | undefined;
+      if (SOURCE_IS_HUYA) {
+        const authorNode = node.querySelector(".name");
+        author = (authorNode?.textContent || "").trim();
+        messageNode = node.querySelector(".msg") || node;
+      }
       if (SOURCE_IS_TWITCH) {
         const body = node.querySelector(
           '[data-a-target="chat-line-message-body"], [data-a-target="chat-message-text"], .text-fragment, .message',
@@ -359,7 +368,12 @@
     }
 
     function checkAndBindSiteDanmaku(): void {
-      if (!SOURCE_IS_TWITCH && !SOURCE_IS_BAHAMUT && !SOURCE_IS_BILIBILI_LIVE)
+      if (
+        !SOURCE_IS_TWITCH &&
+        !SOURCE_IS_BAHAMUT &&
+        !SOURCE_IS_BILIBILI_LIVE &&
+        !SOURCE_IS_HUYA
+      )
         return;
 
       const pageKey = getSiteDanmakuPageKey();

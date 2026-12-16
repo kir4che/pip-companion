@@ -17,6 +17,7 @@ function parser() {
         isTwitchHost: () => false,
         isBahamutHost: () => false,
         isBilibiliLiveHost: () => false,
+        isHuyaHost: () => false,
       },
       util: {
         parseTime: (value) =>

@@ -56,6 +56,8 @@
         "*://twitch.tv/*",
         "*://*.twitch.tv/*",
         "*://ani.gamer.com.tw/*",
+        "*://huya.com/*",
+        "*://*.huya.com/*",
         "*://netflix.com/*",
         "*://*.netflix.com/*"
       ],

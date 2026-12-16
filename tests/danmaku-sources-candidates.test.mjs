@@ -86,6 +86,7 @@ function createBahamutSources() {
         isBahamutHost: () => true,
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
+        isHuyaHost: () => false,
       },
     },
     location: {
@@ -179,6 +180,7 @@ test("twitch sources 收集彈幕並解析 VOD 時間戳", () => {
         isBahamutHost: () => false,
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
+        isHuyaHost: () => false,
       },
       util: {
         parseTime: (value) => {
@@ -280,6 +282,7 @@ test("Twitch VOD 彈幕在無時間標籤時優先使用 getSourceVideo 回退�
         isBahamutHost: () => false,
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
+        isHuyaHost: () => false,
       },
       util: { parseTime: () => null },
     },
@@ -344,4 +347,81 @@ test("Twitch VOD 彈幕在無時間標籤時優先使用 getSourceVideo 回退�
     42,
     "應優先取用 getSourceVideo 的 42 秒而非 fallbackVideo 的 999 秒",
   );
+});
+
+test("huya sources 從 #chat-room__list 收集聊天並解析作者", () => {
+  let observerCallback = null;
+  const broadcasts = [];
+  const root = new FakeElement({ tag: "div" });
+  root.id = "chat-room__list";
+  root.className = "";
+
+  const context = {
+    PipCompanion: {
+      site: {
+        isYouTubeHost: () => false,
+        isTwitchHost: () => false,
+        isBahamutHost: () => false,
+        isBilibiliHost: () => false,
+        isBilibiliLiveHost: () => false,
+        isHuyaHost: () => true,
+      },
+    },
+    location: {
+      hostname: "www.huya.com",
+      pathname: "/660006",
+      search: "",
+      href: "https://www.huya.com/660006",
+      origin: "https://www.huya.com",
+    },
+    document: {
+      querySelector: (selector) =>
+        selector === "#chat-room__list" ? root : null,
+      querySelectorAll: () => [],
+      body: new FakeElement({ tag: "body" }),
+    },
+    window: {
+      getComputedStyle: () => ({ backgroundColor: "rgba(0, 0, 0, 0)" }),
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 },
+    Element: FakeElement,
+    URL,
+    MutationObserver: class {
+      constructor(callback) {
+        observerCallback = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  };
+  vm.runInNewContext(source, context);
+
+  const controller = context.PipCompanion.ContentDanmakuSources.create({
+    broadcast: (data) => broadcasts.push(data),
+    clear: () => {},
+    isSettingsLoaded: () => true,
+    isVisible: () => true,
+  });
+
+  controller.checkAndBind();
+  assert.ok(observerCallback, "huya 應建立 observer");
+
+  const message = new FakeElement({
+    className: "msg-normal",
+    parent: root,
+  });
+  message.querySelector = (selector) => {
+    if (selector === ".name") return new FakeElement({ text: "青花素伞0514" });
+    if (selector === ".msg") return new FakeElement({ text: "怎么一卡一卡的" });
+    return null;
+  };
+
+  observerCallback([{ type: "childList", addedNodes: [message] }]);
+
+  assert.equal(broadcasts.length, 1);
+  assert.deepEqual(
+    broadcasts.map((data) => [data.author, data.text]),
+    [["青花素伞0514", "怎么一卡一卡的"]],
+  );
+  assert.equal(controller.getMessages().length, 1);
 });
