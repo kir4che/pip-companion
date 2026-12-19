@@ -1,3 +1,12 @@
+## 0.8.0
+
+- Added Huya live chat danmaku support in PiP
+- Added PiP video adjustment settings and a beta video quality enhancement toggle
+- Added localization support for Spanish, Indonesian, Japanese, Korean, Portuguese (Brazil), and Vietnamese
+- Added an uninstall feedback survey page
+- Reduced PiP danmaku rendering and video scanning overhead
+- Changed the default PiP keyboard shortcut on Windows to `Ctrl+Shift+P`
+
 ## 0.7.2
 
 - Fixed primary subtitles remaining visible in translation-only mode
