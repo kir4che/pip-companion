@@ -832,6 +832,7 @@ globalThis.PipCompanion.PipUI = (() => {
       actions.updatePlaybackUi();
     };
 
+    let appliedVideoTransform: string | undefined;
     const ui = {
       get video() {
         return video;
@@ -896,6 +897,15 @@ globalThis.PipCompanion.PipUI = (() => {
       },
       setVideoEnhancementEnabled: (enabled: boolean) => {
         screen.classList.toggle("enhance-video", enabled);
+      },
+      setVideoAdjustment: (adjustment: VideoAdjustmentSettings) => {
+        const transform =
+          globalThis.PipCompanion.videoAdjustmentSettings.toTransform(
+            adjustment,
+          );
+        if (transform === appliedVideoTransform) return;
+        appliedVideoTransform = transform;
+        screen.style?.setProperty?.("--pip-video-transform", transform);
       },
       refreshSubtitleTracks,
     };

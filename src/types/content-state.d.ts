@@ -37,6 +37,8 @@ interface State {
   danmakuJumpEnabled: boolean;
   thumbnailPreviewEnabled: boolean;
   videoEnhancementEnabled: boolean;
+  videoAdjustment: VideoAdjustmentSettings;
+  videoAdjustmentEnabled: boolean;
   followPlaybackPip: boolean;
   pauseOnPipClose: boolean;
   seekSeconds: SeekSeconds;

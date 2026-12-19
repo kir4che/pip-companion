@@ -464,6 +464,39 @@ button {
   accent-color: #e11d48;
 }
 
+.range-row .video-adjust-rotate-label {
+  display: block;
+}
+
+.range-row .video-adjust-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 0;
+  color: #a1a1aa;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.range-row .video-adjust-ticks button {
+  padding: 1px 2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.range-row .video-adjust-ticks button:hover,
+.range-row .video-adjust-ticks button:focus-visible {
+  color: #f4f4f5;
+}
+
+.range-row .video-adjust-ticks button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .range-row > .custom-select {
   width: 100%;
   margin-top: 4px;

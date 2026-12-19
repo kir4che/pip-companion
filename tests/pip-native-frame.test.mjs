@@ -461,6 +461,7 @@ test("Bilibili videos in another document still open the custom Document PiP", a
     refreshSubtitleTracks() {},
     setThumbnailPreviewEnabled() {},
     setVideoEnhancementEnabled() {},
+    setVideoAdjustment() {},
     setDanmakuEnabled() {},
     dispose() {},
   };
@@ -955,6 +956,7 @@ test("stalled PiP recovery does not overwrite a later seek", async () => {
           screen: { append() {} },
           setThumbnailPreviewEnabled() {},
           setVideoEnhancementEnabled() {},
+          setVideoAdjustment() {},
           setDanmakuEnabled() {},
           refreshSubtitleTracks() {},
           dispose() {},

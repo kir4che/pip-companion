@@ -30,13 +30,26 @@ globalThis.PipCompanion.settingsNavigation = {
     const subtitleSettingsBack = doc.querySelector(
       "#subtitle-settings-back",
     ) as HTMLButtonElement;
-    let activeSettingsView: "danmaku" | "subtitle" | "extra" = "danmaku";
+    const videoAdjustSettingsView = doc.querySelector(
+      "#video-adjust-settings-view",
+    ) as HTMLElement;
+    const videoAdjustSettingsOpen = doc.querySelector(
+      "#video-adjust-settings-open",
+    ) as HTMLButtonElement;
+    const videoAdjustSettingsBack = doc.querySelector(
+      "#video-adjust-settings-back",
+    ) as HTMLButtonElement;
+    let activeSettingsView: "danmaku" | "subtitle" | "extra" | "video-adjust" =
+      "danmaku";
 
-    function setView(view: "menu" | "danmaku" | "subtitle" | "extra") {
+    function setView(
+      view: "menu" | "danmaku" | "subtitle" | "extra" | "video-adjust",
+    ) {
       menuView.hidden = view !== "menu";
       danmakuSettingsView.hidden = view !== "danmaku";
       extraDanmakuSettingsView.hidden = view !== "extra";
       subtitleSettingsView.hidden = view !== "subtitle";
+      videoAdjustSettingsView.hidden = view !== "video-adjust";
       if (view !== "menu") activeSettingsView = view;
       const focusTarget =
         view === "menu"
@@ -44,12 +57,16 @@ globalThis.PipCompanion.settingsNavigation = {
             ? danmakuSettingsOpen
             : activeSettingsView === "subtitle"
               ? subtitleSettingsOpen
-              : extraDanmakuOpen
+              : activeSettingsView === "video-adjust"
+                ? videoAdjustSettingsOpen
+                : extraDanmakuOpen
           : view === "danmaku"
             ? danmakuSettingsBack
             : view === "subtitle"
               ? subtitleSettingsBack
-              : extraDanmakuBack;
+              : view === "video-adjust"
+                ? videoAdjustSettingsBack
+                : extraDanmakuBack;
       focusTarget.focus();
     }
 
@@ -59,6 +76,10 @@ globalThis.PipCompanion.settingsNavigation = {
     extraDanmakuBack.addEventListener("click", () => setView("menu"));
     subtitleSettingsOpen.addEventListener("click", () => setView("subtitle"));
     subtitleSettingsBack.addEventListener("click", () => setView("menu"));
+    videoAdjustSettingsOpen.addEventListener("click", () =>
+      setView("video-adjust"),
+    );
+    videoAdjustSettingsBack.addEventListener("click", () => setView("menu"));
 
     return { setView };
   },

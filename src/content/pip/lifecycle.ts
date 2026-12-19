@@ -663,6 +663,11 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     );
     ui.setThumbnailPreviewEnabled(state.thumbnailPreviewEnabled);
     ui.setVideoEnhancementEnabled(state.videoEnhancementEnabled);
+    ui.setVideoAdjustment(
+      state.videoAdjustmentEnabled
+        ? state.videoAdjustment
+        : { rotate: 0, vertical: 0, horizontal: 0, scale: 100 },
+    );
     ui.setDanmakuEnabled(state.danmakuEnabled);
     return ui;
   }

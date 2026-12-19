@@ -165,6 +165,9 @@ const screenshotToggle = document.querySelector(
 const videoEnhancementToggle = document.querySelector(
   "#video-enhancement-toggle",
 ) as HTMLInputElement;
+const videoAdjustToggle = document.querySelector(
+  "#video-adjust-toggle",
+) as HTMLInputElement;
 globalThis.PipCompanion.extraBilibiliSettings.create({
   enabled: extraBilibiliEnabled,
   url: extraBilibiliUrl,
@@ -186,7 +189,9 @@ async function saveToggle(
     | "danmakuEnabled"
     | "commentsEnabled"
     | "screenshotEnabled"
-    | "videoEnhancementEnabled",
+    | "videoEnhancementEnabled"
+    | "videoAdjustmentEnabled",
+  defaultValue = true,
   onRestore?: () => void,
 ) {
   try {
@@ -195,7 +200,8 @@ async function saveToggle(
     showStatus(t("popupCannotSaveToggle"), true);
     try {
       const stored = await storage.local.get(key);
-      toggle.checked = stored[key] !== false;
+      toggle.checked =
+        stored[key] === undefined ? defaultValue : stored[key] === true;
       onRestore?.();
     } catch {
       // 無法讀取已儲存狀態時，保留目前值並顯示錯誤。
@@ -211,6 +217,15 @@ const subtitleStyleOptions =
     showStatus,
   });
 
+const videoAdjustmentSettings = globalThis.PipCompanion.videoAdjustmentSettings;
+const videoAdjustOptions =
+  globalThis.PipCompanion.popupVideoAdjustOptions.create({
+    storage: storage.local,
+    settings: videoAdjustmentSettings,
+    t,
+    showStatus,
+  });
+
 async function loadToggles() {
   try {
     const stored = await storage.local.get({
@@ -218,16 +233,19 @@ async function loadToggles() {
       commentsEnabled: true,
       screenshotEnabled: true,
       videoEnhancementEnabled: false,
+      videoAdjustmentEnabled: false,
     });
     danmakuToggle.checked = stored.danmakuEnabled !== false;
     commentsToggle.checked = stored.commentsEnabled !== false;
     screenshotToggle.checked = stored.screenshotEnabled !== false;
     videoEnhancementToggle.checked = stored.videoEnhancementEnabled === true;
+    videoAdjustToggle.checked = stored.videoAdjustmentEnabled === true;
   } catch {
     danmakuToggle.checked = true;
     commentsToggle.checked = true;
     screenshotToggle.checked = true;
     videoEnhancementToggle.checked = false;
+    videoAdjustToggle.checked = false;
   }
 }
 
@@ -251,6 +269,9 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (changes.videoEnhancementEnabled)
     videoEnhancementToggle.checked =
       changes.videoEnhancementEnabled.newValue === true;
+  if (changes.videoAdjustmentEnabled)
+    videoAdjustToggle.checked =
+      changes.videoAdjustmentEnabled.newValue === true;
   if (changes.launchShortcut)
     renderLaunchShortcut(changes.launchShortcut.newValue);
 
@@ -259,6 +280,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   );
 
   subtitleStyleOptions.handleStorageChange(changes);
+
+  videoAdjustOptions.handleStorageChange(
+    changes[videoAdjustmentSettings.STORAGE_KEY],
+  );
 });
 
 commentsToggle.addEventListener("change", () => {
@@ -269,7 +294,10 @@ screenshotToggle.addEventListener("change", () => {
   void saveToggle(screenshotToggle, "screenshotEnabled");
 });
 videoEnhancementToggle.addEventListener("change", () => {
-  void saveToggle(videoEnhancementToggle, "videoEnhancementEnabled");
+  void saveToggle(videoEnhancementToggle, "videoEnhancementEnabled", false);
+});
+videoAdjustToggle.addEventListener("change", () => {
+  void saveToggle(videoAdjustToggle, "videoAdjustmentEnabled", false);
 });
 
 openButton.addEventListener("click", async () => {
@@ -397,12 +425,15 @@ openButton.addEventListener("click", async () => {
 
 danmakuStyleOptions.setControlsDisabled(true);
 subtitleStyleOptions.setControlsDisabled(true);
+videoAdjustOptions.setControlsDisabled(true);
 danmakuStyleOptions.render();
 subtitleStyleOptions.render();
+videoAdjustOptions.render();
 void loadToggles();
 void loadLaunchShortcut();
 void danmakuStyleOptions.load();
 void subtitleStyleOptions.load();
+void videoAdjustOptions.load();
 void syncPipState();
 
 const openBlocklistButton = document.querySelector(

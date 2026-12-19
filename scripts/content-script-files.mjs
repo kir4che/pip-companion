@@ -10,6 +10,7 @@ export const contentScriptFiles = [
   "shared/danmaku-settings.js",
   "shared/player-controls-settings.js",
   "shared/subtitle-settings.js",
+  "shared/video-adjustment-settings.js",
   "shared/subtitle-translation-settings.js",
   "shared/subtitle-language-tags.js",
   "shared/custom-select.js",

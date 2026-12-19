@@ -86,6 +86,23 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
       changes.videoEnhancementEnabled.newValue === true;
     state.pipUi?.setVideoEnhancementEnabled(state.videoEnhancementEnabled);
   }
+  const videoAdjustmentChange = changes[videoAdjustmentSettings.STORAGE_KEY];
+  const videoAdjustmentEnabledChange =
+    changes[videoAdjustmentSettings.ENABLED_STORAGE_KEY];
+  if (videoAdjustmentChange || videoAdjustmentEnabledChange) {
+    if (videoAdjustmentChange)
+      state.videoAdjustment = videoAdjustmentSettings.normalize(
+        videoAdjustmentChange.newValue,
+      );
+    if (videoAdjustmentEnabledChange)
+      state.videoAdjustmentEnabled =
+        videoAdjustmentEnabledChange.newValue === true;
+    state.pipUi?.setVideoAdjustment(
+      state.videoAdjustmentEnabled
+        ? state.videoAdjustment
+        : videoAdjustmentSettings.DEFAULTS,
+    );
+  }
   if (shortcutChanged) state.pipUi?.refreshShortcuts();
 
   if (changes.danmakuEnabled) {
@@ -185,6 +202,9 @@ async function loadSettings() {
       danmakuJumpEnabled: false,
       thumbnailPreviewEnabled: true,
       videoEnhancementEnabled: false,
+      [videoAdjustmentSettings.STORAGE_KEY]: videoAdjustmentSettings.DEFAULTS,
+      [videoAdjustmentSettings.ENABLED_STORAGE_KEY]:
+        videoAdjustmentSettings.ENABLED_DEFAULT,
       followPlaybackPip: true,
       pauseOnPipClose: true,
       seekSeconds: DEFAULT_SEEK_SECONDS,
@@ -209,6 +229,11 @@ async function loadSettings() {
     state.danmakuJumpEnabled = stored.danmakuJumpEnabled === true;
     state.thumbnailPreviewEnabled = stored.thumbnailPreviewEnabled !== false;
     state.videoEnhancementEnabled = stored.videoEnhancementEnabled === true;
+    state.videoAdjustment = videoAdjustmentSettings.normalize(
+      stored[videoAdjustmentSettings.STORAGE_KEY],
+    );
+    state.videoAdjustmentEnabled =
+      stored[videoAdjustmentSettings.ENABLED_STORAGE_KEY] === true;
     state.followPlaybackPip = stored.followPlaybackPip !== false;
     state.pauseOnPipClose = stored.pauseOnPipClose !== false;
     state.seekSeconds = normalizeSeekSeconds(stored.seekSeconds);
@@ -245,6 +270,8 @@ async function loadSettings() {
     state.danmakuJumpEnabled = false;
     state.thumbnailPreviewEnabled = true;
     state.videoEnhancementEnabled = false;
+    state.videoAdjustment = { ...videoAdjustmentSettings.DEFAULTS };
+    state.videoAdjustmentEnabled = videoAdjustmentSettings.ENABLED_DEFAULT;
     state.followPlaybackPip = true;
     state.pauseOnPipClose = true;
     state.seekSeconds = DEFAULT_SEEK_SECONDS;
@@ -270,6 +297,11 @@ async function loadSettings() {
 
   state.pipUi?.setThumbnailPreviewEnabled(state.thumbnailPreviewEnabled);
   state.pipUi?.setVideoEnhancementEnabled(state.videoEnhancementEnabled);
+  state.pipUi?.setVideoAdjustment(
+    state.videoAdjustmentEnabled
+      ? state.videoAdjustment
+      : videoAdjustmentSettings.DEFAULTS,
+  );
   state.pipUi?.refreshSubtitleTranslationPreferences();
   if (state.thumbnailPreviewEnabled)
     globalThis.PipCompanion.ContentStoryboard.preload(state.sourceVideo);

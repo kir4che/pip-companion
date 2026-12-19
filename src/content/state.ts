@@ -19,6 +19,7 @@ const {
   isEditableTarget,
 } = globalThis.PipCompanion.util;
 const subtitleSettings = globalThis.PipCompanion.subtitleSettings;
+const videoAdjustmentSettings = globalThis.PipCompanion.videoAdjustmentSettings;
 const subtitleTranslationSettings =
   globalThis.PipCompanion.subtitleTranslationSettings;
 
@@ -30,6 +31,8 @@ const state: State = {
   danmakuJumpEnabled: false,
   thumbnailPreviewEnabled: true,
   videoEnhancementEnabled: false,
+  videoAdjustment: { ...videoAdjustmentSettings.DEFAULTS },
+  videoAdjustmentEnabled: videoAdjustmentSettings.ENABLED_DEFAULT,
   followPlaybackPip: true,
   pauseOnPipClose: true,
   seekSeconds: DEFAULT_SEEK_SECONDS,

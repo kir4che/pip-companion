@@ -210,6 +210,43 @@ test("built extension smoke: manifest, popup messaging, PiP lifecycle and SPA st
     0,
   );
   assert.equal(await popupPage.locator("#video-enhancement-toggle").count(), 1);
+  assert.equal(await popupPage.locator("#video-adjust-toggle").count(), 1);
+  assert.equal(
+    await popupPage.locator("#video-adjust-toggle").isChecked(),
+    false,
+  );
+  await popupPage.locator("#video-adjust-settings-open").click();
+  assert.equal(
+    await popupPage.locator("#video-adjust-rotate-ticks button").count(),
+    5,
+  );
+  await popupPage
+    .locator('#video-adjust-rotate-ticks button[data-angle="90"]')
+    .click();
+  assert.equal(
+    await popupPage.locator("#video-adjust-rotate").inputValue(),
+    "90",
+  );
+  await popupPage.waitForFunction(() =>
+    chrome.storage.local
+      .get("videoAdjustment")
+      .then((stored) => stored.videoAdjustment?.rotate === 90),
+  );
+  await popupPage.locator("#video-adjust-reset").click();
+  await popupPage.waitForFunction(() =>
+    chrome.storage.local
+      .get("videoAdjustment")
+      .then((stored) => stored.videoAdjustment?.rotate === 0),
+  );
+  await popupPage
+    .locator('#video-adjust-rotate-ticks button[data-angle="90"]')
+    .click();
+  await popupPage.waitForFunction(() =>
+    chrome.storage.local
+      .get("videoAdjustment")
+      .then((stored) => stored.videoAdjustment?.rotate === 90),
+  );
+  await popupPage.locator("#video-adjust-settings-back").click();
   await popupPage.evaluate(
     async ({ tabUrl }) => {
       const [tab] = await chrome.tabs.query({ url: tabUrl });
@@ -328,6 +365,54 @@ test("built extension smoke: manifest, popup messaging, PiP lifecycle and SPA st
         `PiP window missing; fixture=${JSON.stringify(pageState)}, popup=${status}: ${err.message}`,
       );
     });
+
+  const readAdjustedPip = () =>
+    fixturePage.evaluate(() => {
+      const pipWindow = window.documentPictureInPicture.window;
+      const screen = pipWindow.document.querySelector(".screen");
+      const video = pipWindow.document.querySelector("video");
+      return {
+        variable: screen.style.getPropertyValue("--pip-video-transform"),
+        transform: pipWindow.getComputedStyle(video).transform,
+      };
+    });
+  const waitForPipTransform = (variable) =>
+    fixturePage.waitForFunction((expected) => {
+      const screen =
+        window.documentPictureInPicture?.window?.document.querySelector(
+          ".screen",
+        );
+      return (
+        screen?.style.getPropertyValue("--pip-video-transform") === expected
+      );
+    }, variable);
+  const adjustedPipOff = await readAdjustedPip();
+  assert.equal(adjustedPipOff.variable, "none");
+  assert.equal(adjustedPipOff.transform, "none");
+  await popupPage.locator("#video-adjust-toggle").check();
+  await waitForPipTransform("rotate(90deg)");
+  const adjustedPipOn = await readAdjustedPip();
+  assert.equal(adjustedPipOn.variable, "rotate(90deg)");
+  assert.notEqual(adjustedPipOn.transform, "none");
+  await popupPage.locator("#video-adjust-toggle").uncheck();
+  await waitForPipTransform("none");
+  await popupPage.locator("#video-adjust-toggle").check();
+  await waitForPipTransform("rotate(90deg)");
+  await popupPage.locator("#video-adjust-settings-open").click();
+  await popupPage.locator("#video-adjust-reset").click();
+  await popupPage.waitForFunction(() =>
+    chrome.storage.local
+      .get("videoAdjustment")
+      .then((stored) => stored.videoAdjustment?.rotate === 0),
+  );
+  await waitForPipTransform("none");
+  await popupPage.locator("#video-adjust-settings-back").click();
+  await popupPage.locator("#video-adjust-toggle").uncheck();
+  await popupPage.waitForFunction(() =>
+    chrome.storage.local
+      .get("videoAdjustmentEnabled")
+      .then((stored) => stored.videoAdjustmentEnabled === false),
+  );
 
   await popupPage.evaluate(
     async ({ tabUrl }) => {

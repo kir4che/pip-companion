@@ -115,7 +115,8 @@ globalThis.PipCompanion.PipStyles = {
         max-height: 100% !important;
         object-fit: contain !important;
         object-position: center !important;
-        transform: none !important;
+        transform: var(--pip-video-transform, none) !important;
+        transform-origin: center !important;
       }
       .screen.enhance-video > video {
         filter: url(#pip-video-enhance);

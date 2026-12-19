@@ -122,6 +122,27 @@
   "optionsVideoEnhancement": {
     "message": "Enhance video quality (Beta)"
   },
+  "popupVideoAdjust": {
+    "message": "Video adjustment"
+  },
+  "popupVideoAdjustSettings": {
+    "message": "Video adjustment settings"
+  },
+  "popupVideoAdjustRotate": {
+    "message": "Rotate"
+  },
+  "popupVideoAdjustMoveVertical": {
+    "message": "Move vertically"
+  },
+  "popupVideoAdjustMoveHorizontal": {
+    "message": "Move horizontally"
+  },
+  "popupVideoAdjustScale": {
+    "message": "Scale"
+  },
+  "popupVideoAdjustReset": {
+    "message": "Reset adjustments"
+  },
   "optionsDanmakuJump": {
     "message": "Auto-seek when a danmaku shows \"空降 MM:SS\""
   },
@@ -295,6 +316,9 @@
   },
   "popupCannotSaveSubtitle": {
     "message": "Could not save subtitle settings. Please try again."
+  },
+  "popupCannotSaveVideoAdjust": {
+    "message": "Could not save video adjustment settings. Please try again."
   },
   "popupCannotSaveSeek": {
     "message": "Could not save the seek interval. Please try again."

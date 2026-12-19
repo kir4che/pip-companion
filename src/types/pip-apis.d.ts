@@ -194,6 +194,7 @@ interface PipUiHandle {
   setDanmakuEnabled(enabled: boolean): void;
   setThumbnailPreviewEnabled(enabled: boolean): void;
   setVideoEnhancementEnabled(enabled: boolean): void;
+  setVideoAdjustment(adjustment: VideoAdjustmentSettings): void;
   refreshSubtitleTracks(): void;
   refreshSubtitleTranslationPreferences(): void;
   refreshSubtitleTranslationLanguages(): void;
@@ -867,10 +868,46 @@ interface PopupSubtitleStyleOptionsApi {
   };
 }
 
+interface PopupVideoAdjustOptionsApi {
+  create(options: {
+    storage: StorageAreaAdapter;
+    settings: VideoAdjustmentSettingsApi;
+    t: (key: string) => string;
+    showStatus: (msg: string, err?: boolean) => void;
+  }): {
+    render(): void;
+    setControlsDisabled(disabled: boolean): void;
+    load(): Promise<void>;
+    handleStorageChange(change: chrome.storage.StorageChange | undefined): void;
+  };
+}
+
 interface PopupSettingsNavigationApi {
   create(doc: Document): {
-    setView(view: "menu" | "danmaku" | "subtitle" | "extra"): void;
+    setView(
+      view: "menu" | "danmaku" | "subtitle" | "extra" | "video-adjust",
+    ): void;
   };
+}
+
+interface VideoAdjustmentSettings {
+  rotate: number;
+  vertical: number;
+  horizontal: number;
+  scale: number;
+}
+
+interface VideoAdjustmentSettingsApi {
+  STORAGE_KEY: string;
+  ENABLED_STORAGE_KEY: string;
+  ENABLED_DEFAULT: boolean;
+  DEFAULTS: VideoAdjustmentSettings;
+  LIMITS: Record<
+    "rotate" | "vertical" | "horizontal" | "scale",
+    { readonly min: number; readonly max: number }
+  >;
+  normalize(raw: unknown): VideoAdjustmentSettings;
+  toTransform(raw: unknown): string;
 }
 
 interface SubtitleTranslationOptionsApi {
@@ -1050,6 +1087,7 @@ interface PipCompanionGlobal {
   subtitleRendering: SubtitleRenderingApi;
   popupSubtitleStyleRendering: PopupSubtitleStyleRenderingApi;
   popupSubtitleStyleOptions: PopupSubtitleStyleOptionsApi;
+  popupVideoAdjustOptions: PopupVideoAdjustOptionsApi;
   optionsSubtitleStyleOptions: OptionsSubtitleStyleOptionsApi;
   optionsShortcutSettings: OptionsShortcutSettingsApi;
   danmakuStyleOptions: DanmakuStyleOptionsApi;
@@ -1093,6 +1131,7 @@ interface PipCompanionGlobal {
   danmakuSearch: DanmakuSearchApi;
   danmakuSettings: DanmakuSettingsApi;
   subtitleSettings: SubtitleSettingsApi;
+  videoAdjustmentSettings: VideoAdjustmentSettingsApi;
   subtitleTranslationSettings: SubtitleTranslationSettingsApi;
   isValidExtraDanmakuSourceUrl(value: string): boolean;
   site: PipCompanionSiteUtils;

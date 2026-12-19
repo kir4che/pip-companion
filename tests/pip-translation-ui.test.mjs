@@ -13,6 +13,7 @@ const providers = [
   "deepl",
 ];
 const source = [
+  "../../shared/video-adjustment-settings.ts",
   "../../shared/subtitle-language-tags.ts",
   "../../shared/danmaku-search.ts",
   "styles.ts",
@@ -51,7 +52,11 @@ class FakeElement {
     this.attributes = new Map();
     this.listeners = new Map();
     this.dataset = {};
-    this.style = {};
+    this.style = {
+      setProperty: (name, value) => {
+        this.style[name] = value;
+      },
+    };
     this.className = "";
     this.classList = {
       add: (...names) => {
@@ -545,4 +550,27 @@ test("video enhancement only applies its CSS class while enabled", () => {
   assert.equal(screen.classList.contains("enhance-video"), true);
   ui.ui.setVideoEnhancementEnabled(false);
   assert.equal(screen.classList.contains("enhance-video"), false);
+});
+
+test("video adjustment updates the PiP video transform variable", () => {
+  const ui = createUi("microsoft");
+  const screen = ui.ui.screen;
+  ui.ui.setVideoAdjustment({
+    rotate: 0,
+    vertical: 0,
+    horizontal: 0,
+    scale: 100,
+  });
+  assert.equal(screen.style["--pip-video-transform"], "none");
+
+  ui.ui.setVideoAdjustment({
+    rotate: 90,
+    vertical: -10,
+    horizontal: 20,
+    scale: 150,
+  });
+  assert.equal(
+    screen.style["--pip-video-transform"],
+    "translate(20%, -10%) rotate(90deg) scale(1.5)",
+  );
 });

@@ -122,6 +122,27 @@
   "optionsVideoEnhancement": {
     "message": "提升画质（Beta）"
   },
+  "popupVideoAdjust": {
+    "message": "画面调整"
+  },
+  "popupVideoAdjustSettings": {
+    "message": "画面调整设置"
+  },
+  "popupVideoAdjustRotate": {
+    "message": "旋转"
+  },
+  "popupVideoAdjustMoveVertical": {
+    "message": "垂直移动"
+  },
+  "popupVideoAdjustMoveHorizontal": {
+    "message": "水平移动"
+  },
+  "popupVideoAdjustScale": {
+    "message": "缩放"
+  },
+  "popupVideoAdjustReset": {
+    "message": "重置调整"
+  },
   "optionsDanmakuJump": {
     "message": "弹幕出现「空降 MM:SS」时自动跳转"
   },
@@ -295,6 +316,9 @@
   },
   "popupCannotSaveSubtitle": {
     "message": "无法保存字幕设置，请重试。"
+  },
+  "popupCannotSaveVideoAdjust": {
+    "message": "无法保存画面调整设置，请重试。"
   },
   "popupCannotSaveSeek": {
     "message": "无法保存跳转秒数，请重试。"
