@@ -1,4 +1,4 @@
-Want to keep a video in view while you browse or work? Press Shift + Alt/Opt + P to open it in PiP.
+Want to keep a video in view while you browse or work? Press Shift + Option + P (macOS) or Ctrl + Shift + P (Windows/Linux) to open it in PiP.
 
 What you can do
 • Control video without switching back: play or pause, seek by dragging or entering a time, adjust volume and speed, or step frame by frame. Resize the PiP window to fit the video; play the next video on supported sites.
@@ -18,7 +18,7 @@ Privacy and support
 
 ---
 
-想一邊看影片、一邊做別的事？在有影片的網頁按下 Shift + Alt/Opt + P，就能把影片開成子母畫面，繼續看片、不必切換分頁。
+想一邊看影片、一邊做別的事？在有影片的網頁按下 Shift + Option + P（macOS）或 Ctrl + Shift + P（Windows／Linux），就能把影片開成子母畫面，繼續看片、不必切換分頁。
 
 【功能特色】
 • 不用離開手邊工作：影片保持在子母畫面中，還能播放、暫停、調整音量與速度、快轉或逐格播放；視窗大小可配合影片調整。
@@ -38,7 +38,7 @@ Privacy and support
 
 ---
 
-想一边看视频、一边做别的事？在有视频的网页按下 Shift + Alt/Opt + P，就能将视频放进画中画，继续观看，不必切换标签页。
+想一边看视频、一边做别的事？在有视频的网页按下 Shift + Option + P（macOS）或 Ctrl + Shift + P（Windows / Linux），就能将视频放进画中画，继续观看，不必切换标签页。
 
 【看片更自在】
 • 不耽误手边的事：视频会留在画中画中，可播放、暂停、调节音量和速度、跳转或逐帧播放；窗口大小可适配视频画面。
@@ -58,7 +58,7 @@ Privacy and support
 
 ---
 
-ブラウザ作業や仕事をしながら動画を見続けたいときに。動画のあるページで Shift + Alt/Opt + P を押すだけで、ピクチャー イン ピクチャー（PiP）で視聴を続けられます。
+ブラウザ作業や仕事をしながら動画を見続けたいときに。動画のあるページで Shift + Option + P（macOS）または Ctrl + Shift + P（Windows／Linux）を押すだけで、ピクチャー イン ピクチャー（PiP）で視聴を続けられます。
 
 【できること】
 • タブを切り替えずに操作：再生・一時停止、シークバーのドラッグや時間入力でのジャンプ、音量・再生速度の調整、1 フレーム単位のコマ送りに対応。動画に合わせて PiP ウィンドウのサイズを調整でき、対応サイトでは次の動画もそのまま再生できます。
@@ -78,7 +78,7 @@ Privacy and support
 
 ---
 
-다른 작업을 하면서도 동영상을 계속 보고 싶으신가요? 동영상이 있는 페이지에서 Shift + Alt/Opt + P를 누르면 화면 속 화면(PiP)으로 간편하게 열어 시청할 수 있습니다.
+다른 작업을 하면서도 동영상을 계속 보고 싶으신가요? 동영상이 있는 페이지에서 Shift + Option + P(macOS) 또는 Ctrl + Shift + P(Windows/Linux)를 누르면 화면 속 화면(PiP)으로 간편하게 열어 시청할 수 있습니다.
 
 주요 기능
 • 탭을 전환하지 않고 간편하게 제어: 재생/일시정지, 드래그 또는 시간 입력으로 이동, 볼륨 및 재생 속도 조절, 프레임 단위 이동을 지원합니다. 동영상 비율에 맞게 PiP 창 크기를 조절하고, 지원 사이트에서는 다음 동영상도 바로 재생할 수 있습니다.
@@ -98,7 +98,7 @@ Privacy and support
 
 ---
 
-¿Quieres seguir viendo un vídeo mientras navegas o trabajas? Pulsa Shift + Alt/Opt + P en cualquier página con vídeo para abrirlo en Picture-in-Picture (PiP).
+¿Quieres seguir viendo un vídeo mientras navegas o trabajas? Pulsa Shift + Option + P (macOS) o Ctrl + Shift + P (Windows/Linux) en cualquier página con vídeo para abrirlo en Picture-in-Picture (PiP).
 
 Qué puedes hacer
 • Controla el vídeo sin cambiar de pestaña: reproduce o pausa, salta arrastrando la barra o escribiendo un tiempo, ajusta el volumen y la velocidad, o avanza fotograma a fotograma. Adapta el tamaño de la ventana PiP al vídeo y pasa al siguiente vídeo en sitios compatibles.
@@ -118,7 +118,7 @@ Privacidad y soporte
 
 ---
 
-Quer continuar assistindo a um vídeo enquanto navega ou trabalha? Pressione Shift + Alt/Opt + P para abri-lo em Picture-in-Picture (PiP).
+Quer continuar assistindo a um vídeo enquanto navega ou trabalha? Pressione Shift + Option + P (macOS) ou Ctrl + Shift + P (Windows/Linux) para abri-lo em Picture-in-Picture (PiP).
 
 O que você pode fazer
 • Controle o vídeo sem trocar de aba: reproduza ou pause, pule arrastando a barra ou digitando o tempo, ajuste volume e velocidade ou avance quadro a quadro. Redimensione a janela do PiP para ajustar ao vídeo e passe para o próximo vídeo nos sites compatíveis.
@@ -138,7 +138,7 @@ Privacidade e suporte
 
 ---
 
-Muốn vừa làm việc hay lướt web vừa xem video mà không cần chuyển tab? Chỉ cần nhấn Shift + Alt/Opt + P trên trang có video để mở chế độ Hình trong hình (PiP).
+Muốn vừa làm việc hay lướt web vừa xem video mà không cần chuyển tab? Chỉ cần nhấn Shift + Option + P (macOS) hoặc Ctrl + Shift + P (Windows/Linux) trên trang có video để mở chế độ Hình trong hình (PiP).
 
 Bạn có thể làm gì
 • Điều khiển video ngay trong PiP: phát hoặc tạm dừng, kéo thanh tiến độ hoặc nhập mốc thời gian để nhảy tới, chỉnh âm lượng và tốc độ phát, hoặc tiến/lùi từng khung hình. Tự động chỉnh kích thước cửa sổ PiP vừa với video và chuyển sang video tiếp theo trên các trang được hỗ trợ.
@@ -158,7 +158,7 @@ Quyền riêng tư và hỗ trợ
 
 ---
 
-Ingin tetap menonton video sambil browsing atau bekerja? Tekan Shift + Alt/Opt + P di halaman video untuk membukanya dalam mode Gambar dalam Gambar (PiP).
+Ingin tetap menonton video sambil browsing atau bekerja? Tekan Shift + Option + P (macOS) atau Ctrl + Shift + P (Windows/Linux) di halaman video untuk membukanya dalam mode Gambar dalam Gambar (PiP).
 
 Yang dapat Anda lakukan
 • Kontrol video tanpa berpindah tab: putar atau jeda, lompat ke momen tertentu dengan menyeret bilah progres atau mengetik waktu, atur volume dan kecepatan pemutaran, atau geser per frame. Sesuaikan ukuran jendela PiP agar pas dengan video, dan putar video berikutnya di situs yang didukung.
