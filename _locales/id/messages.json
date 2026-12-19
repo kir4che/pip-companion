@@ -1,0 +1,475 @@
+{
+  "extName": { "message": "PiP Companion" },
+  "extDescription": {
+    "message": "Putar video web dalam mode Gambar dalam Gambar (PiP) dengan subtitle, danmaku, tangkapan layar, dan komentar melayang."
+  },
+  "popupOpenPip": { "message": "Buka PiP" },
+  "popupClosePip": { "message": "Tutup PiP" },
+  "popupMainMenu": { "message": "Menu utama" },
+  "popupShortcuts": { "message": "Pintasan" },
+  "shortcutPlayPause": { "message": "Putar / jeda" },
+  "shortcutSubtitles": { "message": "Subtitle" },
+  "shortcutMute": { "message": "Bisukan" },
+  "shortcutDanmakuInput": { "message": "Kirim danmaku" },
+  "shortcutDanmakuSearch": { "message": "Cari danmaku" },
+  "shortcutResizePip": { "message": "Ubah ukuran PiP" },
+  "popupDanmaku": { "message": "Danmaku" },
+  "popupExtraDanmaku": { "message": "Danmaku tambahan" },
+  "popupExtraDanmakuScope": { "message": "Cakupan pengaturan" },
+  "popupExtraDanmakuScopeTooltip": {
+    "message": "Pengaturan ini hanya berlaku untuk tab saat ini dan akan nonaktif otomatis saat video berganti, halaman dimuat ulang, atau sumber bermasalah."
+  },
+  "popupExtraDanmakuEnabled": { "message": "Tampilkan danmaku tambahan" },
+  "popupExtraDanmakuUrl": { "message": "URL video sumber" },
+  "popupExtraDanmakuUrlSupportLabel": {
+    "message": "Platform sumber yang didukung"
+  },
+  "popupExtraDanmakuUrlSupport": {
+    "message": "Mendukung Bilibili, Bahamut Anime, Twitch, dan YouTube"
+  },
+  "popupExtraDanmakuOffset": { "message": "Selisih / jeda waktu (detik)" },
+  "popupScreenshot": { "message": "Tangkapan layar" },
+  "popupFloatingComments": { "message": "Komentar melayang" },
+  "popupThumbnailPreview": { "message": "Pratinjau thumbnail" },
+  "popupSeekInterval": { "message": "Interval lompat" },
+  "popupSeconds": { "message": "$1 dtk" },
+  "popupWheel": { "message": "Roda gulir" },
+  "popupFeatureSettings": { "message": "Pengaturan fitur" },
+  "popupGeneralSettings": { "message": "Pengaturan umum" },
+  "popupAllSettings": { "message": "Semua pengaturan" },
+  "popupReportIssue": { "message": "Laporkan masalah" },
+  "optionsTitle": { "message": "Pengaturan PiP Companion" },
+  "optionsBrandTitle": { "message": "PiP Companion" },
+  "optionsSupportDevelopment": { "message": "Dukung PiP Companion" },
+  "popupLanguage": { "message": "Bahasa" },
+  "popupLanguageSaveFailed": {
+    "message": "Gagal menyimpan preferensi bahasa."
+  },
+  "popupDanmakuDisplaySettings": { "message": "Pengaturan tampilan danmaku" },
+  "popupSubtitleStyleSettings": { "message": "Pengaturan gaya subtitle" },
+  "popupFollowPlayback": { "message": "Ikuti video yang sedang diputar" },
+  "optionsPauseOnPipClose": { "message": "Jeda video saat PiP ditutup" },
+  "optionsVideoEnhancement": {
+    "message": "Tingkatkan kualitas video (Beta)"
+  },
+  "optionsVideoEnhancementHelpLabel": {
+    "message": "Tentang peningkatan kualitas video"
+  },
+  "optionsVideoEnhancementDesc": {
+    "message": "Menerapkan penajaman real-time dan sedikit peningkatan kontras di PiP."
+  },
+  "optionsVideoEnhancementPerfHint": {
+    "message": "Pemrosesan filter per frame meningkatkan penggunaan GPU dan baterai pada video FPS tinggi; matikan jika terjadi frame drop."
+  },
+  "popupVideoAdjust": { "message": "Penyesuaian layar" },
+  "popupVideoAdjustSettings": { "message": "Pengaturan penyesuaian layar" },
+  "popupVideoAdjustRotate": { "message": "Putar" },
+  "popupVideoAdjustMoveVertical": { "message": "Geser vertikal" },
+  "popupVideoAdjustMoveHorizontal": { "message": "Geser horizontal" },
+  "popupVideoAdjustScale": { "message": "Skala" },
+  "popupVideoAdjustReset": { "message": "Reset penyesuaian" },
+  "optionsDanmakuJump": {
+    "message": "Lompat otomatis saat danmaku menampilkan \"空降 MM:SS\""
+  },
+  "optionsDanmakuJumpHelpLabel": {
+    "message": "Tentang lompat otomatis danmaku"
+  },
+  "optionsDanmakuJumpHint": {
+    "message": "Fitur ini juga nonaktif saat danmaku dimatikan atau disembunyikan."
+  },
+  "popupBackToMenu": { "message": "Kembali ke menu utama" },
+  "popupDanmakuStyle": { "message": "Gaya danmaku" },
+  "popupFontSize": { "message": "Ukuran font" },
+  "popupScrollSpeed": { "message": "Kecepatan gulir" },
+  "speedVerySlow": { "message": "Sangat lambat" },
+  "speedSlow": { "message": "Lambat" },
+  "speedNormal": { "message": "Normal" },
+  "speedFast": { "message": "Cepat" },
+  "speedVeryFast": { "message": "Sangat cepat" },
+  "popupOpacity": { "message": "Opasitas" },
+  "popupDisplayArea": { "message": "Area tampilan" },
+  "popupFont": { "message": "Font" },
+  "popupFontGeneral": { "message": "Umum" },
+  "popupFontAdvanced": {
+    "message": "Font lanjutan (tergantung dukungan perangkat)"
+  },
+  "popupSystemDefault": { "message": "Bawaan sistem" },
+  "popupSansSerif": { "message": "Sans-serif" },
+  "popupSerif": { "message": "Serif" },
+  "popupMonospace": { "message": "Monospace" },
+  "popupArialLatin": { "message": "Arial" },
+  "popupBlackFont": { "message": "Heiti" },
+  "popupSongFont": { "message": "Song / Ming" },
+  "popupFangSongFont": { "message": "FangSong" },
+  "popupKaiFont": { "message": "Kaiti" },
+  "popupFontWeight": { "message": "Ketebalan font" },
+  "popupMaxFontSize": { "message": "Ukuran font maksimum" },
+  "popupResetDanmakuStyle": { "message": "Reset gaya danmaku" },
+  "popupSubtitleStyle": { "message": "Gaya subtitle" },
+  "popupPrimarySubtitleStyle": { "message": "Subtitle utama" },
+  "popupSecondarySubtitleStyle": { "message": "Subtitle sekunder" },
+  "popupSharedSubtitleLayout": { "message": "Tata letak bersama" },
+  "popupResetCurrentSubtitleStyle": { "message": "Reset gaya saat ini" },
+  "popupResetSubtitleLayout": { "message": "Reset tata letak bersama" },
+  "popupSubtitlePreview": { "message": "Pratinjau gaya subtitle" },
+  "popupSubtitlePreviewText": { "message": "Contoh teks subtitle" },
+  "popupSubtitlePreviewSecondLine": { "message": "Baris kedua" },
+  "popupTextColor": { "message": "Warna teks" },
+  "popupBackgroundColor": { "message": "Warna latar belakang" },
+  "popupBackgroundOpacity": { "message": "Opasitas latar belakang" },
+  "popupSubtitlePairGap": { "message": "Jarak subtitle utama & sekunder" },
+  "popupLetterSpacing": { "message": "Jarak huruf" },
+  "popupVerticalPosition": { "message": "Posisi vertikal" },
+  "popupTextEdge": { "message": "Tepi teks" },
+  "popupNone": { "message": "Tidak ada" },
+  "popupShadow": { "message": "Bayangan" },
+  "popupRaised": { "message": "Timbul" },
+  "popupDepressed": { "message": "Cekung" },
+  "popupOutline": { "message": "Garis tepi" },
+  "popupEdgeColor": { "message": "Warna tepi" },
+  "popupOutlineWidth": { "message": "Ketebalan garis tepi" },
+  "popupEdgeIntensity": { "message": "Intensitas efek" },
+  "popupLineHeight": { "message": "Tinggi baris" },
+  "popupResetSubtitleStyle": { "message": "Reset gaya subtitle" },
+  "popupCannotSaveToggle": {
+    "message": "Gagal menyimpan pengaturan. Silakan coba lagi."
+  },
+  "popupCannotSaveDanmaku": {
+    "message": "Gagal menyimpan pengaturan danmaku. Silakan coba lagi."
+  },
+  "popupCannotSaveSubtitle": {
+    "message": "Gagal menyimpan pengaturan subtitle. Silakan coba lagi."
+  },
+  "popupCannotSaveVideoAdjust": {
+    "message": "Gagal menyimpan pengaturan penyesuaian layar. Silakan coba lagi."
+  },
+  "popupCannotSaveSeek": {
+    "message": "Gagal menyimpan interval lompat. Silakan coba lagi."
+  },
+  "popupRecordingShortcut": { "message": "Tekan sebuah tombol…" },
+  "popupRecordingResizeShortcut": {
+    "message": "Tahan tombol pengubah lalu gulir…"
+  },
+  "popupOtherShortcut": { "message": "Pintasan lain" },
+  "popupCheckingPip": { "message": "Memeriksa status PiP…" },
+  "popupClosingPip": { "message": "Menutup PiP…" },
+  "popupCannotClosePip": { "message": "Gagal menutup PiP." },
+  "popupOpenOnWebpage": {
+    "message": "Buka video di halaman web yang dapat diakses oleh ekstensi ini."
+  },
+  "popupOpeningPip": { "message": "Membuka…" },
+  "popupCannotOpenPip": {
+    "message": "Gagal membuka PiP. Pastikan halaman ini memiliki video yang dapat diputar."
+  },
+  "popupCannotOperatePip": {
+    "message": "Gagal mengontrol PiP. Pastikan ekstensi ini dapat mengakses halaman ini."
+  },
+  "popupWinKeyUnsupported": {
+    "message": "Tombol Windows tidak dapat digunakan sebagai pintasan."
+  },
+  "popupModifierKey": {
+    "message": "$1 adalah tombol pengubah. Tahan tombol ini lalu tekan tombol lain."
+  },
+  "popupUnrecognizedKey": {
+    "message": "Tombol tidak dikenali. Silakan pilih tombol lain."
+  },
+  "popupNavigationKey": {
+    "message": "Tab dan tombol navigasi sistem lainnya tidak dapat digunakan sendiri."
+  },
+  "popupShortcutConflict": {
+    "message": "Pintasan ini bentrok dengan \"$1\". Silakan pilih yang lain."
+  },
+  "popupResetShortcut": { "message": "Reset pintasan ke default" },
+  "popupClearShortcut": { "message": "Hapus pintasan" },
+  "popupShortcutUnassigned": { "message": "Belum diatur" },
+  "popupCannotSaveShortcut": {
+    "message": "Gagal menyimpan pintasan. Silakan coba lagi."
+  },
+  "popupResizeNeedsModifier": {
+    "message": "Tahan setidaknya satu tombol pengubah saat menggulir."
+  },
+  "shortcutStepBackward": { "message": "Mundur 1 frame" },
+  "shortcutStepForward": { "message": "Maju 1 frame" },
+  "shortcutSlower": { "message": "Kurangi kecepatan pemutaran" },
+  "shortcutFaster": { "message": "Tambah kecepatan pemutaran" },
+  "shortcutRewind": { "message": "Mundur" },
+  "shortcutForward": { "message": "Maju" },
+  "shortcutVolumeUp": { "message": "Volume +10" },
+  "shortcutVolumeDown": { "message": "Volume -10" },
+  "shortcutAutoFit": { "message": "Sesuaikan rasio aspek otomatis" },
+  "commentsTooltip": { "message": "Komentar ($1)" },
+  "commentsClose": { "message": "Tutup komentar" },
+  "contentHandoffFailed": {
+    "message": "Gagal beralih ke PiP secara otomatis. Tekan pintasan PiP di halaman ini untuk membukanya kembali."
+  },
+  "pipProgress": { "message": "Progres pemutaran" },
+  "pipDanmakuInputOpen": { "message": "Buka kolom kirim danmaku" },
+  "pipDanmakuInputClose": { "message": "Tutup kolom kirim danmaku" },
+  "pipDanmakuSearchOpen": { "message": "Cari danmaku" },
+  "pipDanmakuSearchClose": { "message": "Tutup pencarian danmaku" },
+  "pipDanmakuSearchPlaceholder": {
+    "message": "Cari kata kunci danmaku (Enter untuk lompat)…"
+  },
+  "pipDanmakuHeatPeaks": { "message": "3 momen danmaku terpopuler" },
+  "pipDanmakuSearchLoading": { "message": "Memuat danmaku…" },
+  "pipDanmakuSearchFailed": { "message": "Gagal memuat danmaku" },
+  "pipDanmakuSearchNoMessages": { "message": "Belum ada danmaku" },
+  "pipDanmakuSearchNoPeaks": { "message": "Belum ada momen terpopuler" },
+  "pipDanmakuSearchResultsCount": { "message": "Ditemukan $1 danmaku" },
+  "pipDanmakuSearchEmpty": { "message": "Tidak ada danmaku yang cocok" },
+  "pipDanmakuSearchHint": {
+    "message": "Ketik kata kunci untuk mencari danmaku"
+  },
+  "pipChatMessage": { "message": "Pesan chat" },
+  "pipSend": { "message": "Kirim" },
+  "pipPlayVideo": { "message": "Putar video" },
+  "pipPauseVideo": { "message": "Jeda video" },
+  "pipNextEpisode": { "message": "Video berikutnya" },
+  "pipPlaylist": { "message": "Daftar putar" },
+  "pipPlaybackSpeed": { "message": "Kecepatan pemutaran $1" },
+  "pipCurrentTime": {
+    "message": "Waktu pemutaran. Masukkan waktu lalu tekan Enter untuk melompat."
+  },
+  "pipVolumeControl": { "message": "Kontrol volume" },
+  "pipVolumeValue": { "message": "Nilai volume" },
+  "pipVolume": { "message": "Volume" },
+  "pipSpeed": { "message": "Kecepatan pemutaran" },
+  "pipTitle": { "message": "PiP Companion" },
+  "pipUnmute": { "message": "Aktifkan suara" },
+  "pipMute": { "message": "Bisukan" },
+  "pipSubtitlesOn": { "message": "Subtitle: aktif" },
+  "pipSubtitlesOff": { "message": "Subtitle: nonaktif" },
+  "pipDanmakuOn": { "message": "Danmaku: aktif" },
+  "pipDanmakuOff": { "message": "Danmaku: nonaktif" },
+  "pipSubtitlesToggle": { "message": "Tampilkan subtitle" },
+  "pipSubtitleTrack": { "message": "Subtitle utama" },
+  "pipSubtitleTrackChoose": { "message": "Pilih subtitle" },
+  "pipSubtitleTrackNumber": { "message": "Subtitle $1" },
+  "pipCooldownSeconds": { "message": "$1 dtk" },
+  "pipWaitToSend": { "message": "Harap tunggu $1 detik sebelum mengirim." },
+  "pipEnterDanmaku": { "message": "Masukkan danmaku terlebih dahulu." },
+  "pipDanmakuTooLong": {
+    "message": "Danmaku melebihi batas platform ($1 karakter)."
+  },
+  "pipSendUnavailable": {
+    "message": "Gagal mengirim. Periksa status chat."
+  },
+  "pipSendFailed": { "message": "Gagal mengirim. Silakan coba lagi nanti." },
+  "pipTimeInvalid": { "message": "Format waktu tidak valid" },
+  "playlistVideo": { "message": "Video $1" },
+  "playlistEpisode": { "message": "Episode $1" },
+  "youtubeChatFrameTitle": { "message": "Sumber pesan chat YouTube" },
+  "pipSearchingTitle": { "message": "Mencari video · PiP Companion" },
+  "pipSearching": { "message": "Mencari video. Harap tunggu…" },
+  "pipOpening": { "message": "Membuka PiP." },
+  "pipCannotFocus": {
+    "message": "Gagal beralih ke PiP. Silakan coba lagi."
+  },
+  "pipVideoNotFound": {
+    "message": "Video tidak ditemukan. Pastikan pemutar sudah dimuat, lalu coba lagi."
+  },
+  "pipEmbeddedVideoRetry": {
+    "message": "Video ini tidak mendukung PiP ekstensi. Buka ulang PiP untuk menggunakan PiP bawaan browser."
+  },
+  "pipGestureRequired": {
+    "message": "Browser memerlukan tindakan langsung di halaman. Tutup menu, lalu tekan pintasan yang telah diatur."
+  },
+  "pipExtensionContextInvalidated": {
+    "message": "Ekstensi telah dimuat ulang. Muat ulang halaman ini, lalu coba buka PiP lagi."
+  },
+  "pipCannotOpen": {
+    "message": "PiP tidak dapat dibuka untuk video ini sekarang. Silakan coba lagi nanti."
+  },
+  "screenshotSaved": { "message": "Tangkapan layar disimpan" },
+  "screenshotCrossOrigin": {
+    "message": "Tidak dapat mengambil tangkapan layar dari video domain lain"
+  },
+  "screenshotFailed": { "message": "Gagal mengambil tangkapan layar" },
+  "screenshotTooltip": { "message": "Tangkapan layar ($1)" },
+  "screenshot": { "message": "Tangkapan layar" },
+  "popupSubtitleTranslation": { "message": "Terjemahan subtitle" },
+  "subtitleTranslationProvider": { "message": "Layanan terjemahan" },
+  "subtitleTranslationProviderEdgeWeb": { "message": "Microsoft Edge" },
+  "subtitleTranslationProviderGoogleWeb": { "message": "Google Terjemahan" },
+  "subtitleTranslationFreeNotice": {
+    "message": "Tidak perlu kunci API. Penggunaan yang sering dapat terkena batas permintaan; gunakan kunci API sendiri agar lebih stabil."
+  },
+  "subtitleTranslationApiKey": { "message": "Kunci API" },
+  "subtitleTranslationSecurityNote": {
+    "message": "Kunci Anda hanya disimpan di browser ini dan hanya dikirim ke penyedia yang Anda pilih, tidak pernah ke proyek ini. Anda dapat menghapusnya kapan saja; cabut di penyedia layanan jika diduga bocor."
+  },
+  "subtitleTranslationSetupHint": {
+    "message": "Tambahkan kunci API, uji koneksi, lalu simpan. Setelah itu aktifkan terjemahan di menu subtitle PiP."
+  },
+  "subtitleTranslationHelpLabel": {
+    "message": "Bantuan terjemahan subtitle"
+  },
+  "subtitleTranslationRegion": { "message": "Wilayah sumber daya Azure" },
+  "subtitleTranslationSave": { "message": "Simpan pengaturan" },
+  "subtitleTranslationRemoveKey": {
+    "message": "Hapus kunci API tersimpan untuk layanan yang dipilih"
+  },
+  "subtitleTranslationAccessDenied": {
+    "message": "Izin akses browser belum diberikan. Izinkan penyedia ini untuk menggunakan fitur terjemahan."
+  },
+  "subtitleTranslationGetKey": { "message": "Dapatkan kunci API" },
+  "subtitleTranslationTest": { "message": "Uji koneksi" },
+  "subtitleTranslationTesting": { "message": "Menguji koneksi…" },
+  "subtitleTranslationTestSuccess": { "message": "Koneksi berhasil." },
+  "subtitleTranslationTestFailed": {
+    "message": "Koneksi gagal. Periksa pengaturan atau koneksi jaringan Anda."
+  },
+  "subtitleTranslationNoChange": {
+    "message": "Tidak ada perubahan untuk disimpan."
+  },
+  "subtitleTranslationSettingsSaved": {
+    "message": "Pengaturan layanan terjemahan berhasil disimpan."
+  },
+  "subtitleTranslationSettingsSaveFailed": {
+    "message": "Gagal menyimpan pengaturan layanan terjemahan."
+  },
+  "pipTranslationSettings": { "message": "Pengaturan subtitle" },
+  "pipTranslationSource": { "message": "Layanan terjemahan" },
+  "pipTranslationSourceHelp": {
+    "message": "Layanan terjemahan memerlukan kunci API yang diatur di Pengaturan."
+  },
+  "pipTranslationNoService": { "message": "Subtitle asli" },
+  "pipTranslationEdgeWeb": { "message": "Microsoft Edge" },
+  "pipTranslationGoogleWeb": { "message": "Google Terjemahan" },
+  "pipTranslationEnable": { "message": "Subtitle sekunder" },
+  "pipTranslationDisplayMode": { "message": "Mode tampilan" },
+  "pipTranslationOnly": { "message": "Hanya terjemahan" },
+  "pipTranslationBilingual": { "message": "Dwibahasa (asli di atas)" },
+  "pipTranslationBilingualReversed": {
+    "message": "Dwibahasa (terjemahan di atas)"
+  },
+  "pipTranslationLanguage": { "message": "Bahasa target" },
+  "pipTranslationNoSecondaryTracks": {
+    "message": "PiP tidak dapat membaca trek subtitle asli lainnya."
+  },
+  "pipTranslationChooseSecondaryTrack": {
+    "message": "Pilih subtitle sekunder"
+  },
+  "pipTranslationPreferNative": { "message": "Utamakan subtitle asli" },
+  "pipTranslationRequestFailed": {
+    "message": "Terjemahan gagal. Matikan lalu aktifkan kembali terjemahan untuk mencoba lagi."
+  },
+  "pipTranslationSecondaryUnavailable": {
+    "message": "Gagal memuat subtitle yang dipilih. Coba trek subtitle lain."
+  },
+  "pipTranslationLanguagesUnavailable": {
+    "message": "Gagal memuat daftar bahasa. Menggunakan daftar bawaan; buka ulang panel untuk mencoba lagi."
+  },
+  "pipTranslationServiceUnavailable": {
+    "message": "Layanan terjemahan ini belum diatur. Tambahkan kunci API di Pengaturan."
+  },
+  "popupExtraDanmakuSettings": { "message": "Pengaturan danmaku tambahan" },
+  "popupExtraDanmakuConnectionFailed": {
+    "message": "Gagal terhubung. Muat ulang halaman lalu coba lagi."
+  },
+  "popupExtraDanmakuStorageFailed": {
+    "message": "Gagal membaca danmaku tambahan untuk tab ini."
+  },
+  "popupExtraDanmakuApplyFailed": {
+    "message": "Gagal menerapkan danmaku tambahan ke tab ini. Muat ulang lalu coba lagi."
+  },
+  "popupExtraDanmakuLoadFailed": {
+    "message": "Gagal memuat danmaku tambahan. Buka ulang halaman pengaturan."
+  },
+  "popupExtraDanmakuInvalidUrl": {
+    "message": "Masukkan URL video yang valid."
+  },
+  "popupExtraDanmakuInvalidOffset": {
+    "message": "Selisih waktu harus antara -3600 hingga 3600 detik."
+  },
+  "popupExtraDanmakuSaveFailed": {
+    "message": "Gagal menyimpan. Muat ulang halaman video lalu coba lagi."
+  },
+  "popupExtraDanmakuSwitchConfirm": {
+    "message": "Mengganti sumber akan menghentikan sumber saat ini."
+  },
+  "popupExtraDanmakuSwitchConfirmAction": { "message": "Ganti" },
+  "popupExtraDanmakuSwitchCancelAction": { "message": "Batal" },
+  "popupExtraDanmakuYouTubeHint": {
+    "message": "Biarkan tab sumber tetap terbuka; video sumber boleh dijeda."
+  },
+  "popupExtraDanmakuConnecting": {
+    "message": "Mencari atau membuka tab sumber…"
+  },
+  "popupExtraDanmakuConnected": { "message": "Sumber terhubung." },
+  "optionsPlayerControls": { "message": "Sesuaikan kontrol PiP" },
+  "optionsPlayerControlsDesc": {
+    "message": "Seret ikon untuk mengubah urutan atau menyembunyikan. Klik \"Simpan pengaturan\" untuk menerapkan perubahan."
+  },
+  "optionsPlayerControlsHelpLabel": {
+    "message": "Tentang penyesuaian kontrol PiP"
+  },
+  "optionsPlayerControlsActive": {
+    "message": "Tampil di bilah pemutar (seret untuk mengurutkan atau seret ke bawah untuk menyembunyikan)"
+  },
+  "optionsPlayerControlsHidden": {
+    "message": "Kontrol tersembunyi (seret atau klik untuk mengembalikan ke bilah pemutar)"
+  },
+  "optionsPlayerControlsActiveEmpty": {
+    "message": "Belum ada kontrol di bilah pemutar. Seret atau tambahkan item dari bawah."
+  },
+  "optionsPlayerControlsSave": { "message": "Simpan pengaturan" },
+  "optionsPlayerControlsReset": { "message": "Reset ke default" },
+  "optionsPlayerControlsRevert": { "message": "Batalkan perubahan" },
+  "optionsPlayerControlsSaved": {
+    "message": "Pengaturan kontrol pemutar berhasil disimpan!"
+  },
+  "optionsPlayerControlsUnsaved": { "message": "Perubahan belum disimpan" },
+  "optionsPlayerControlsItemPlay": { "message": "Putar / Jeda" },
+  "optionsPlayerControlsItemDanmakuSend": { "message": "Kirim danmaku" },
+  "optionsPlayerControlsItemNext": { "message": "Episode berikutnya" },
+  "optionsPlayerControlsItemTime": { "message": "Waktu pemutaran" },
+  "optionsPlayerControlsItemProgress": { "message": "Bilah progres" },
+  "optionsPlayerControlsItemVolume": { "message": "Kontrol volume" },
+  "optionsPlayerControlsItemSpeed": { "message": "Kecepatan pemutaran" },
+  "optionsPlayerControlsItemTranslation": {
+    "message": "Subtitle & terjemahan"
+  },
+  "optionsPlayerControlsItemPlaylist": { "message": "Daftar putar" },
+  "optionsPlayerControlsItemDanmakuSearch": { "message": "Cari danmaku" },
+  "optionsPlayerControlsShowItem": { "message": "Tampilkan" },
+  "optionsAppearance": { "message": "Pengaturan tampilan" },
+  "optionsAppearanceUnsaved": { "message": "Belum disimpan" },
+  "optionsAppearanceSave": { "message": "Simpan pengaturan" },
+  "optionsAppearanceReset": { "message": "Reset ke default" },
+  "optionsAppearanceRevert": { "message": "Batalkan perubahan" },
+  "optionsAppearanceSaved": {
+    "message": "Pengaturan tampilan berhasil disimpan!"
+  },
+  "optionsThemeColor": { "message": "Warna tema PiP" },
+  "optionsThemeColorHelpLabel": { "message": "Tentang warna tema PiP" },
+  "optionsThemeColorDesc": {
+    "message": "Sesuaikan warna aksen tema untuk bilah progres, tombol, dan sorotan."
+  },
+  "optionsThemeColorCustom": { "message": "Kustom" },
+  "optionsDanmakuBlocklistTitle": { "message": "Daftar blokir danmaku" },
+  "optionsDanmakuBlocklistHelpLabel": {
+    "message": "Tentang daftar blokir danmaku"
+  },
+  "optionsDanmakuBlocklistDesc": {
+    "message": "Danmaku yang mengandung kata kunci tertentu (tidak peka huruf besar/kecil) atau cocok dengan regex (mis. /regex/i) akan disembunyikan. Maksimal 50 aturan."
+  },
+  "optionsDanmakuBlocklistPlaceholder": {
+    "message": "Masukkan kata kunci atau /regex/…"
+  },
+  "optionsDanmakuBlocklistClear": { "message": "Hapus teks" },
+  "optionsDanmakuBlocklistHint": {
+    "message": "💡 Contoh regex: <code class=\"blocklist-code\">/spoiler|leak/i</code> (beberapa kata), <code class=\"blocklist-code\">/(.)\\1{4,}/</code> (spam karakter berulang)"
+  },
+  "optionsDanmakuBlocklistAdd": { "message": "Tambah" },
+  "optionsDanmakuBlocklistLimitReached": {
+    "message": "Batas maksimal 50 aturan tercapai"
+  },
+  "optionsDanmakuBlocklistDuplicate": {
+    "message": "Aturan filter ini sudah ada"
+  },
+  "optionsDanmakuBlocklistDelete": { "message": "Hapus" },
+  "popupDanmakuBlocklistManage": {
+    "message": "Kelola daftar blokir danmaku"
+  }
+}

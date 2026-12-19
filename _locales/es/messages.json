@@ -1,0 +1,487 @@
+{
+  "extName": { "message": "PiP Companion" },
+  "extDescription": {
+    "message": "Reproduce vídeos web en Picture-in-Picture (PiP) con subtítulos, danmaku, capturas y comentarios flotantes."
+  },
+  "popupOpenPip": { "message": "Abrir PiP" },
+  "popupClosePip": { "message": "Cerrar PiP" },
+  "popupMainMenu": { "message": "Menú principal" },
+  "popupShortcuts": { "message": "Atajos" },
+  "shortcutPlayPause": { "message": "Reproducir / pausar" },
+  "shortcutSubtitles": { "message": "Subtítulos" },
+  "shortcutMute": { "message": "Silenciar" },
+  "shortcutDanmakuInput": { "message": "Enviar danmaku" },
+  "shortcutDanmakuSearch": { "message": "Buscar danmaku" },
+  "shortcutResizePip": { "message": "Cambiar tamaño de PiP" },
+  "popupDanmaku": { "message": "Danmaku" },
+  "popupExtraDanmaku": { "message": "Danmaku adicional" },
+  "popupExtraDanmakuScope": { "message": "Alcance de la configuración" },
+  "popupExtraDanmakuScopeTooltip": {
+    "message": "La configuración solo se aplica a la pestaña actual y se desactiva al cambiar de vídeo, recargar o si falla la fuente."
+  },
+  "popupExtraDanmakuEnabled": { "message": "Mostrar danmaku adicional" },
+  "popupExtraDanmakuUrl": { "message": "URL del vídeo de origen" },
+  "popupExtraDanmakuUrlSupportLabel": {
+    "message": "Plataformas de origen compatibles"
+  },
+  "popupExtraDanmakuUrlSupport": {
+    "message": "Compatible con Bilibili, Bahamut Anime, Twitch y YouTube"
+  },
+  "popupExtraDanmakuOffset": {
+    "message": "Desfase / retraso temporal (segundos)"
+  },
+  "popupScreenshot": { "message": "Captura de pantalla" },
+  "popupFloatingComments": { "message": "Comentarios flotantes" },
+  "popupThumbnailPreview": {
+    "message": "Vista previa de miniaturas"
+  },
+  "popupSeekInterval": { "message": "Intervalo de salto" },
+  "popupSeconds": { "message": "$1 s" },
+  "popupWheel": { "message": "Rueda" },
+  "popupFeatureSettings": { "message": "Ajustes de funciones" },
+  "popupGeneralSettings": { "message": "Ajustes generales" },
+  "popupAllSettings": { "message": "Todos los ajustes" },
+  "popupReportIssue": { "message": "Informar de un problema" },
+  "optionsTitle": { "message": "Ajustes de PiP Companion" },
+  "optionsBrandTitle": { "message": "PiP Companion" },
+  "optionsSupportDevelopment": { "message": "Apoyar a PiP Companion" },
+  "popupLanguage": { "message": "Idioma" },
+  "popupLanguageSaveFailed": {
+    "message": "No se pudo guardar la preferencia de idioma."
+  },
+  "popupDanmakuDisplaySettings": {
+    "message": "Ajustes de visualización de danmaku"
+  },
+  "popupSubtitleStyleSettings": {
+    "message": "Ajustes de estilo de subtítulos"
+  },
+  "popupFollowPlayback": { "message": "Seguir la reproducción del vídeo" },
+  "optionsPauseOnPipClose": { "message": "Pausar el vídeo al cerrar PiP" },
+  "optionsVideoEnhancement": { "message": "Mejorar calidad de vídeo (Beta)" },
+  "optionsVideoEnhancementHelpLabel": {
+    "message": "Acerca de la mejora de calidad de vídeo"
+  },
+  "optionsVideoEnhancementDesc": {
+    "message": "Aplica enfoque en tiempo real y un ligero aumento del contraste en PiP."
+  },
+  "optionsVideoEnhancementPerfHint": {
+    "message": "El filtrado por fotograma aumenta el uso de GPU y batería en vídeos de alta frecuencia. Desactívalo si se pierden fotogramas."
+  },
+  "popupVideoAdjust": { "message": "Ajustar vídeo" },
+  "popupVideoAdjustSettings": { "message": "Ajustes de vídeo" },
+  "popupVideoAdjustRotate": { "message": "Girar" },
+  "popupVideoAdjustMoveVertical": { "message": "Mover verticalmente" },
+  "popupVideoAdjustMoveHorizontal": { "message": "Mover horizontalmente" },
+  "popupVideoAdjustScale": { "message": "Escala" },
+  "popupVideoAdjustReset": { "message": "Restablecer ajustes" },
+  "optionsDanmakuJump": {
+    "message": "Saltar automáticamente cuando un danmaku muestre «空降 MM:SS»"
+  },
+  "optionsDanmakuJumpHelpLabel": {
+    "message": "Acerca del salto automático por danmaku"
+  },
+  "optionsDanmakuJumpHint": {
+    "message": "Esta función también se desactiva cuando el danmaku está desactivado u oculto."
+  },
+  "popupBackToMenu": { "message": "Volver al menú principal" },
+  "popupDanmakuStyle": { "message": "Estilo de danmaku" },
+  "popupFontSize": { "message": "Tamaño de fuente" },
+  "popupScrollSpeed": { "message": "Velocidad de desplazamiento" },
+  "speedVerySlow": { "message": "Muy lento" },
+  "speedSlow": { "message": "Lento" },
+  "speedNormal": { "message": "Normal" },
+  "speedFast": { "message": "Rápido" },
+  "speedVeryFast": { "message": "Muy rápido" },
+  "popupOpacity": { "message": "Opacidad" },
+  "popupDisplayArea": { "message": "Área de visualización" },
+  "popupFont": { "message": "Fuente" },
+  "popupFontGeneral": { "message": "General" },
+  "popupFontAdvanced": {
+    "message": "Fuentes avanzadas (varía según el dispositivo)"
+  },
+  "popupSystemDefault": { "message": "Predeterminada del sistema" },
+  "popupSansSerif": { "message": "Sans serif" },
+  "popupSerif": { "message": "Serif" },
+  "popupMonospace": { "message": "Monoespaciada" },
+  "popupArialLatin": { "message": "Arial" },
+  "popupBlackFont": { "message": "Heiti" },
+  "popupSongFont": { "message": "Song / Ming" },
+  "popupFangSongFont": { "message": "FangSong" },
+  "popupKaiFont": { "message": "Kaiti" },
+  "popupFontWeight": { "message": "Grosor de fuente" },
+  "popupMaxFontSize": { "message": "Tamaño máximo de fuente" },
+  "popupResetDanmakuStyle": { "message": "Restablecer estilo de danmaku" },
+  "popupSubtitleStyle": { "message": "Estilo de subtítulos" },
+  "popupPrimarySubtitleStyle": { "message": "Subtítulo principal" },
+  "popupSecondarySubtitleStyle": { "message": "Subtítulo secundario" },
+  "popupSharedSubtitleLayout": { "message": "Diseño compartido" },
+  "popupResetCurrentSubtitleStyle": { "message": "Restablecer estilo actual" },
+  "popupResetSubtitleLayout": { "message": "Restablecer diseño compartido" },
+  "popupSubtitlePreview": {
+    "message": "Vista previa del estilo de subtítulos"
+  },
+  "popupSubtitlePreviewText": { "message": "Texto de muestra del subtítulo" },
+  "popupSubtitlePreviewSecondLine": { "message": "Segunda línea" },
+  "popupTextColor": { "message": "Color del texto" },
+  "popupBackgroundColor": { "message": "Color de fondo" },
+  "popupBackgroundOpacity": { "message": "Opacidad del fondo" },
+  "popupSubtitlePairGap": {
+    "message": "Separación entre subtítulos principal/secundario"
+  },
+  "popupLetterSpacing": { "message": "Espaciado entre letras" },
+  "popupVerticalPosition": { "message": "Posición vertical" },
+  "popupTextEdge": { "message": "Borde del texto" },
+  "popupNone": { "message": "Ninguno" },
+  "popupShadow": { "message": "Sombra" },
+  "popupRaised": { "message": "Relieve" },
+  "popupDepressed": { "message": "Hundido" },
+  "popupOutline": { "message": "Contorno" },
+  "popupEdgeColor": { "message": "Color del borde" },
+  "popupOutlineWidth": { "message": "Grosor del contorno" },
+  "popupEdgeIntensity": { "message": "Intensidad del efecto" },
+  "popupLineHeight": { "message": "Altura de línea" },
+  "popupResetSubtitleStyle": { "message": "Restablecer estilo de subtítulos" },
+  "popupCannotSaveToggle": {
+    "message": "No se pudo guardar la opción. Inténtalo de nuevo."
+  },
+  "popupCannotSaveDanmaku": {
+    "message": "No se pudo guardar la configuración de danmaku. Inténtalo de nuevo."
+  },
+  "popupCannotSaveSubtitle": {
+    "message": "No se pudo guardar la configuración de subtítulos. Inténtalo de nuevo."
+  },
+  "popupCannotSaveVideoAdjust": {
+    "message": "No se pudo guardar la configuración de vídeo. Inténtalo de nuevo."
+  },
+  "popupCannotSaveSeek": {
+    "message": "No se pudo guardar el intervalo de salto. Inténtalo de nuevo."
+  },
+  "popupRecordingShortcut": { "message": "Pulsa una tecla…" },
+  "popupRecordingResizeShortcut": {
+    "message": "Mantén una tecla modificadora y gira la rueda…"
+  },
+  "popupOtherShortcut": { "message": "Otro atajo" },
+  "popupCheckingPip": { "message": "Comprobando estado de PiP…" },
+  "popupClosingPip": { "message": "Cerrando PiP…" },
+  "popupCannotClosePip": { "message": "No se pudo cerrar PiP." },
+  "popupOpenOnWebpage": {
+    "message": "Abre un vídeo en una página web a la que la extensión pueda acceder."
+  },
+  "popupOpeningPip": { "message": "Abriendo…" },
+  "popupCannotOpenPip": {
+    "message": "No se pudo abrir PiP. Asegúrate de que la página tenga un vídeo reproducible."
+  },
+  "popupCannotOperatePip": {
+    "message": "No se pudo controlar PiP. Asegúrate de que la extensión pueda acceder a esta página."
+  },
+  "popupWinKeyUnsupported": {
+    "message": "La tecla Windows no se puede usar en atajos."
+  },
+  "popupModifierKey": {
+    "message": "$1 es una tecla modificadora. Mantenla pulsada y pulsa otra tecla."
+  },
+  "popupUnrecognizedKey": { "message": "Tecla no reconocida. Elige otra." },
+  "popupNavigationKey": {
+    "message": "Tab y otras teclas de navegación del sistema no se pueden usar solas."
+  },
+  "popupShortcutConflict": {
+    "message": "Este atajo entra en conflicto con «$1». Elige otro."
+  },
+  "popupResetShortcut": { "message": "Restablecer atajo predeterminado" },
+  "popupClearShortcut": { "message": "Borrar atajo" },
+  "popupShortcutUnassigned": { "message": "Sin asignar" },
+  "popupCannotSaveShortcut": {
+    "message": "No se pudo guardar el atajo. Inténtalo de nuevo."
+  },
+  "popupResizeNeedsModifier": {
+    "message": "Mantén al menos una tecla modificadora al girar la rueda."
+  },
+  "shortcutStepBackward": { "message": "Un fotograma atrás" },
+  "shortcutStepForward": { "message": "Un fotograma adelante" },
+  "shortcutSlower": { "message": "Reducir velocidad de reproducción" },
+  "shortcutFaster": { "message": "Aumentar velocidad de reproducción" },
+  "shortcutRewind": { "message": "Retroceder" },
+  "shortcutForward": { "message": "Avanzar" },
+  "shortcutVolumeUp": { "message": "Volumen +10" },
+  "shortcutVolumeDown": { "message": "Volumen -10" },
+  "shortcutAutoFit": {
+    "message": "Ajustar relación de aspecto automáticamente"
+  },
+  "commentsTooltip": { "message": "Comentarios ($1)" },
+  "commentsClose": { "message": "Cerrar comentarios" },
+  "contentHandoffFailed": {
+    "message": "No se pudo cambiar a PiP automáticamente. Pulsa el atajo de PiP en esta página para volver a abrirlo."
+  },
+  "pipProgress": { "message": "Progreso de reproducción" },
+  "pipDanmakuInputOpen": { "message": "Abrir entrada de danmaku" },
+  "pipDanmakuInputClose": { "message": "Cerrar entrada de danmaku" },
+  "pipDanmakuSearchOpen": { "message": "Buscar danmaku" },
+  "pipDanmakuSearchClose": { "message": "Cerrar búsqueda de danmaku" },
+  "pipDanmakuSearchPlaceholder": {
+    "message": "Buscar palabras clave en danmaku (Enter para saltar)…"
+  },
+  "pipDanmakuHeatPeaks": { "message": "3 momentos destacados de danmaku" },
+  "pipDanmakuSearchLoading": { "message": "Cargando danmaku…" },
+  "pipDanmakuSearchFailed": { "message": "No se pudo cargar el danmaku" },
+  "pipDanmakuSearchNoMessages": { "message": "Aún no hay danmaku" },
+  "pipDanmakuSearchNoPeaks": { "message": "Aún no hay momentos destacados" },
+  "pipDanmakuSearchResultsCount": { "message": "Resultados: $1 danmaku" },
+  "pipDanmakuSearchEmpty": { "message": "No hay danmaku que coincidan" },
+  "pipDanmakuSearchHint": {
+    "message": "Escribe palabras clave para buscar danmaku"
+  },
+  "pipChatMessage": { "message": "Mensaje de chat" },
+  "pipSend": { "message": "Enviar" },
+  "pipPlayVideo": { "message": "Reproducir vídeo" },
+  "pipPauseVideo": { "message": "Pausar vídeo" },
+  "pipNextEpisode": { "message": "Vídeo siguiente" },
+  "pipPlaylist": { "message": "Lista de reproducción" },
+  "pipPlaybackSpeed": { "message": "Velocidad de reproducción $1" },
+  "pipCurrentTime": {
+    "message": "Tiempo de reproducción. Introduce un valor y pulsa Enter para saltar."
+  },
+  "pipVolumeControl": { "message": "Control de volumen" },
+  "pipVolumeValue": { "message": "Valor del volumen" },
+  "pipVolume": { "message": "Volumen" },
+  "pipSpeed": { "message": "Velocidad de reproducción" },
+  "pipTitle": { "message": "PiP Companion" },
+  "pipUnmute": { "message": "Activar sonido" },
+  "pipMute": { "message": "Silenciar" },
+  "pipSubtitlesOn": { "message": "Subtítulos: activados" },
+  "pipSubtitlesOff": { "message": "Subtítulos: desactivados" },
+  "pipDanmakuOn": { "message": "Danmaku: activado" },
+  "pipDanmakuOff": { "message": "Danmaku: desactivado" },
+  "pipSubtitlesToggle": { "message": "Mostrar subtítulos" },
+  "pipSubtitleTrack": { "message": "Subtítulos principales" },
+  "pipSubtitleTrackChoose": { "message": "Seleccionar subtítulo" },
+  "pipSubtitleTrackNumber": { "message": "Subtítulo $1" },
+  "pipCooldownSeconds": { "message": "$1 s" },
+  "pipWaitToSend": { "message": "Espera $1 s antes de enviar." },
+  "pipEnterDanmaku": { "message": "Introduce primero un danmaku." },
+  "pipDanmakuTooLong": {
+    "message": "El danmaku supera el límite de la plataforma ($1 caracteres)."
+  },
+  "pipSendUnavailable": {
+    "message": "No se pudo enviar. Comprueba el estado del chat."
+  },
+  "pipSendFailed": {
+    "message": "Error al enviar. Inténtalo de nuevo más tarde."
+  },
+  "pipTimeInvalid": { "message": "Formato de tiempo no válido" },
+  "playlistVideo": { "message": "Vídeo $1" },
+  "playlistEpisode": { "message": "Episodio $1" },
+  "youtubeChatFrameTitle": {
+    "message": "Origen de mensajes de chat de YouTube"
+  },
+  "pipSearchingTitle": { "message": "Buscando un vídeo · PiP Companion" },
+  "pipSearching": { "message": "Buscando un vídeo. Espera un momento…" },
+  "pipOpening": { "message": "PiP se está abriendo." },
+  "pipCannotFocus": {
+    "message": "No se pudo cambiar a PiP. Inténtalo de nuevo."
+  },
+  "pipVideoNotFound": {
+    "message": "No se encontró ningún vídeo. Asegúrate de que el reproductor se haya cargado e inténtalo de nuevo."
+  },
+  "pipEmbeddedVideoRetry": {
+    "message": "Este vídeo no puede usar el PiP de la extensión. Vuelve a abrir PiP para usar el PiP nativo del navegador."
+  },
+  "pipGestureRequired": {
+    "message": "El navegador requiere una acción en la página. Cierra el menú y pulsa el atajo que configuraste."
+  },
+  "pipExtensionContextInvalidated": {
+    "message": "La extensión se recargó. Recarga esta página e inténtalo de nuevo con PiP."
+  },
+  "pipCannotOpen": {
+    "message": "No se puede abrir PiP para este vídeo en este momento. Inténtalo de nuevo más tarde."
+  },
+  "screenshotSaved": { "message": "Captura de pantalla guardada" },
+  "screenshotCrossOrigin": {
+    "message": "No se puede capturar un vídeo de otro origen"
+  },
+  "screenshotFailed": { "message": "Error al hacer la captura de pantalla" },
+  "screenshotTooltip": { "message": "Captura de pantalla ($1)" },
+  "screenshot": { "message": "Captura de pantalla" },
+  "popupSubtitleTranslation": { "message": "Traducción de subtítulos" },
+  "subtitleTranslationProvider": { "message": "Servicio de traducción" },
+  "subtitleTranslationProviderEdgeWeb": { "message": "Microsoft Edge" },
+  "subtitleTranslationProviderGoogleWeb": { "message": "Google Traductor" },
+  "subtitleTranslationFreeNotice": {
+    "message": "No se requiere clave API. El uso frecuente puede alcanzar límites de solicitudes; usa tu propia clave para mayor estabilidad."
+  },
+  "subtitleTranslationApiKey": { "message": "Clave API" },
+  "subtitleTranslationSecurityNote": {
+    "message": "Tu clave permanece en este navegador y solo se envía al proveedor que elijas, nunca a este proyecto. Puedes eliminarla en cualquier momento; revócala en el proveedor si crees que se ha expuesto."
+  },
+  "subtitleTranslationSetupHint": {
+    "message": "Añade una clave API, pruébala y guarda. Después activa la traducción en el menú de subtítulos de PiP."
+  },
+  "subtitleTranslationHelpLabel": {
+    "message": "Ayuda sobre la traducción de subtítulos"
+  },
+  "subtitleTranslationRegion": { "message": "Región del recurso de Azure" },
+  "subtitleTranslationSave": { "message": "Guardar ajustes" },
+  "subtitleTranslationRemoveKey": {
+    "message": "Eliminar la clave API guardada del servicio seleccionado"
+  },
+  "subtitleTranslationAccessDenied": {
+    "message": "No se concedió acceso al navegador. Permite que este proveedor se use para traducción."
+  },
+  "subtitleTranslationGetKey": { "message": "Obtener una clave API" },
+  "subtitleTranslationTest": { "message": "Probar conexión" },
+  "subtitleTranslationTesting": { "message": "Probando conexión…" },
+  "subtitleTranslationTestSuccess": { "message": "Conexión correcta." },
+  "subtitleTranslationTestFailed": {
+    "message": "Error de conexión. Comprueba la configuración o la conexión de red."
+  },
+  "subtitleTranslationNoChange": { "message": "No hay cambios que guardar." },
+  "subtitleTranslationSettingsSaved": {
+    "message": "Ajustes del servicio de traducción guardados."
+  },
+  "subtitleTranslationSettingsSaveFailed": {
+    "message": "No se pudieron guardar los ajustes del servicio de traducción."
+  },
+  "pipTranslationSettings": { "message": "Ajustes de subtítulos" },
+  "pipTranslationSource": { "message": "Servicio de traducción" },
+  "pipTranslationSourceHelp": {
+    "message": "Los servicios de traducción requieren una clave API configurada en Ajustes."
+  },
+  "pipTranslationNoService": { "message": "Subtítulos nativos" },
+  "pipTranslationEdgeWeb": { "message": "Microsoft Edge" },
+  "pipTranslationGoogleWeb": { "message": "Google Traductor" },
+  "pipTranslationEnable": { "message": "Subtítulo secundario" },
+  "pipTranslationDisplayMode": { "message": "Modo de visualización" },
+  "pipTranslationOnly": { "message": "Solo traducción" },
+  "pipTranslationBilingual": { "message": "Bilingüe (original arriba)" },
+  "pipTranslationBilingualReversed": {
+    "message": "Bilingüe (traducción arriba)"
+  },
+  "pipTranslationLanguage": { "message": "Idioma de destino" },
+  "pipTranslationNoSecondaryTracks": {
+    "message": "PiP no puede leer otras pistas de subtítulos nativas."
+  },
+  "pipTranslationChooseSecondaryTrack": {
+    "message": "Elegir un subtítulo secundario"
+  },
+  "pipTranslationPreferNative": { "message": "Preferir subtítulos nativos" },
+  "pipTranslationRequestFailed": {
+    "message": "Error de traducción. Desactiva y vuelve a activar la traducción para reintentar."
+  },
+  "pipTranslationSecondaryUnavailable": {
+    "message": "No se pudieron cargar los subtítulos seleccionados. Prueba otra pista."
+  },
+  "pipTranslationLanguagesUnavailable": {
+    "message": "No se pudo cargar la lista de idiomas. Se usan las opciones integradas; vuelve a abrir el panel para reintentar."
+  },
+  "pipTranslationServiceUnavailable": {
+    "message": "Este servicio de traducción aún no está configurado. Añade una clave API en Ajustes."
+  },
+  "popupExtraDanmakuSettings": { "message": "Ajustes de danmaku adicional" },
+  "popupExtraDanmakuConnectionFailed": {
+    "message": "No se pudo conectar. Actualiza e inténtalo de nuevo."
+  },
+  "popupExtraDanmakuStorageFailed": {
+    "message": "No se pudo leer el danmaku adicional de esta pestaña."
+  },
+  "popupExtraDanmakuApplyFailed": {
+    "message": "No se pudo aplicar el danmaku adicional a esta pestaña. Actualiza e inténtalo de nuevo."
+  },
+  "popupExtraDanmakuLoadFailed": {
+    "message": "No se pudo cargar el danmaku adicional. Vuelve a abrir la página de ajustes."
+  },
+  "popupExtraDanmakuInvalidUrl": {
+    "message": "Introduce una URL de vídeo válida."
+  },
+  "popupExtraDanmakuInvalidOffset": {
+    "message": "El desfase temporal debe estar entre -3600 y 3600 segundos."
+  },
+  "popupExtraDanmakuSaveFailed": {
+    "message": "No se pudo guardar. Actualiza la página del vídeo e inténtalo de nuevo."
+  },
+  "popupExtraDanmakuSwitchConfirm": {
+    "message": "Cambiar de origen detendrá el origen actual."
+  },
+  "popupExtraDanmakuSwitchConfirmAction": { "message": "Cambiar" },
+  "popupExtraDanmakuSwitchCancelAction": { "message": "Cancelar" },
+  "popupExtraDanmakuYouTubeHint": {
+    "message": "Mantén abierta la pestaña de origen; el vídeo de origen puede quedar en pausa."
+  },
+  "popupExtraDanmakuConnecting": {
+    "message": "Buscando o abriendo la pestaña de origen…"
+  },
+  "popupExtraDanmakuConnected": { "message": "Origen conectado." },
+  "optionsPlayerControls": { "message": "Personalizar controles de PiP" },
+  "optionsPlayerControlsDesc": {
+    "message": "Arrastra los iconos para reordenarlos u ocultarlos. Haz clic en «Guardar ajustes» para aplicar los cambios."
+  },
+  "optionsPlayerControlsHelpLabel": {
+    "message": "Acerca de la personalización de controles de PiP"
+  },
+  "optionsPlayerControlsActive": {
+    "message": "Visibles en la barra del reproductor (arrastra para reordenar o hacia abajo para ocultar)"
+  },
+  "optionsPlayerControlsHidden": {
+    "message": "Controles ocultos (arrastra o haz clic para volver a añadirlos a la barra)"
+  },
+  "optionsPlayerControlsActiveEmpty": {
+    "message": "No hay controles en la barra del reproductor. Arrastra o añade elementos desde abajo."
+  },
+  "optionsPlayerControlsSave": { "message": "Guardar ajustes" },
+  "optionsPlayerControlsReset": { "message": "Restablecer predeterminados" },
+  "optionsPlayerControlsRevert": { "message": "Descartar cambios" },
+  "optionsPlayerControlsSaved": {
+    "message": "¡Configuración de controles del reproductor guardada!"
+  },
+  "optionsPlayerControlsUnsaved": { "message": "Cambios sin guardar" },
+  "optionsPlayerControlsItemPlay": { "message": "Reproducir / pausar" },
+  "optionsPlayerControlsItemDanmakuSend": { "message": "Enviar danmaku" },
+  "optionsPlayerControlsItemNext": { "message": "Siguiente episodio" },
+  "optionsPlayerControlsItemTime": { "message": "Tiempo de reproducción" },
+  "optionsPlayerControlsItemProgress": { "message": "Barra de progreso" },
+  "optionsPlayerControlsItemVolume": { "message": "Control de volumen" },
+  "optionsPlayerControlsItemSpeed": { "message": "Velocidad de reproducción" },
+  "optionsPlayerControlsItemTranslation": {
+    "message": "Subtítulos y traducción"
+  },
+  "optionsPlayerControlsItemPlaylist": { "message": "Lista de reproducción" },
+  "optionsPlayerControlsItemDanmakuSearch": { "message": "Buscar danmaku" },
+  "optionsPlayerControlsShowItem": { "message": "Mostrar" },
+  "optionsAppearance": { "message": "Ajustes de apariencia" },
+  "optionsAppearanceUnsaved": { "message": "Sin guardar" },
+  "optionsAppearanceSave": { "message": "Guardar ajustes" },
+  "optionsAppearanceReset": { "message": "Restablecer predeterminados" },
+  "optionsAppearanceRevert": { "message": "Descartar cambios" },
+  "optionsAppearanceSaved": { "message": "¡Ajustes de apariencia guardados!" },
+  "optionsThemeColor": { "message": "Color del tema de PiP" },
+  "optionsThemeColorHelpLabel": {
+    "message": "Acerca del color del tema de PiP"
+  },
+  "optionsThemeColorDesc": {
+    "message": "Personaliza el color de acento del tema aplicado a barras de progreso, botones y resaltados."
+  },
+  "optionsThemeColorCustom": { "message": "Personalizado" },
+  "optionsDanmakuBlocklistTitle": { "message": "Lista de bloqueo de danmaku" },
+  "optionsDanmakuBlocklistHelpLabel": {
+    "message": "Acerca de la lista de bloqueo de danmaku"
+  },
+  "optionsDanmakuBlocklistDesc": {
+    "message": "Se ocultarán los danmaku que contengan palabras clave (sin distinguir mayúsculas) o coincidan con expresiones regulares (p. ej. /regex/i). Hasta 50 reglas."
+  },
+  "optionsDanmakuBlocklistPlaceholder": {
+    "message": "Introduce palabra clave o /regex/…"
+  },
+  "optionsDanmakuBlocklistClear": { "message": "Borrar entrada" },
+  "optionsDanmakuBlocklistHint": {
+    "message": "💡 Ejemplos de regex: <code class=\"blocklist-code\">/spoiler|leak/i</code> (varias palabras), <code class=\"blocklist-code\">/(.)\\1{4,}/</code> (spam de caracteres repetidos)"
+  },
+  "optionsDanmakuBlocklistAdd": { "message": "Añadir" },
+  "optionsDanmakuBlocklistLimitReached": {
+    "message": "Se alcanzó el máximo de 50 reglas"
+  },
+  "optionsDanmakuBlocklistDuplicate": {
+    "message": "Esta regla de filtro ya existe"
+  },
+  "optionsDanmakuBlocklistDelete": { "message": "Eliminar" },
+  "popupDanmakuBlocklistManage": {
+    "message": "Administrar lista de bloqueo de danmaku"
+  }
+}

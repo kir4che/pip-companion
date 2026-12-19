@@ -731,9 +731,6 @@
   "pipTranslationServiceUnavailable": {
     "message": "此翻譯服務尚未設定，請至設定頁填寫 API 金鑰。"
   },
-  "shortcutCaptions": {
-    "message": "字幕"
-  },
   "popupExtraDanmakuSettings": {
     "message": "額外彈幕設定"
   },
@@ -775,33 +772,6 @@
   },
   "popupExtraDanmakuConnected": {
     "message": "來源已連線。"
-  },
-  "popupCaptionStyleSettings": {
-    "message": "字幕樣式設定"
-  },
-  "popupCaptionStyle": {
-    "message": "字幕樣式"
-  },
-  "popupCaptionPreview": {
-    "message": "字幕樣式預覽"
-  },
-  "popupCaptionPreviewText": {
-    "message": "字幕預覽範例"
-  },
-  "popupCaptionPreviewSecondLine": {
-    "message": "第二行字幕"
-  },
-  "popupResetCaptionStyle": {
-    "message": "重設字幕樣式"
-  },
-  "popupCannotSaveCaption": {
-    "message": "無法儲存字幕設定，請重新嘗試。"
-  },
-  "pipCaptionsOn": {
-    "message": "字幕：開"
-  },
-  "pipCaptionsOff": {
-    "message": "字幕：關"
   },
   "optionsPlayerControls": {
     "message": "自訂 PiP 播放列"

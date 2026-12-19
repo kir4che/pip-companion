@@ -1,0 +1,453 @@
+{
+  "extName": { "message": "PiP Companion" },
+  "extDescription": {
+    "message": "Phát video web trong Picture-in-Picture (PiP) với phụ đề, danmaku, ảnh chụp màn hình và bình luận nổi."
+  },
+  "popupOpenPip": { "message": "Mở PiP" },
+  "popupClosePip": { "message": "Đóng PiP" },
+  "popupMainMenu": { "message": "Menu chính" },
+  "popupShortcuts": { "message": "Phím tắt" },
+  "shortcutPlayPause": { "message": "Phát / tạm dừng" },
+  "shortcutSubtitles": { "message": "Phụ đề" },
+  "shortcutMute": { "message": "Tắt tiếng" },
+  "shortcutDanmakuInput": { "message": "Gửi danmaku" },
+  "shortcutDanmakuSearch": { "message": "Tìm danmaku" },
+  "shortcutResizePip": { "message": "Đổi kích thước PiP" },
+  "popupDanmaku": { "message": "Danmaku" },
+  "popupExtraDanmaku": { "message": "Danmaku bổ sung" },
+  "popupExtraDanmakuScope": { "message": "Phạm vi cài đặt" },
+  "popupExtraDanmakuScopeTooltip": {
+    "message": "Cài đặt chỉ áp dụng cho tab hiện tại và tự tắt khi chuyển video, tải lại trang hoặc nguồn gặp lỗi."
+  },
+  "popupExtraDanmakuEnabled": { "message": "Hiện danmaku bổ sung" },
+  "popupExtraDanmakuUrl": { "message": "URL video nguồn" },
+  "popupExtraDanmakuUrlSupportLabel": {
+    "message": "Nền tảng nguồn được hỗ trợ"
+  },
+  "popupExtraDanmakuUrlSupport": {
+    "message": "Hỗ trợ Bilibili, Bahamut Anime, Twitch và YouTube"
+  },
+  "popupExtraDanmakuOffset": { "message": "Độ lệch / trễ thời gian (giây)" },
+  "popupScreenshot": { "message": "Ảnh chụp màn hình" },
+  "popupFloatingComments": { "message": "Bình luận nổi" },
+  "popupThumbnailPreview": { "message": "Xem trước ảnh thu nhỏ khi tua" },
+  "popupSeekInterval": { "message": "Khoảng tua" },
+  "popupSeconds": { "message": "$1 giây" },
+  "popupWheel": { "message": "Cuộn chuột" },
+  "popupFeatureSettings": { "message": "Cài đặt tính năng" },
+  "popupGeneralSettings": { "message": "Cài đặt chung" },
+  "popupAllSettings": { "message": "Tất cả cài đặt" },
+  "popupReportIssue": { "message": "Báo cáo sự cố" },
+  "optionsTitle": { "message": "Cài đặt PiP Companion" },
+  "optionsBrandTitle": { "message": "PiP Companion" },
+  "optionsSupportDevelopment": { "message": "Ủng hộ PiP Companion" },
+  "popupLanguage": { "message": "Ngôn ngữ" },
+  "popupLanguageSaveFailed": { "message": "Không thể lưu tùy chọn ngôn ngữ." },
+  "popupDanmakuDisplaySettings": { "message": "Cài đặt hiển thị danmaku" },
+  "popupSubtitleStyleSettings": { "message": "Cài đặt kiểu phụ đề" },
+  "popupFollowPlayback": { "message": "Tự động theo dõi video đang phát" },
+  "optionsPauseOnPipClose": { "message": "Tạm dừng video khi đóng PiP" },
+  "optionsVideoEnhancement": { "message": "Nâng cao chất lượng video (Beta)" },
+  "optionsVideoEnhancementHelpLabel": {
+    "message": "Giới thiệu về nâng cao chất lượng video"
+  },
+  "optionsVideoEnhancementDesc": {
+    "message": "Áp dụng làm sắc nét theo thời gian thực và tăng nhẹ độ tương phản trong PiP."
+  },
+  "optionsVideoEnhancementPerfHint": {
+    "message": "Lọc từng khung hình làm tăng mức dùng GPU và pin với video tần số khung hình cao; hãy tắt nếu bị rớt khung hình."
+  },
+  "popupVideoAdjust": { "message": "Điều chỉnh video" },
+  "popupVideoAdjustSettings": { "message": "Cài đặt điều chỉnh video" },
+  "popupVideoAdjustRotate": { "message": "Xoay" },
+  "popupVideoAdjustMoveVertical": { "message": "Di chuyển dọc" },
+  "popupVideoAdjustMoveHorizontal": { "message": "Di chuyển ngang" },
+  "popupVideoAdjustScale": { "message": "Tỉ lệ" },
+  "popupVideoAdjustReset": { "message": "Đặt lại điều chỉnh" },
+  "optionsDanmakuJump": {
+    "message": "Tự động chuyển đến mốc thời gian khi danmaku hiện \"空降 MM:SS\""
+  },
+  "optionsDanmakuJumpHelpLabel": {
+    "message": "Giới thiệu về tự động chuyển mốc theo danmaku"
+  },
+  "optionsDanmakuJumpHint": {
+    "message": "Tính năng này cũng tắt khi danmaku bị tắt hoặc ẩn."
+  },
+  "popupBackToMenu": { "message": "Quay lại menu chính" },
+  "popupDanmakuStyle": { "message": "Kiểu danmaku" },
+  "popupFontSize": { "message": "Cỡ chữ" },
+  "popupScrollSpeed": { "message": "Tốc độ cuộn" },
+  "speedVerySlow": { "message": "Rất chậm" },
+  "speedSlow": { "message": "Chậm" },
+  "speedNormal": { "message": "Bình thường" },
+  "speedFast": { "message": "Nhanh" },
+  "speedVeryFast": { "message": "Rất nhanh" },
+  "popupOpacity": { "message": "Độ mờ đục" },
+  "popupDisplayArea": { "message": "Vùng hiển thị" },
+  "popupFont": { "message": "Phông chữ" },
+  "popupFontGeneral": { "message": "Chung" },
+  "popupFontAdvanced": {
+    "message": "Phông chữ nâng cao (tùy thiết bị hỗ trợ)"
+  },
+  "popupSystemDefault": { "message": "Mặc định hệ thống" },
+  "popupSansSerif": { "message": "Không chân" },
+  "popupSerif": { "message": "Có chân" },
+  "popupMonospace": { "message": "Đơn cách" },
+  "popupArialLatin": { "message": "Arial" },
+  "popupBlackFont": { "message": "Heiti" },
+  "popupSongFont": { "message": "Song / Ming" },
+  "popupFangSongFont": { "message": "FangSong" },
+  "popupKaiFont": { "message": "Kaiti" },
+  "popupFontWeight": { "message": "Độ đậm chữ" },
+  "popupMaxFontSize": { "message": "Cỡ chữ tối đa" },
+  "popupResetDanmakuStyle": { "message": "Đặt lại kiểu danmaku" },
+  "popupSubtitleStyle": { "message": "Kiểu phụ đề" },
+  "popupPrimarySubtitleStyle": { "message": "Phụ đề chính" },
+  "popupSecondarySubtitleStyle": { "message": "Phụ đề phụ" },
+  "popupSharedSubtitleLayout": { "message": "Bố cục chung" },
+  "popupResetCurrentSubtitleStyle": { "message": "Đặt lại kiểu hiện tại" },
+  "popupResetSubtitleLayout": { "message": "Đặt lại bố cục chung" },
+  "popupSubtitlePreview": { "message": "Xem trước kiểu phụ đề" },
+  "popupSubtitlePreviewText": { "message": "Văn bản xem trước phụ đề" },
+  "popupSubtitlePreviewSecondLine": { "message": "Dòng thứ hai" },
+  "popupTextColor": { "message": "Màu chữ" },
+  "popupBackgroundColor": { "message": "Màu nền" },
+  "popupBackgroundOpacity": { "message": "Độ mờ đục nền" },
+  "popupSubtitlePairGap": { "message": "Khoảng cách phụ đề chính/phụ" },
+  "popupLetterSpacing": { "message": "Khoảng cách chữ" },
+  "popupVerticalPosition": { "message": "Vị trí dọc" },
+  "popupTextEdge": { "message": "Viền chữ" },
+  "popupNone": { "message": "Không" },
+  "popupShadow": { "message": "Đổ bóng" },
+  "popupRaised": { "message": "Nổi lên" },
+  "popupDepressed": { "message": "Chìm xuống" },
+  "popupOutline": { "message": "Viền ngoài" },
+  "popupEdgeColor": { "message": "Màu viền" },
+  "popupOutlineWidth": { "message": "Độ rộng viền" },
+  "popupEdgeIntensity": { "message": "Cường độ hiệu ứng" },
+  "popupLineHeight": { "message": "Chiều cao dòng" },
+  "popupResetSubtitleStyle": { "message": "Đặt lại kiểu phụ đề" },
+  "popupCannotSaveToggle": {
+    "message": "Không thể lưu cài đặt. Vui lòng thử lại."
+  },
+  "popupCannotSaveDanmaku": {
+    "message": "Không thể lưu cài đặt danmaku. Vui lòng thử lại."
+  },
+  "popupCannotSaveSubtitle": {
+    "message": "Không thể lưu cài đặt phụ đề. Vui lòng thử lại."
+  },
+  "popupCannotSaveVideoAdjust": {
+    "message": "Không thể lưu cài đặt điều chỉnh video. Vui lòng thử lại."
+  },
+  "popupCannotSaveSeek": {
+    "message": "Không thể lưu khoảng tua. Vui lòng thử lại."
+  },
+  "popupRecordingShortcut": { "message": "Nhấn một phím…" },
+  "popupRecordingResizeShortcut": {
+    "message": "Giữ phím bổ trợ và lăn chuột…"
+  },
+  "popupOtherShortcut": { "message": "Phím tắt khác" },
+  "popupCheckingPip": { "message": "Đang kiểm tra trạng thái PiP…" },
+  "popupClosingPip": { "message": "Đang đóng PiP…" },
+  "popupCannotClosePip": { "message": "Không thể đóng PiP." },
+  "popupOpenOnWebpage": {
+    "message": "Hãy mở video trên trang web mà tiện ích có thể truy cập."
+  },
+  "popupOpeningPip": { "message": "Đang mở…" },
+  "popupCannotOpenPip": {
+    "message": "Không thể mở PiP. Hãy chắc chắn trang có video phát được."
+  },
+  "popupCannotOperatePip": {
+    "message": "Không thể điều khiển PiP. Hãy chắc chắn tiện ích có thể truy cập trang này."
+  },
+  "popupWinKeyUnsupported": {
+    "message": "Phím Windows không thể dùng trong phím tắt."
+  },
+  "popupModifierKey": {
+    "message": "$1 là phím bổ trợ. Hãy giữ phím này và nhấn phím khác."
+  },
+  "popupUnrecognizedKey": {
+    "message": "Phím không được nhận diện. Vui lòng chọn phím khác."
+  },
+  "popupNavigationKey": {
+    "message": "Tab và các phím điều hướng hệ thống khác không thể dùng một mình."
+  },
+  "popupShortcutConflict": {
+    "message": "Phím tắt này xung đột với \"$1\". Vui lòng chọn tổ hợp khác."
+  },
+  "popupResetShortcut": { "message": "Đặt lại phím tắt mặc định" },
+  "popupClearShortcut": { "message": "Xóa phím tắt" },
+  "popupShortcutUnassigned": { "message": "Chưa gán" },
+  "popupCannotSaveShortcut": {
+    "message": "Không thể lưu phím tắt. Vui lòng thử lại."
+  },
+  "popupResizeNeedsModifier": {
+    "message": "Giữ ít nhất một phím bổ trợ khi lăn chuột."
+  },
+  "shortcutStepBackward": { "message": "Lùi một khung hình" },
+  "shortcutStepForward": { "message": "Tiến một khung hình" },
+  "shortcutSlower": { "message": "Giảm tốc độ phát" },
+  "shortcutFaster": { "message": "Tăng tốc độ phát" },
+  "shortcutRewind": { "message": "Tua lại" },
+  "shortcutForward": { "message": "Tua tới" },
+  "shortcutVolumeUp": { "message": "Âm lượng +10" },
+  "shortcutVolumeDown": { "message": "Âm lượng -10" },
+  "shortcutAutoFit": { "message": "Tự động vừa tỉ lệ khung hình" },
+  "commentsTooltip": { "message": "Bình luận ($1)" },
+  "commentsClose": { "message": "Đóng bình luận" },
+  "contentHandoffFailed": {
+    "message": "Không thể tự động chuyển sang PiP. Hãy nhấn phím tắt PiP trên trang này để mở lại."
+  },
+  "pipProgress": { "message": "Tiến độ phát" },
+  "pipDanmakuInputOpen": { "message": "Mở ô nhập danmaku" },
+  "pipDanmakuInputClose": { "message": "Đóng ô nhập danmaku" },
+  "pipDanmakuSearchOpen": { "message": "Tìm danmaku" },
+  "pipDanmakuSearchClose": { "message": "Đóng tìm kiếm danmaku" },
+  "pipDanmakuSearchPlaceholder": {
+    "message": "Tìm từ khóa danmaku (Enter để nhảy tới)…"
+  },
+  "pipDanmakuHeatPeaks": { "message": "Top 3 đoạn danmaku nổi bật" },
+  "pipDanmakuSearchLoading": { "message": "Đang tải danmaku…" },
+  "pipDanmakuSearchFailed": { "message": "Không thể tải danmaku" },
+  "pipDanmakuSearchNoMessages": { "message": "Chưa có danmaku" },
+  "pipDanmakuSearchNoPeaks": { "message": "Chưa có đoạn nổi bật" },
+  "pipDanmakuSearchResultsCount": { "message": "Tìm thấy $1 danmaku" },
+  "pipDanmakuSearchEmpty": { "message": "Không có danmaku khớp" },
+  "pipDanmakuSearchHint": { "message": "Nhập từ khóa để tìm danmaku" },
+  "pipChatMessage": { "message": "Tin nhắn trò chuyện" },
+  "pipSend": { "message": "Gửi" },
+  "pipPlayVideo": { "message": "Phát video" },
+  "pipPauseVideo": { "message": "Tạm dừng video" },
+  "pipNextEpisode": { "message": "Video tiếp theo" },
+  "pipPlaylist": { "message": "Danh sách phát" },
+  "pipPlaybackSpeed": { "message": "Tốc độ phát $1" },
+  "pipCurrentTime": {
+    "message": "Thời gian phát. Nhập giá trị và nhấn Enter để nhảy tới."
+  },
+  "pipVolumeControl": { "message": "Điều khiển âm lượng" },
+  "pipVolumeValue": { "message": "Giá trị âm lượng" },
+  "pipVolume": { "message": "Âm lượng" },
+  "pipSpeed": { "message": "Tốc độ phát" },
+  "pipTitle": { "message": "PiP Companion" },
+  "pipUnmute": { "message": "Bật tiếng" },
+  "pipMute": { "message": "Tắt tiếng" },
+  "pipSubtitlesOn": { "message": "Phụ đề: bật" },
+  "pipSubtitlesOff": { "message": "Phụ đề: tắt" },
+  "pipDanmakuOn": { "message": "Danmaku: bật" },
+  "pipDanmakuOff": { "message": "Danmaku: tắt" },
+  "pipSubtitlesToggle": { "message": "Hiện phụ đề" },
+  "pipSubtitleTrack": { "message": "Phụ đề chính" },
+  "pipSubtitleTrackChoose": { "message": "Chọn phụ đề" },
+  "pipSubtitleTrackNumber": { "message": "Phụ đề $1" },
+  "pipCooldownSeconds": { "message": "$1 giây" },
+  "pipWaitToSend": { "message": "Vui lòng đợi $1 giây trước khi gửi." },
+  "pipEnterDanmaku": { "message": "Hãy nhập danmaku trước." },
+  "pipDanmakuTooLong": {
+    "message": "Danmaku vượt quá giới hạn nền tảng ($1 ký tự)."
+  },
+  "pipSendUnavailable": {
+    "message": "Không thể gửi. Hãy kiểm tra trạng thái trò chuyện."
+  },
+  "pipSendFailed": { "message": "Gửi thất bại. Vui lòng thử lại sau." },
+  "pipTimeInvalid": { "message": "Định dạng thời gian không hợp lệ" },
+  "playlistVideo": { "message": "Video $1" },
+  "playlistEpisode": { "message": "Tập $1" },
+  "youtubeChatFrameTitle": { "message": "Nguồn tin nhắn trò chuyện YouTube" },
+  "pipSearchingTitle": { "message": "Đang tìm video · PiP Companion" },
+  "pipSearching": { "message": "Đang tìm video. Vui lòng chờ…" },
+  "pipOpening": { "message": "PiP đang mở." },
+  "pipCannotFocus": {
+    "message": "Không thể chuyển sang PiP. Vui lòng thử lại."
+  },
+  "pipVideoNotFound": {
+    "message": "Không tìm thấy video. Hãy chắc chắn trình phát đã tải xong rồi thử lại."
+  },
+  "pipEmbeddedVideoRetry": {
+    "message": "Video này không thể dùng PiP của tiện ích. Hãy mở lại PiP để dùng PiP gốc của trình duyệt."
+  },
+  "pipGestureRequired": {
+    "message": "Trình duyệt yêu cầu thao tác trên trang. Hãy đóng menu và nhấn phím tắt bạn đã cấu hình."
+  },
+  "pipExtensionContextInvalidated": {
+    "message": "Tiện ích đã được tải lại. Hãy tải lại trang này rồi thử PiP lại."
+  },
+  "pipCannotOpen": {
+    "message": "Không thể mở PiP cho video này lúc này. Vui lòng thử lại sau."
+  },
+  "screenshotSaved": { "message": "Đã lưu ảnh chụp màn hình" },
+  "screenshotCrossOrigin": { "message": "Không thể chụp video khác nguồn" },
+  "screenshotFailed": { "message": "Chụp ảnh màn hình thất bại" },
+  "screenshotTooltip": { "message": "Ảnh chụp màn hình ($1)" },
+  "screenshot": { "message": "Ảnh chụp màn hình" },
+  "popupSubtitleTranslation": { "message": "Dịch phụ đề" },
+  "subtitleTranslationProvider": { "message": "Dịch vụ dịch" },
+  "subtitleTranslationProviderEdgeWeb": { "message": "Microsoft Edge" },
+  "subtitleTranslationProviderGoogleWeb": { "message": "Google Dịch" },
+  "subtitleTranslationFreeNotice": {
+    "message": "Không cần khóa API. Dùng thường xuyên có thể bị giới hạn lượt dịch; hãy dùng khóa riêng để ổn định hơn."
+  },
+  "subtitleTranslationApiKey": { "message": "Khóa API" },
+  "subtitleTranslationSecurityNote": {
+    "message": "Khóa của bạn chỉ lưu trong trình duyệt này và chỉ gửi đến nhà cung cấp bạn chọn, không bao giờ gửi đến dự án này. Bạn có thể xóa bất cứ lúc nào; hãy thu hồi tại nhà cung cấp nếu cho rằng khóa đã bị lộ."
+  },
+  "subtitleTranslationSetupHint": {
+    "message": "Thêm khóa API, kiểm tra và lưu. Sau đó bật dịch trong menu phụ đề của PiP."
+  },
+  "subtitleTranslationHelpLabel": { "message": "Trợ giúp dịch phụ đề" },
+  "subtitleTranslationRegion": { "message": "Vùng tài nguyên Azure" },
+  "subtitleTranslationSave": { "message": "Lưu cài đặt" },
+  "subtitleTranslationRemoveKey": {
+    "message": "Xóa khóa API đã lưu của dịch vụ được chọn"
+  },
+  "subtitleTranslationAccessDenied": {
+    "message": "Trình duyệt chưa cấp quyền truy cập. Hãy cho phép nhà cung cấp này được dùng để dịch."
+  },
+  "subtitleTranslationGetKey": { "message": "Lấy khóa API" },
+  "subtitleTranslationTest": { "message": "Kiểm tra kết nối" },
+  "subtitleTranslationTesting": { "message": "Đang kiểm tra kết nối…" },
+  "subtitleTranslationTestSuccess": { "message": "Kết nối thành công." },
+  "subtitleTranslationTestFailed": {
+    "message": "Kết nối thất bại. Hãy kiểm tra cài đặt hoặc kết nối mạng."
+  },
+  "subtitleTranslationNoChange": { "message": "Không có thay đổi để lưu." },
+  "subtitleTranslationSettingsSaved": {
+    "message": "Đã lưu cài đặt dịch vụ dịch."
+  },
+  "subtitleTranslationSettingsSaveFailed": {
+    "message": "Không thể lưu cài đặt dịch vụ dịch."
+  },
+  "pipTranslationSettings": { "message": "Cài đặt phụ đề" },
+  "pipTranslationSource": { "message": "Dịch vụ dịch" },
+  "pipTranslationSourceHelp": {
+    "message": "Dịch vụ dịch cần khóa API được cấu hình trong Cài đặt."
+  },
+  "pipTranslationNoService": { "message": "Phụ đề gốc" },
+  "pipTranslationEdgeWeb": { "message": "Microsoft Edge" },
+  "pipTranslationGoogleWeb": { "message": "Google Dịch" },
+  "pipTranslationEnable": { "message": "Phụ đề phụ" },
+  "pipTranslationDisplayMode": { "message": "Chế độ hiển thị" },
+  "pipTranslationOnly": { "message": "Chỉ bản dịch" },
+  "pipTranslationBilingual": { "message": "Song ngữ (bản gốc ở trên)" },
+  "pipTranslationBilingualReversed": {
+    "message": "Song ngữ (bản dịch ở trên)"
+  },
+  "pipTranslationLanguage": { "message": "Ngôn ngữ đích" },
+  "pipTranslationNoSecondaryTracks": {
+    "message": "PiP không thể đọc các bản phụ đề gốc khác."
+  },
+  "pipTranslationChooseSecondaryTrack": { "message": "Chọn phụ đề phụ" },
+  "pipTranslationPreferNative": { "message": "Ưu tiên phụ đề gốc" },
+  "pipTranslationRequestFailed": {
+    "message": "Dịch thất bại. Hãy tắt rồi bật lại dịch để thử lại."
+  },
+  "pipTranslationSecondaryUnavailable": {
+    "message": "Không thể tải phụ đề đã chọn. Hãy thử bản phụ đề khác."
+  },
+  "pipTranslationLanguagesUnavailable": {
+    "message": "Không thể tải danh sách ngôn ngữ. Đang dùng tùy chọn tích hợp; hãy mở lại bảng để thử lại."
+  },
+  "pipTranslationServiceUnavailable": {
+    "message": "Dịch vụ dịch này chưa được thiết lập. Hãy thêm khóa API trong Cài đặt."
+  },
+  "popupExtraDanmakuSettings": { "message": "Cài đặt danmaku bổ sung" },
+  "popupExtraDanmakuConnectionFailed": {
+    "message": "Không thể kết nối. Hãy tải lại và thử lại."
+  },
+  "popupExtraDanmakuStorageFailed": {
+    "message": "Không thể đọc danmaku bổ sung cho tab này."
+  },
+  "popupExtraDanmakuApplyFailed": {
+    "message": "Không thể áp dụng danmaku bổ sung cho tab này. Hãy tải lại và thử lại."
+  },
+  "popupExtraDanmakuLoadFailed": {
+    "message": "Không thể tải danmaku bổ sung. Hãy mở lại trang cài đặt."
+  },
+  "popupExtraDanmakuInvalidUrl": { "message": "Hãy nhập URL video hợp lệ." },
+  "popupExtraDanmakuInvalidOffset": {
+    "message": "Độ lệch thời gian phải nằm trong khoảng -3600 đến 3600 giây."
+  },
+  "popupExtraDanmakuSaveFailed": {
+    "message": "Không thể lưu. Hãy tải lại trang video và thử lại."
+  },
+  "popupExtraDanmakuSwitchConfirm": {
+    "message": "Chuyển nguồn sẽ dừng nguồn hiện tại."
+  },
+  "popupExtraDanmakuSwitchConfirmAction": { "message": "Chuyển" },
+  "popupExtraDanmakuSwitchCancelAction": { "message": "Hủy" },
+  "popupExtraDanmakuYouTubeHint": {
+    "message": "Hãy giữ tab nguồn mở; video nguồn có thể để tạm dừng."
+  },
+  "popupExtraDanmakuConnecting": { "message": "Đang tìm hoặc mở tab nguồn…" },
+  "popupExtraDanmakuConnected": { "message": "Đã kết nối nguồn." },
+  "optionsPlayerControls": { "message": "Tùy chỉnh điều khiển PiP" },
+  "optionsPlayerControlsDesc": {
+    "message": "Kéo biểu tượng để sắp xếp lại hoặc ẩn. Nhấp \"Lưu cài đặt\" để áp dụng thay đổi."
+  },
+  "optionsPlayerControlsHelpLabel": {
+    "message": "Giới thiệu về tùy chỉnh điều khiển PiP"
+  },
+  "optionsPlayerControlsActive": {
+    "message": "Hiển thị trên thanh trình phát (kéo để sắp xếp lại hoặc kéo xuống để ẩn)"
+  },
+  "optionsPlayerControlsHidden": {
+    "message": "Điều khiển ẩn (kéo hoặc nhấp để thêm lại vào thanh trình phát)"
+  },
+  "optionsPlayerControlsActiveEmpty": {
+    "message": "Hiện không có điều khiển nào trên thanh trình phát. Hãy kéo hoặc thêm mục từ bên dưới."
+  },
+  "optionsPlayerControlsSave": { "message": "Lưu cài đặt" },
+  "optionsPlayerControlsReset": { "message": "Đặt lại mặc định" },
+  "optionsPlayerControlsRevert": { "message": "Hủy thay đổi" },
+  "optionsPlayerControlsSaved": {
+    "message": "Đã lưu cấu hình điều khiển trình phát thành công!"
+  },
+  "optionsPlayerControlsUnsaved": { "message": "Thay đổi chưa lưu" },
+  "optionsPlayerControlsItemPlay": { "message": "Phát / Tạm dừng" },
+  "optionsPlayerControlsItemDanmakuSend": { "message": "Gửi danmaku" },
+  "optionsPlayerControlsItemNext": { "message": "Tập tiếp theo" },
+  "optionsPlayerControlsItemTime": { "message": "Thời gian phát" },
+  "optionsPlayerControlsItemProgress": { "message": "Thanh tiến độ" },
+  "optionsPlayerControlsItemVolume": { "message": "Điều khiển âm lượng" },
+  "optionsPlayerControlsItemSpeed": { "message": "Tốc độ phát" },
+  "optionsPlayerControlsItemTranslation": { "message": "Phụ đề và dịch" },
+  "optionsPlayerControlsItemPlaylist": { "message": "Danh sách phát" },
+  "optionsPlayerControlsItemDanmakuSearch": { "message": "Tìm danmaku" },
+  "optionsPlayerControlsShowItem": { "message": "Hiện" },
+  "optionsAppearance": { "message": "Cài đặt giao diện" },
+  "optionsAppearanceUnsaved": { "message": "Chưa lưu" },
+  "optionsAppearanceSave": { "message": "Lưu cài đặt" },
+  "optionsAppearanceReset": { "message": "Đặt lại mặc định" },
+  "optionsAppearanceRevert": { "message": "Hủy thay đổi" },
+  "optionsAppearanceSaved": {
+    "message": "Đã lưu cài đặt giao diện thành công!"
+  },
+  "optionsThemeColor": { "message": "Màu chủ đề PiP" },
+  "optionsThemeColorHelpLabel": { "message": "Giới thiệu về màu chủ đề PiP" },
+  "optionsThemeColorDesc": {
+    "message": "Tùy chỉnh màu nhấn của chủ đề áp dụng cho thanh tiến độ, nút và mục nổi bật."
+  },
+  "optionsThemeColorCustom": { "message": "Tùy chỉnh" },
+  "optionsDanmakuBlocklistTitle": { "message": "Danh sách chặn danmaku" },
+  "optionsDanmakuBlocklistHelpLabel": {
+    "message": "Giới thiệu về danh sách chặn danmaku"
+  },
+  "optionsDanmakuBlocklistDesc": {
+    "message": "Danmaku chứa từ khóa cụ thể (không phân biệt chữ hoa thường) hoặc khớp biểu thức chính quy (vd: /regex/i) sẽ bị ẩn. Tối đa 50 quy tắc."
+  },
+  "optionsDanmakuBlocklistPlaceholder": {
+    "message": "Nhập từ khóa hoặc /regex/…"
+  },
+  "optionsDanmakuBlocklistClear": { "message": "Xóa nội dung" },
+  "optionsDanmakuBlocklistHint": {
+    "message": "💡 Ví dụ regex: <code class=\"blocklist-code\">/spoiler|leak/i</code> (nhiều từ khóa), <code class=\"blocklist-code\">/(.)\\1{4,}/</code> (spam ký tự lặp lại)"
+  },
+  "optionsDanmakuBlocklistAdd": { "message": "Thêm" },
+  "optionsDanmakuBlocklistLimitReached": {
+    "message": "Đã đạt tối đa 50 quy tắc"
+  },
+  "optionsDanmakuBlocklistDuplicate": {
+    "message": "Quy tắc lọc này đã tồn tại"
+  },
+  "optionsDanmakuBlocklistDelete": { "message": "Xóa" },
+  "popupDanmakuBlocklistManage": { "message": "Quản lý danh sách chặn danmaku" }
+}

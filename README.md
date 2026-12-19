@@ -38,7 +38,7 @@ A browser extension that brings web videos into Picture-in-Picture, with subtitl
 - **Screenshots:** save the video frame as a PNG
 - **Follow playback:** when enabled, if the PiP source pauses while another page (or the same page) has a playing video, PiP hands off to it. Due to browser restrictions, cross-tab handoff requires a click on that tab.
 - **Feature toggles & shortcuts:** toggle danmaku, screenshots, floating comments, and follow playback individually; customize shortcuts for toggling PiP, comments, screenshots, danmaku, and danmaku search.
-- **Multilingual interface:** supports Traditional Chinese, Simplified Chinese, and English; can be switched in settings.
+- **Multilingual interface:** supports English, Traditional Chinese, Simplified Chinese, Japanese, Korean, Spanish, Brazilian Portuguese, Vietnamese, and Indonesian; can be switched in settings.
 - **Embedded videos:** detect eligible iframe videos. Cross-origin compatibility depends on website structure and browser permissions, so not all players are guaranteed to work.
 
 > See [Platform Support and Limitations](docs/platform-support.md) for platform compatibility and details.

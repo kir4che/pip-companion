@@ -1,0 +1,443 @@
+{
+  "extName": { "message": "PiP Companion" },
+  "extDescription": {
+    "message": "자막, 탄막, 스크린샷, 플로팅 댓글을 지원하는 화면 속 화면(PiP) 플레이어."
+  },
+  "popupOpenPip": { "message": "PiP 열기" },
+  "popupClosePip": { "message": "PiP 닫기" },
+  "popupMainMenu": { "message": "메인 메뉴" },
+  "popupShortcuts": { "message": "단축키" },
+  "shortcutPlayPause": { "message": "재생 / 일시정지" },
+  "shortcutSubtitles": { "message": "자막" },
+  "shortcutMute": { "message": "음소거" },
+  "shortcutDanmakuInput": { "message": "탄막 입력" },
+  "shortcutDanmakuSearch": { "message": "탄막 검색" },
+  "shortcutResizePip": { "message": "PiP 크기 조절" },
+  "popupDanmaku": { "message": "탄막" },
+  "popupExtraDanmaku": { "message": "추가 탄막" },
+  "popupExtraDanmakuScope": { "message": "설정 적용 범위" },
+  "popupExtraDanmakuScopeTooltip": {
+    "message": "설정은 현재 탭에만 적용되며 동영상을 전환하거나 새로고침하거나 소스에 문제가 생기면 비활성화됩니다."
+  },
+  "popupExtraDanmakuEnabled": { "message": "추가 탄막 표시" },
+  "popupExtraDanmakuUrl": { "message": "소스 동영상 URL" },
+  "popupExtraDanmakuUrlSupportLabel": { "message": "지원 소스 플랫폼" },
+  "popupExtraDanmakuUrlSupport": {
+    "message": "Bilibili, Bahamut Anime, Twitch, YouTube 지원"
+  },
+  "popupExtraDanmakuOffset": { "message": "시간 오프셋 / 지연(초)" },
+  "popupScreenshot": { "message": "스크린샷" },
+  "popupFloatingComments": { "message": "플로팅 댓글" },
+  "popupThumbnailPreview": { "message": "썸네일 미리보기" },
+  "popupSeekInterval": { "message": "건너뛰기 간격" },
+  "popupSeconds": { "message": "$1초" },
+  "popupWheel": { "message": "휠" },
+  "popupFeatureSettings": { "message": "기능 설정" },
+  "popupGeneralSettings": { "message": "일반 설정" },
+  "popupAllSettings": { "message": "모든 설정" },
+  "popupReportIssue": { "message": "문제 신고" },
+  "optionsTitle": { "message": "PiP Companion 설정" },
+  "optionsBrandTitle": { "message": "PiP Companion" },
+  "optionsSupportDevelopment": { "message": "PiP Companion 후원하기" },
+  "popupLanguage": { "message": "언어" },
+  "popupLanguageSaveFailed": { "message": "언어 설정을 저장하지 못했습니다." },
+  "popupDanmakuDisplaySettings": { "message": "탄막 표시 설정" },
+  "popupSubtitleStyleSettings": { "message": "자막 스타일 설정" },
+  "popupFollowPlayback": { "message": "동영상 재생 따라가기" },
+  "optionsPauseOnPipClose": { "message": "PiP를 닫을 때 동영상 일시정지" },
+  "optionsVideoEnhancement": { "message": "화질 향상(베타)" },
+  "optionsVideoEnhancementHelpLabel": { "message": "화질 향상 정보" },
+  "optionsVideoEnhancementDesc": {
+    "message": "PiP에서 실시간 선명화와 약간의 대비 향상을 적용합니다."
+  },
+  "optionsVideoEnhancementPerfHint": {
+    "message": "프레임별 필터 처리는 고프레임 동영상에서 GPU 및 배터리 사용량을 늘립니다. 프레임 드롭(끊김)이 발생하면 꺼 주세요."
+  },
+  "popupVideoAdjust": { "message": "화면 조정" },
+  "popupVideoAdjustSettings": { "message": "화면 조정 설정" },
+  "popupVideoAdjustRotate": { "message": "회전" },
+  "popupVideoAdjustMoveVertical": { "message": "세로 이동" },
+  "popupVideoAdjustMoveHorizontal": { "message": "가로 이동" },
+  "popupVideoAdjustScale": { "message": "크기 조절" },
+  "popupVideoAdjustReset": { "message": "조정 초기화" },
+  "optionsDanmakuJump": {
+    "message": "탄막에 \"空降 MM:SS\"가 표시되면 자동 이동"
+  },
+  "optionsDanmakuJumpHelpLabel": { "message": "탄막 자동 이동 정보" },
+  "optionsDanmakuJumpHint": {
+    "message": "탄막이 꺼져 있거나 숨겨져 있으면 이 기능도 꺼집니다."
+  },
+  "popupBackToMenu": { "message": "메인 메뉴로 돌아가기" },
+  "popupDanmakuStyle": { "message": "탄막 스타일" },
+  "popupFontSize": { "message": "글자 크기" },
+  "popupScrollSpeed": { "message": "스크롤 속도" },
+  "speedVerySlow": { "message": "매우 느림" },
+  "speedSlow": { "message": "느림" },
+  "speedNormal": { "message": "보통" },
+  "speedFast": { "message": "빠름" },
+  "speedVeryFast": { "message": "매우 빠름" },
+  "popupOpacity": { "message": "불투명도" },
+  "popupDisplayArea": { "message": "표시 영역" },
+  "popupFont": { "message": "글꼴" },
+  "popupFontGeneral": { "message": "일반" },
+  "popupFontAdvanced": { "message": "고급 글꼴(기기마다 지원 여부 다름)" },
+  "popupSystemDefault": { "message": "시스템 기본값" },
+  "popupSansSerif": { "message": "산세리프" },
+  "popupSerif": { "message": "세리프" },
+  "popupMonospace": { "message": "고정폭" },
+  "popupArialLatin": { "message": "Arial" },
+  "popupBlackFont": { "message": "고딕체" },
+  "popupSongFont": { "message": "명조체" },
+  "popupFangSongFont": { "message": "FangSong" },
+  "popupKaiFont": { "message": "Kaiti" },
+  "popupFontWeight": { "message": "글꼴 굵기" },
+  "popupMaxFontSize": { "message": "최대 글자 크기" },
+  "popupResetDanmakuStyle": { "message": "탄막 스타일 초기화" },
+  "popupSubtitleStyle": { "message": "자막 스타일" },
+  "popupPrimarySubtitleStyle": { "message": "기본 자막" },
+  "popupSecondarySubtitleStyle": { "message": "보조 자막" },
+  "popupSharedSubtitleLayout": { "message": "공통 레이아웃" },
+  "popupResetCurrentSubtitleStyle": { "message": "현재 스타일 초기화" },
+  "popupResetSubtitleLayout": { "message": "공통 레이아웃 초기화" },
+  "popupSubtitlePreview": { "message": "자막 스타일 미리보기" },
+  "popupSubtitlePreviewText": { "message": "자막 미리보기 예시" },
+  "popupSubtitlePreviewSecondLine": { "message": "둘째 줄" },
+  "popupTextColor": { "message": "글자 색상" },
+  "popupBackgroundColor": { "message": "배경 색상" },
+  "popupBackgroundOpacity": { "message": "배경 불투명도" },
+  "popupSubtitlePairGap": { "message": "기본/보조 자막 간격" },
+  "popupLetterSpacing": { "message": "자간" },
+  "popupVerticalPosition": { "message": "세로 위치" },
+  "popupTextEdge": { "message": "글자 테두리" },
+  "popupNone": { "message": "없음" },
+  "popupShadow": { "message": "그림자" },
+  "popupRaised": { "message": "돌출" },
+  "popupDepressed": { "message": "음각" },
+  "popupOutline": { "message": "외곽선" },
+  "popupEdgeColor": { "message": "테두리 색상" },
+  "popupOutlineWidth": { "message": "외곽선 너비" },
+  "popupEdgeIntensity": { "message": "효과 강도" },
+  "popupLineHeight": { "message": "줄 높이" },
+  "popupResetSubtitleStyle": { "message": "자막 스타일 초기화" },
+  "popupCannotSaveToggle": {
+    "message": "설정을 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "popupCannotSaveDanmaku": {
+    "message": "탄막 설정을 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "popupCannotSaveSubtitle": {
+    "message": "자막 설정을 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "popupCannotSaveVideoAdjust": {
+    "message": "화면 조정 설정을 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "popupCannotSaveSeek": {
+    "message": "건너뛰기 간격을 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "popupRecordingShortcut": { "message": "키를 누르세요…" },
+  "popupRecordingResizeShortcut": {
+    "message": "보조 키를 누른 채 스크롤하세요…"
+  },
+  "popupOtherShortcut": { "message": "기타 단축키" },
+  "popupCheckingPip": { "message": "PiP 상태 확인 중…" },
+  "popupClosingPip": { "message": "PiP 닫는 중…" },
+  "popupCannotClosePip": { "message": "PiP를 닫지 못했습니다." },
+  "popupOpenOnWebpage": {
+    "message": "확장 프로그램이 접근할 수 있는 웹페이지에서 동영상을 여세요."
+  },
+  "popupOpeningPip": { "message": "여는 중…" },
+  "popupCannotOpenPip": {
+    "message": "PiP를 열지 못했습니다. 페이지에 재생 가능한 동영상이 있는지 확인하세요."
+  },
+  "popupCannotOperatePip": {
+    "message": "PiP를 조작하지 못했습니다. 확장 프로그램이 이 페이지에 접근할 수 있는지 확인하세요."
+  },
+  "popupWinKeyUnsupported": {
+    "message": "Windows 키는 단축키로 사용할 수 없습니다."
+  },
+  "popupModifierKey": {
+    "message": "$1은(는) 보조 키입니다. 누른 채 다른 키를 누르세요."
+  },
+  "popupUnrecognizedKey": {
+    "message": "인식할 수 없는 키입니다. 다른 키를 선택하세요."
+  },
+  "popupNavigationKey": {
+    "message": "Tab 및 기타 시스템 탐색 키는 단독으로 사용할 수 없습니다."
+  },
+  "popupShortcutConflict": {
+    "message": "이 단축키는 \"$1\" 항목과 충돌합니다. 다른 조합을 선택하세요."
+  },
+  "popupResetShortcut": { "message": "단축키를 기본값으로 되돌리기" },
+  "popupClearShortcut": { "message": "단축키 지우기" },
+  "popupShortcutUnassigned": { "message": "할당되지 않음" },
+  "popupCannotSaveShortcut": {
+    "message": "단축키를 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "popupResizeNeedsModifier": {
+    "message": "스크롤하는 동안 보조 키를 하나 이상 누르고 계세요."
+  },
+  "shortcutStepBackward": { "message": "한 프레임 뒤로" },
+  "shortcutStepForward": { "message": "한 프레임 앞으로" },
+  "shortcutSlower": { "message": "재생 속도 낮추기" },
+  "shortcutFaster": { "message": "재생 속도 높이기" },
+  "shortcutRewind": { "message": "뒤로 감기" },
+  "shortcutForward": { "message": "앞으로 감기" },
+  "shortcutVolumeUp": { "message": "볼륨 +10" },
+  "shortcutVolumeDown": { "message": "볼륨 -10" },
+  "shortcutAutoFit": { "message": "종횡비 자동 맞춤" },
+  "commentsTooltip": { "message": "댓글 ($1)" },
+  "commentsClose": { "message": "댓글 닫기" },
+  "contentHandoffFailed": {
+    "message": "PiP로 자동 전환하지 못했습니다. 이 페이지에서 PiP 단축키를 눌러 다시 여세요."
+  },
+  "pipProgress": { "message": "재생 진행률" },
+  "pipDanmakuInputOpen": { "message": "탄막 입력 열기" },
+  "pipDanmakuInputClose": { "message": "탄막 입력 닫기" },
+  "pipDanmakuSearchOpen": { "message": "탄막 검색" },
+  "pipDanmakuSearchClose": { "message": "탄막 검색 닫기" },
+  "pipDanmakuSearchPlaceholder": {
+    "message": "탄막 키워드 검색(Enter로 이동)…"
+  },
+  "pipDanmakuHeatPeaks": { "message": "인기 탄막 TOP 3" },
+  "pipDanmakuSearchLoading": { "message": "탄막 불러오는 중…" },
+  "pipDanmakuSearchFailed": { "message": "탄막을 불러오지 못했습니다" },
+  "pipDanmakuSearchNoMessages": { "message": "아직 탄막이 없습니다" },
+  "pipDanmakuSearchNoPeaks": { "message": "아직 하이라이트가 없습니다" },
+  "pipDanmakuSearchResultsCount": { "message": "탄막 $1개 찾음" },
+  "pipDanmakuSearchEmpty": { "message": "일치하는 탄막이 없습니다" },
+  "pipDanmakuSearchHint": { "message": "키워드를 입력해 탄막 검색" },
+  "pipChatMessage": { "message": "채팅 메시지" },
+  "pipSend": { "message": "보내기" },
+  "pipPlayVideo": { "message": "재생" },
+  "pipPauseVideo": { "message": "일시정지" },
+  "pipNextEpisode": { "message": "다음 동영상" },
+  "pipPlaylist": { "message": "재생목록" },
+  "pipPlaybackSpeed": { "message": "재생 속도 $1" },
+  "pipCurrentTime": {
+    "message": "재생 시간. 값을 입력하고 Enter를 누르면 이동합니다."
+  },
+  "pipVolumeControl": { "message": "볼륨 조절" },
+  "pipVolumeValue": { "message": "볼륨 값" },
+  "pipVolume": { "message": "볼륨" },
+  "pipSpeed": { "message": "재생 속도" },
+  "pipTitle": { "message": "PiP Companion" },
+  "pipUnmute": { "message": "음소거 해제" },
+  "pipMute": { "message": "음소거" },
+  "pipSubtitlesOn": { "message": "자막: 켜짐" },
+  "pipSubtitlesOff": { "message": "자막: 꺼짐" },
+  "pipDanmakuOn": { "message": "탄막: 켜짐" },
+  "pipDanmakuOff": { "message": "탄막: 꺼짐" },
+  "pipSubtitlesToggle": { "message": "자막 표시" },
+  "pipSubtitleTrack": { "message": "기본 자막" },
+  "pipSubtitleTrackChoose": { "message": "자막 선택" },
+  "pipSubtitleTrackNumber": { "message": "자막 $1" },
+  "pipCooldownSeconds": { "message": "$1초" },
+  "pipWaitToSend": { "message": "$1초 후에 다시 보낼 수 있습니다." },
+  "pipEnterDanmaku": { "message": "먼저 탄막을 입력하세요." },
+  "pipDanmakuTooLong": {
+    "message": "탄막이 플랫폼 제한($1자)을 초과했습니다."
+  },
+  "pipSendUnavailable": {
+    "message": "보내지 못했습니다. 채팅 상태를 확인하세요."
+  },
+  "pipSendFailed": { "message": "전송 실패. 잠시 후 다시 시도하세요." },
+  "pipTimeInvalid": { "message": "시간 형식이 올바르지 않습니다" },
+  "playlistVideo": { "message": "동영상 $1" },
+  "playlistEpisode": { "message": "에피소드 $1" },
+  "youtubeChatFrameTitle": { "message": "YouTube 채팅 메시지 소스" },
+  "pipSearchingTitle": { "message": "동영상 찾는 중 · PiP Companion" },
+  "pipSearching": { "message": "동영상을 찾는 중입니다. 잠시 기다려 주세요…" },
+  "pipOpening": { "message": "PiP를 여는 중입니다." },
+  "pipCannotFocus": {
+    "message": "PiP로 전환하지 못했습니다. 다시 시도하세요."
+  },
+  "pipVideoNotFound": {
+    "message": "동영상을 찾을 수 없습니다. 플레이어가 로드된 후 다시 시도하세요."
+  },
+  "pipEmbeddedVideoRetry": {
+    "message": "이 동영상에서는 확장 프로그램 PiP를 사용할 수 없습니다. PiP를 다시 열면 브라우저 기본 PiP를 사용할 수 있습니다."
+  },
+  "pipGestureRequired": {
+    "message": "브라우저 정책상 페이지에서 직접 실행해야 합니다. 메뉴를 닫고 설정한 단축키를 눌러 주세요."
+  },
+  "pipExtensionContextInvalidated": {
+    "message": "확장 프로그램이 다시 로드되었습니다. 이 페이지를 새로고침한 후 PiP를 다시 시도하세요."
+  },
+  "pipCannotOpen": {
+    "message": "지금은 이 동영상에서 PiP를 열 수 없습니다. 잠시 후 다시 시도하세요."
+  },
+  "screenshotSaved": { "message": "스크린샷이 저장되었습니다" },
+  "screenshotCrossOrigin": {
+    "message": "교차 출처 동영상은 캡처할 수 없습니다"
+  },
+  "screenshotFailed": { "message": "스크린샷 실패" },
+  "screenshotTooltip": { "message": "스크린샷 ($1)" },
+  "screenshot": { "message": "스크린샷" },
+  "popupSubtitleTranslation": { "message": "자막 번역" },
+  "subtitleTranslationProvider": { "message": "번역 서비스" },
+  "subtitleTranslationProviderEdgeWeb": { "message": "Microsoft Edge" },
+  "subtitleTranslationProviderGoogleWeb": { "message": "Google 번역" },
+  "subtitleTranslationFreeNotice": {
+    "message": "API 키가 필요하지 않습니다. 자주 사용하면 요청 제한이 걸릴 수 있으므로 더 안정적으로 사용하려면 개인 키를 사용하세요."
+  },
+  "subtitleTranslationApiKey": { "message": "API 키" },
+  "subtitleTranslationSecurityNote": {
+    "message": "키는 이 브라우저에만 보관되며 선택한 제공업체에만 전송됩니다. 이 프로젝트에는 전송되지 않습니다. 언제든 삭제할 수 있으며 유출 가능성이 있으면 해당 업체에서 폐기하세요."
+  },
+  "subtitleTranslationSetupHint": {
+    "message": "API 키를 추가하고 테스트한 뒤 저장하세요. 그다음 PiP의 자막 메뉴에서 번역을 켜세요."
+  },
+  "subtitleTranslationHelpLabel": { "message": "자막 번역 도움말" },
+  "subtitleTranslationRegion": { "message": "Azure 리소스 지역" },
+  "subtitleTranslationSave": { "message": "설정 저장" },
+  "subtitleTranslationRemoveKey": {
+    "message": "선택한 서비스의 저장된 API 키 삭제"
+  },
+  "subtitleTranslationAccessDenied": {
+    "message": "브라우저 접근이 허용되지 않았습니다. 이 제공업체의 번역 사용을 허용하세요."
+  },
+  "subtitleTranslationGetKey": { "message": "API 키 발급받기" },
+  "subtitleTranslationTest": { "message": "연결 테스트" },
+  "subtitleTranslationTesting": { "message": "연결 테스트 중…" },
+  "subtitleTranslationTestSuccess": { "message": "연결에 성공했습니다." },
+  "subtitleTranslationTestFailed": {
+    "message": "연결에 실패했습니다. 설정이나 네트워크 연결을 확인하세요."
+  },
+  "subtitleTranslationNoChange": { "message": "저장할 변경 사항이 없습니다." },
+  "subtitleTranslationSettingsSaved": {
+    "message": "번역 서비스 설정이 저장되었습니다."
+  },
+  "subtitleTranslationSettingsSaveFailed": {
+    "message": "번역 서비스 설정을 저장하지 못했습니다."
+  },
+  "pipTranslationSettings": { "message": "자막 설정" },
+  "pipTranslationSource": { "message": "번역 서비스" },
+  "pipTranslationSourceHelp": {
+    "message": "번역 서비스를 사용하려면 설정에서 API 키를 구성해야 합니다."
+  },
+  "pipTranslationNoService": { "message": "원본 자막" },
+  "pipTranslationEdgeWeb": { "message": "Microsoft Edge" },
+  "pipTranslationGoogleWeb": { "message": "Google 번역" },
+  "pipTranslationEnable": { "message": "보조 자막" },
+  "pipTranslationDisplayMode": { "message": "표시 모드" },
+  "pipTranslationOnly": { "message": "번역만" },
+  "pipTranslationBilingual": { "message": "이중 언어(원문 위)" },
+  "pipTranslationBilingualReversed": { "message": "이중 언어(번역 위)" },
+  "pipTranslationLanguage": { "message": "대상 언어" },
+  "pipTranslationNoSecondaryTracks": {
+    "message": "PiP는 다른 원본 자막 트랙을 읽을 수 없습니다."
+  },
+  "pipTranslationChooseSecondaryTrack": { "message": "보조 자막 선택" },
+  "pipTranslationPreferNative": { "message": "원본 자막 우선" },
+  "pipTranslationRequestFailed": {
+    "message": "번역에 실패했습니다. 번역을 껐다 다시 켜면 재시도합니다."
+  },
+  "pipTranslationSecondaryUnavailable": {
+    "message": "선택한 자막을 불러오지 못했습니다. 다른 트랙을 시도하세요."
+  },
+  "pipTranslationLanguagesUnavailable": {
+    "message": "언어 목록을 불러오지 못했습니다. 내장 옵션을 사용 중입니다. 패널을 다시 열어 재시도하세요."
+  },
+  "pipTranslationServiceUnavailable": {
+    "message": "이 번역 서비스는 아직 설정되지 않았습니다. 설정 페이지에서 API 키를 추가하세요."
+  },
+  "popupExtraDanmakuSettings": { "message": "추가 탄막 설정" },
+  "popupExtraDanmakuConnectionFailed": {
+    "message": "연결하지 못했습니다. 새로고침 후 다시 시도하세요."
+  },
+  "popupExtraDanmakuStorageFailed": {
+    "message": "이 탭의 추가 탄막을 읽지 못했습니다."
+  },
+  "popupExtraDanmakuApplyFailed": {
+    "message": "이 탭에 추가 탄막을 적용하지 못했습니다. 새로고침 후 다시 시도하세요."
+  },
+  "popupExtraDanmakuLoadFailed": {
+    "message": "추가 탄막을 불러오지 못했습니다. 설정 페이지를 다시 여세요."
+  },
+  "popupExtraDanmakuInvalidUrl": {
+    "message": "올바른 동영상 URL을 입력하세요."
+  },
+  "popupExtraDanmakuInvalidOffset": {
+    "message": "시간 오프셋은 -3600~3600초 사이여야 합니다."
+  },
+  "popupExtraDanmakuSaveFailed": {
+    "message": "저장하지 못했습니다. 동영상 페이지를 새로고침 후 다시 시도하세요."
+  },
+  "popupExtraDanmakuSwitchConfirm": {
+    "message": "소스를 전환하면 현재 소스가 중지됩니다."
+  },
+  "popupExtraDanmakuSwitchConfirmAction": { "message": "전환" },
+  "popupExtraDanmakuSwitchCancelAction": { "message": "취소" },
+  "popupExtraDanmakuYouTubeHint": {
+    "message": "소스 탭을 열어 두세요. 소스 동영상은 일시정지된 상태로 둘 수 있습니다."
+  },
+  "popupExtraDanmakuConnecting": { "message": "소스 탭을 찾거나 여는 중…" },
+  "popupExtraDanmakuConnected": { "message": "소스에 연결되었습니다." },
+  "optionsPlayerControls": { "message": "PiP 컨트롤 사용자 지정" },
+  "optionsPlayerControlsDesc": {
+    "message": "아이콘을 끌어 순서를 바꾸거나 숨길 수 있습니다. '설정 저장'을 클릭해 적용하세요."
+  },
+  "optionsPlayerControlsHelpLabel": {
+    "message": "PiP 컨트롤 사용자 지정 정보"
+  },
+  "optionsPlayerControlsActive": {
+    "message": "플레이어 바에 표시됨(끌어서 순서 변경, 아래로 끌어 숨기기)"
+  },
+  "optionsPlayerControlsHidden": {
+    "message": "숨긴 컨트롤(끌거나 클릭해 플레이어 바에 다시 추가)"
+  },
+  "optionsPlayerControlsActiveEmpty": {
+    "message": "플레이어 바에 컨트롤이 없습니다. 아래에서 끌어오거나 추가하세요."
+  },
+  "optionsPlayerControlsSave": { "message": "설정 저장" },
+  "optionsPlayerControlsReset": { "message": "기본값으로 재설정" },
+  "optionsPlayerControlsRevert": { "message": "변경 사항 취소" },
+  "optionsPlayerControlsSaved": {
+    "message": "플레이어 컨트롤 설정이 저장되었습니다!"
+  },
+  "optionsPlayerControlsUnsaved": { "message": "저장되지 않은 변경 사항" },
+  "optionsPlayerControlsItemPlay": { "message": "재생 / 일시정지" },
+  "optionsPlayerControlsItemDanmakuSend": { "message": "탄막 보내기" },
+  "optionsPlayerControlsItemNext": { "message": "다음 에피소드" },
+  "optionsPlayerControlsItemTime": { "message": "재생 시간" },
+  "optionsPlayerControlsItemProgress": { "message": "진행 막대" },
+  "optionsPlayerControlsItemVolume": { "message": "볼륨 조절" },
+  "optionsPlayerControlsItemSpeed": { "message": "재생 속도" },
+  "optionsPlayerControlsItemTranslation": { "message": "자막 및 번역" },
+  "optionsPlayerControlsItemPlaylist": { "message": "재생목록" },
+  "optionsPlayerControlsItemDanmakuSearch": { "message": "탄막 검색" },
+  "optionsPlayerControlsShowItem": { "message": "표시" },
+  "optionsAppearance": { "message": "모양 설정" },
+  "optionsAppearanceUnsaved": { "message": "저장 안 됨" },
+  "optionsAppearanceSave": { "message": "설정 저장" },
+  "optionsAppearanceReset": { "message": "기본값으로 재설정" },
+  "optionsAppearanceRevert": { "message": "변경 사항 취소" },
+  "optionsAppearanceSaved": { "message": "모양 설정이 저장되었습니다!" },
+  "optionsThemeColor": { "message": "PiP 테마 색상" },
+  "optionsThemeColorHelpLabel": { "message": "PiP 테마 색상 정보" },
+  "optionsThemeColorDesc": {
+    "message": "진행 막대, 버튼, 강조 표시에 적용되는 테마 강조 색상을 사용자 지정합니다."
+  },
+  "optionsThemeColorCustom": { "message": "사용자 지정" },
+  "optionsDanmakuBlocklistTitle": { "message": "탄막 차단 목록" },
+  "optionsDanmakuBlocklistHelpLabel": { "message": "탄막 차단 목록 정보" },
+  "optionsDanmakuBlocklistDesc": {
+    "message": "특정 키워드(대소문자 구분 없음)가 포함되거나 정규식(예: /regex/i)과 일치하는 탄막을 숨깁니다. 최대 50개 규칙."
+  },
+  "optionsDanmakuBlocklistPlaceholder": {
+    "message": "키워드 또는 /regex/ 입력…"
+  },
+  "optionsDanmakuBlocklistClear": { "message": "입력 지우기" },
+  "optionsDanmakuBlocklistHint": {
+    "message": "💡 정규식 예시: <code class=\"blocklist-code\">/spoiler|leak/i</code>(여러 단어), <code class=\"blocklist-code\">/(.)\\1{4,}/</code>(반복 문자 도배)"
+  },
+  "optionsDanmakuBlocklistAdd": { "message": "추가" },
+  "optionsDanmakuBlocklistLimitReached": {
+    "message": "최대 50개 규칙에 도달했습니다"
+  },
+  "optionsDanmakuBlocklistDuplicate": {
+    "message": "이 필터 규칙은 이미 존재합니다"
+  },
+  "optionsDanmakuBlocklistDelete": { "message": "삭제" },
+  "popupDanmakuBlocklistManage": { "message": "탄막 차단 목록 관리" }
+}

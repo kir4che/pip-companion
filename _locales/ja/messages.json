@@ -1,0 +1,453 @@
+{
+  "extName": { "message": "PiP Companion" },
+  "extDescription": {
+    "message": "字幕・弾幕・スクリーンショット・フローティングコメントに対応したピクチャー イン ピクチャー（PiP）プレーヤー。"
+  },
+  "popupOpenPip": { "message": "PiP を開く" },
+  "popupClosePip": { "message": "PiP を閉じる" },
+  "popupMainMenu": { "message": "メインメニュー" },
+  "popupShortcuts": { "message": "ショートカット" },
+  "shortcutPlayPause": { "message": "再生 / 一時停止" },
+  "shortcutSubtitles": { "message": "字幕" },
+  "shortcutMute": { "message": "ミュート" },
+  "shortcutDanmakuInput": { "message": "弾幕入力" },
+  "shortcutDanmakuSearch": { "message": "弾幕を検索" },
+  "shortcutResizePip": { "message": "PiP のサイズを変更" },
+  "popupDanmaku": { "message": "弾幕" },
+  "popupExtraDanmaku": { "message": "追加弾幕" },
+  "popupExtraDanmakuScope": { "message": "設定の適用範囲" },
+  "popupExtraDanmakuScopeTooltip": {
+    "message": "設定は現在のタブにのみ適用され、動画の切り替え、再読み込み、ソースの失敗時に無効になります。"
+  },
+  "popupExtraDanmakuEnabled": { "message": "追加弾幕を表示" },
+  "popupExtraDanmakuUrl": { "message": "ソース動画の URL" },
+  "popupExtraDanmakuUrlSupportLabel": { "message": "対応ソースサイト" },
+  "popupExtraDanmakuUrlSupport": {
+    "message": "Bilibili、Bahamut Anime（アニメ瘋）、Twitch、YouTube に対応"
+  },
+  "popupExtraDanmakuOffset": { "message": "時間オフセット / 遅延（秒）" },
+  "popupScreenshot": { "message": "スクリーンショット" },
+  "popupFloatingComments": { "message": "フローティングコメント" },
+  "popupThumbnailPreview": { "message": "シークプレビュー" },
+  "popupSeekInterval": { "message": "シーク間隔" },
+  "popupSeconds": { "message": "$1 秒" },
+  "popupWheel": { "message": "ホイール" },
+  "popupFeatureSettings": { "message": "機能設定" },
+  "popupGeneralSettings": { "message": "一般設定" },
+  "popupAllSettings": { "message": "すべての設定" },
+  "popupReportIssue": { "message": "問題を報告" },
+  "optionsTitle": { "message": "PiP Companion の設定" },
+  "optionsBrandTitle": { "message": "PiP Companion" },
+  "optionsSupportDevelopment": { "message": "PiP Companion を支援" },
+  "popupLanguage": { "message": "言語" },
+  "popupLanguageSaveFailed": { "message": "言語設定を保存できませんでした。" },
+  "popupDanmakuDisplaySettings": { "message": "弾幕表示設定" },
+  "popupSubtitleStyleSettings": { "message": "字幕スタイル設定" },
+  "popupFollowPlayback": { "message": "動画の再生に追従" },
+  "optionsPauseOnPipClose": { "message": "PiP を閉じたときに動画を一時停止" },
+  "optionsVideoEnhancement": { "message": "画質を向上（ベータ）" },
+  "optionsVideoEnhancementHelpLabel": { "message": "画質向上について" },
+  "optionsVideoEnhancementDesc": {
+    "message": "PiP でリアルタイムのシャープ化とわずかなコントラスト向上を適用します。"
+  },
+  "optionsVideoEnhancementPerfHint": {
+    "message": "フレームごとのフィルター処理は高フレームレート動画で GPU とバッテリー消費を増加させます。コマ落ちする場合はオフにしてください。"
+  },
+  "popupVideoAdjust": { "message": "画面調整" },
+  "popupVideoAdjustSettings": { "message": "画面調整設定" },
+  "popupVideoAdjustRotate": { "message": "回転" },
+  "popupVideoAdjustMoveVertical": { "message": "上下に移動" },
+  "popupVideoAdjustMoveHorizontal": { "message": "左右に移動" },
+  "popupVideoAdjustScale": { "message": "拡大縮小" },
+  "popupVideoAdjustReset": { "message": "調整をリセット" },
+  "optionsDanmakuJump": {
+    "message": "弾幕に「空降 MM:SS」が表示されたら自動ジャンプ"
+  },
+  "optionsDanmakuJumpHelpLabel": {
+    "message": "弾幕による自動ジャンプについて"
+  },
+  "optionsDanmakuJumpHint": {
+    "message": "弾幕が無効または非表示のときはこの機能もオフになります。"
+  },
+  "popupBackToMenu": { "message": "メインメニューに戻る" },
+  "popupDanmakuStyle": { "message": "弾幕スタイル" },
+  "popupFontSize": { "message": "文字サイズ" },
+  "popupScrollSpeed": { "message": "スクロール速度" },
+  "speedVerySlow": { "message": "とても遅い" },
+  "speedSlow": { "message": "遅い" },
+  "speedNormal": { "message": "標準" },
+  "speedFast": { "message": "速い" },
+  "speedVeryFast": { "message": "とても速い" },
+  "popupOpacity": { "message": "不透明度" },
+  "popupDisplayArea": { "message": "表示範囲" },
+  "popupFont": { "message": "フォント" },
+  "popupFontGeneral": { "message": "一般" },
+  "popupFontAdvanced": {
+    "message": "拡張フォント（端末により対応が異なります）"
+  },
+  "popupSystemDefault": { "message": "システム標準" },
+  "popupSansSerif": { "message": "サンセリフ" },
+  "popupSerif": { "message": "セリフ" },
+  "popupMonospace": { "message": "等幅" },
+  "popupArialLatin": { "message": "Arial" },
+  "popupBlackFont": { "message": "ゴシック体" },
+  "popupSongFont": { "message": "明朝体" },
+  "popupFangSongFont": { "message": "仿宋" },
+  "popupKaiFont": { "message": "楷書" },
+  "popupFontWeight": { "message": "文字の太さ" },
+  "popupMaxFontSize": { "message": "最大文字サイズ" },
+  "popupResetDanmakuStyle": { "message": "弾幕スタイルをリセット" },
+  "popupSubtitleStyle": { "message": "字幕スタイル" },
+  "popupPrimarySubtitleStyle": { "message": "主字幕" },
+  "popupSecondarySubtitleStyle": { "message": "副字幕" },
+  "popupSharedSubtitleLayout": { "message": "共通レイアウト" },
+  "popupResetCurrentSubtitleStyle": { "message": "現在のスタイルをリセット" },
+  "popupResetSubtitleLayout": { "message": "共通レイアウトをリセット" },
+  "popupSubtitlePreview": { "message": "字幕スタイルのプレビュー" },
+  "popupSubtitlePreviewText": { "message": "字幕プレビュー例" },
+  "popupSubtitlePreviewSecondLine": { "message": "2 行目" },
+  "popupTextColor": { "message": "文字色" },
+  "popupBackgroundColor": { "message": "背景色" },
+  "popupBackgroundOpacity": { "message": "背景の不透明度" },
+  "popupSubtitlePairGap": { "message": "主字幕/副字幕の間隔" },
+  "popupLetterSpacing": { "message": "文字間隔" },
+  "popupVerticalPosition": { "message": "垂直位置" },
+  "popupTextEdge": { "message": "文字の縁取り" },
+  "popupNone": { "message": "なし" },
+  "popupShadow": { "message": "ドロップシャドウ" },
+  "popupRaised": { "message": "浮き出し" },
+  "popupDepressed": { "message": "沈み込み" },
+  "popupOutline": { "message": "アウトライン" },
+  "popupEdgeColor": { "message": "縁取り色" },
+  "popupOutlineWidth": { "message": "縁取りの幅" },
+  "popupEdgeIntensity": { "message": "効果の強さ" },
+  "popupLineHeight": { "message": "行の高さ" },
+  "popupResetSubtitleStyle": { "message": "字幕スタイルをリセット" },
+  "popupCannotSaveToggle": {
+    "message": "設定を保存できませんでした。もう一度お試しください。"
+  },
+  "popupCannotSaveDanmaku": {
+    "message": "弾幕設定を保存できませんでした。もう一度お試しください。"
+  },
+  "popupCannotSaveSubtitle": {
+    "message": "字幕設定を保存できませんでした。もう一度お試しください。"
+  },
+  "popupCannotSaveVideoAdjust": {
+    "message": "画面調整設定を保存できませんでした。もう一度お試しください。"
+  },
+  "popupCannotSaveSeek": {
+    "message": "シーク間隔を保存できませんでした。もう一度お試しください。"
+  },
+  "popupRecordingShortcut": { "message": "キーを押してください…" },
+  "popupRecordingResizeShortcut": {
+    "message": "修飾キーを押したままスクロール…"
+  },
+  "popupOtherShortcut": { "message": "その他のショートカット" },
+  "popupCheckingPip": { "message": "PiP の状態を確認中…" },
+  "popupClosingPip": { "message": "PiP を閉じています…" },
+  "popupCannotClosePip": { "message": "PiP を閉じられませんでした。" },
+  "popupOpenOnWebpage": {
+    "message": "拡張機能がアクセスできるウェブページで動画を開いてください。"
+  },
+  "popupOpeningPip": { "message": "開いています…" },
+  "popupCannotOpenPip": {
+    "message": "PiP を開けませんでした。ページに再生可能な動画があるか確認してください。"
+  },
+  "popupCannotOperatePip": {
+    "message": "PiP を操作できませんでした。拡張機能がこのページにアクセスできるか確認してください。"
+  },
+  "popupWinKeyUnsupported": {
+    "message": "Windows キーはショートカットに使用できません。"
+  },
+  "popupModifierKey": {
+    "message": "$1 は修飾キーです。押したまま別のキーを押してください。"
+  },
+  "popupUnrecognizedKey": {
+    "message": "認識できないキーです。別のキーを選んでください。"
+  },
+  "popupNavigationKey": {
+    "message": "Tab やシステムのナビゲーションキーは単独では使用できません。"
+  },
+  "popupShortcutConflict": {
+    "message": "このショートカットは「$1」と競合しています。別の組み合わせを選んでください。"
+  },
+  "popupResetShortcut": { "message": "ショートカットを既定に戻す" },
+  "popupClearShortcut": { "message": "ショートカットをクリア" },
+  "popupShortcutUnassigned": { "message": "未割り当て" },
+  "popupCannotSaveShortcut": {
+    "message": "ショートカットを保存できませんでした。もう一度お試しください。"
+  },
+  "popupResizeNeedsModifier": {
+    "message": "スクロール中は少なくとも 1 つの修飾キーを押したままにしてください。"
+  },
+  "shortcutStepBackward": { "message": "1 フレーム戻る" },
+  "shortcutStepForward": { "message": "1 フレーム進む" },
+  "shortcutSlower": { "message": "再生速度を下げる" },
+  "shortcutFaster": { "message": "再生速度を上げる" },
+  "shortcutRewind": { "message": "巻き戻し" },
+  "shortcutForward": { "message": "早送り" },
+  "shortcutVolumeUp": { "message": "音量 +10" },
+  "shortcutVolumeDown": { "message": "音量 -10" },
+  "shortcutAutoFit": { "message": "アスペクト比を自動調整" },
+  "commentsTooltip": { "message": "コメント（$1）" },
+  "commentsClose": { "message": "コメントを閉じる" },
+  "contentHandoffFailed": {
+    "message": "PiP へ自動的に切り替えられませんでした。このページで PiP ショートカットを押して再度開いてください。"
+  },
+  "pipProgress": { "message": "再生位置" },
+  "pipDanmakuInputOpen": { "message": "弾幕入力を開く" },
+  "pipDanmakuInputClose": { "message": "弾幕入力を閉じる" },
+  "pipDanmakuSearchOpen": { "message": "弾幕を検索" },
+  "pipDanmakuSearchClose": { "message": "弾幕検索を閉じる" },
+  "pipDanmakuSearchPlaceholder": {
+    "message": "弾幕のキーワードを検索（Enter でジャンプ）…"
+  },
+  "pipDanmakuHeatPeaks": { "message": "注目の弾幕トップ 3" },
+  "pipDanmakuSearchLoading": { "message": "弾幕を読み込み中…" },
+  "pipDanmakuSearchFailed": { "message": "弾幕の読み込みに失敗しました" },
+  "pipDanmakuSearchNoMessages": { "message": "弾幕はまだありません" },
+  "pipDanmakuSearchNoPeaks": { "message": "ハイライトはまだありません" },
+  "pipDanmakuSearchResultsCount": { "message": "$1 件の弾幕が見つかりました" },
+  "pipDanmakuSearchEmpty": { "message": "一致する弾幕がありません" },
+  "pipDanmakuSearchHint": { "message": "キーワードを入力して弾幕を検索" },
+  "pipChatMessage": { "message": "チャットメッセージ" },
+  "pipSend": { "message": "送信" },
+  "pipPlayVideo": { "message": "再生" },
+  "pipPauseVideo": { "message": "一時停止" },
+  "pipNextEpisode": { "message": "次の動画" },
+  "pipPlaylist": { "message": "プレイリスト" },
+  "pipPlaybackSpeed": { "message": "再生速度 $1" },
+  "pipCurrentTime": {
+    "message": "再生時間。値を入力して Enter を押すとジャンプします。"
+  },
+  "pipVolumeControl": { "message": "音量調整" },
+  "pipVolumeValue": { "message": "音量値" },
+  "pipVolume": { "message": "音量" },
+  "pipSpeed": { "message": "再生速度" },
+  "pipTitle": { "message": "PiP Companion" },
+  "pipUnmute": { "message": "ミュート解除" },
+  "pipMute": { "message": "ミュート" },
+  "pipSubtitlesOn": { "message": "字幕：オン" },
+  "pipSubtitlesOff": { "message": "字幕：オフ" },
+  "pipDanmakuOn": { "message": "弾幕：オン" },
+  "pipDanmakuOff": { "message": "弾幕：オフ" },
+  "pipSubtitlesToggle": { "message": "字幕を表示" },
+  "pipSubtitleTrack": { "message": "主字幕" },
+  "pipSubtitleTrackChoose": { "message": "字幕を選択" },
+  "pipSubtitleTrackNumber": { "message": "字幕 $1" },
+  "pipCooldownSeconds": { "message": "$1 秒" },
+  "pipWaitToSend": { "message": "送信する前に $1 秒お待ちください。" },
+  "pipEnterDanmaku": { "message": "先に弾幕を入力してください。" },
+  "pipDanmakuTooLong": {
+    "message": "弾幕がプラットフォームの上限（$1 文字）を超えています。"
+  },
+  "pipSendUnavailable": {
+    "message": "送信できませんでした。チャットの状態を確認してください。"
+  },
+  "pipSendFailed": {
+    "message": "送信に失敗しました。しばらくしてから再試行してください。"
+  },
+  "pipTimeInvalid": { "message": "時間の形式が無効です" },
+  "playlistVideo": { "message": "動画 $1" },
+  "playlistEpisode": { "message": "エピソード $1" },
+  "youtubeChatFrameTitle": { "message": "YouTube チャットメッセージのソース" },
+  "pipSearchingTitle": { "message": "動画を検索中 · PiP Companion" },
+  "pipSearching": { "message": "動画を検索しています。お待ちください…" },
+  "pipOpening": { "message": "PiP を開いています。" },
+  "pipCannotFocus": {
+    "message": "PiP に切り替えられませんでした。もう一度お試しください。"
+  },
+  "pipVideoNotFound": {
+    "message": "動画が見つかりません。プレーヤーが読み込まれてから再度お試しください。"
+  },
+  "pipEmbeddedVideoRetry": {
+    "message": "この動画では拡張機能の PiP を使用できません。PiP を開き直すとブラウザのネイティブ PiP を使用できます。"
+  },
+  "pipGestureRequired": {
+    "message": "ブラウザの仕様によりページ上での操作が必要です。メニューを閉じて、設定したショートカットを押してください。"
+  },
+  "pipExtensionContextInvalidated": {
+    "message": "拡張機能が再読み込みされました。このページを再読み込みしてから PiP を再度お試しください。"
+  },
+  "pipCannotOpen": {
+    "message": "この動画では現在 PiP を開けません。しばらくしてから再度お試しください。"
+  },
+  "screenshotSaved": { "message": "スクリーンショットを保存しました" },
+  "screenshotCrossOrigin": {
+    "message": "クロスオリジン動画はキャプチャできません"
+  },
+  "screenshotFailed": { "message": "スクリーンショットに失敗しました" },
+  "screenshotTooltip": { "message": "スクリーンショット（$1）" },
+  "screenshot": { "message": "スクリーンショット" },
+  "popupSubtitleTranslation": { "message": "字幕翻訳" },
+  "subtitleTranslationProvider": { "message": "翻訳サービス" },
+  "subtitleTranslationProviderEdgeWeb": { "message": "Microsoft Edge" },
+  "subtitleTranslationProviderGoogleWeb": { "message": "Google 翻訳" },
+  "subtitleTranslationFreeNotice": {
+    "message": "API キーは不要です。頻繁に利用すると回数制限がかかる場合があるため、安定利用にはご自身のキーをご使用ください。"
+  },
+  "subtitleTranslationApiKey": { "message": "API キー" },
+  "subtitleTranslationSecurityNote": {
+    "message": "キーはこのブラウザ内に保持され、選択したプロバイダーにのみ送信されます。このプロジェクトに送信されることはありません。いつでも削除でき、漏洩の可能性がある場合はプロバイダー側で無効にしてください。"
+  },
+  "subtitleTranslationSetupHint": {
+    "message": "API キーを追加してテスト・保存します。その後 PiP の字幕メニューで翻訳を有効にしてください。"
+  },
+  "subtitleTranslationHelpLabel": { "message": "字幕翻訳のヘルプ" },
+  "subtitleTranslationRegion": { "message": "Azure リソースのリージョン" },
+  "subtitleTranslationSave": { "message": "設定を保存" },
+  "subtitleTranslationRemoveKey": {
+    "message": "選択したサービスの保存済み API キーを削除"
+  },
+  "subtitleTranslationAccessDenied": {
+    "message": "ブラウザのアクセスが許可されませんでした。このプロバイダーの翻訳利用を許可してください。"
+  },
+  "subtitleTranslationGetKey": { "message": "API キーを取得" },
+  "subtitleTranslationTest": { "message": "接続をテスト" },
+  "subtitleTranslationTesting": { "message": "接続をテスト中…" },
+  "subtitleTranslationTestSuccess": { "message": "接続に成功しました。" },
+  "subtitleTranslationTestFailed": {
+    "message": "接続に失敗しました。設定またはネットワーク接続を確認してください。"
+  },
+  "subtitleTranslationNoChange": { "message": "保存する変更はありません。" },
+  "subtitleTranslationSettingsSaved": {
+    "message": "翻訳サービスの設定を保存しました。"
+  },
+  "subtitleTranslationSettingsSaveFailed": {
+    "message": "翻訳サービスの設定を保存できませんでした。"
+  },
+  "pipTranslationSettings": { "message": "字幕設定" },
+  "pipTranslationSource": { "message": "翻訳サービス" },
+  "pipTranslationSourceHelp": {
+    "message": "翻訳サービスを使用するには、設定で API キーを設定する必要があります。"
+  },
+  "pipTranslationNoService": { "message": "元の字幕" },
+  "pipTranslationEdgeWeb": { "message": "Microsoft Edge" },
+  "pipTranslationGoogleWeb": { "message": "Google 翻訳" },
+  "pipTranslationEnable": { "message": "副字幕" },
+  "pipTranslationDisplayMode": { "message": "表示モード" },
+  "pipTranslationOnly": { "message": "翻訳のみ" },
+  "pipTranslationBilingual": { "message": "バイリンガル（原文が上）" },
+  "pipTranslationBilingualReversed": { "message": "バイリンガル（翻訳が上）" },
+  "pipTranslationLanguage": { "message": "翻訳先の言語" },
+  "pipTranslationNoSecondaryTracks": {
+    "message": "PiP では他の元の字幕トラックを読み取れません。"
+  },
+  "pipTranslationChooseSecondaryTrack": { "message": "副字幕を選択" },
+  "pipTranslationPreferNative": { "message": "元の字幕を優先" },
+  "pipTranslationRequestFailed": {
+    "message": "翻訳に失敗しました。翻訳をオフにしてもう一度オンにすると再試行します。"
+  },
+  "pipTranslationSecondaryUnavailable": {
+    "message": "選択した字幕を読み込めませんでした。別のトラックをお試しください。"
+  },
+  "pipTranslationLanguagesUnavailable": {
+    "message": "言語一覧を読み込めませんでした。既定の選択肢を使用しています。パネルを開き直して再試行してください。"
+  },
+  "pipTranslationServiceUnavailable": {
+    "message": "この翻訳サービスはまだ設定されていません。設定画面で API キーを追加してください。"
+  },
+  "popupExtraDanmakuSettings": { "message": "追加弾幕設定" },
+  "popupExtraDanmakuConnectionFailed": {
+    "message": "接続できませんでした。更新してもう一度お試しください。"
+  },
+  "popupExtraDanmakuStorageFailed": {
+    "message": "このタブの追加弾幕を読み込めませんでした。"
+  },
+  "popupExtraDanmakuApplyFailed": {
+    "message": "このタブに追加弾幕を適用できませんでした。更新してもう一度お試しください。"
+  },
+  "popupExtraDanmakuLoadFailed": {
+    "message": "追加弾幕を読み込めませんでした。設定ページを開き直してください。"
+  },
+  "popupExtraDanmakuInvalidUrl": {
+    "message": "有効な動画 URL を入力してください。"
+  },
+  "popupExtraDanmakuInvalidOffset": {
+    "message": "時間オフセットは -3600〜3600 秒の範囲で指定してください。"
+  },
+  "popupExtraDanmakuSaveFailed": {
+    "message": "保存できませんでした。動画ページを更新してもう一度お試しください。"
+  },
+  "popupExtraDanmakuSwitchConfirm": {
+    "message": "ソースを切り替えると現在のソースが停止します。"
+  },
+  "popupExtraDanmakuSwitchConfirmAction": { "message": "切り替える" },
+  "popupExtraDanmakuSwitchCancelAction": { "message": "キャンセル" },
+  "popupExtraDanmakuYouTubeHint": {
+    "message": "ソースタブは開いたままにしてください。ソース動画は一時停止したままで構いません。"
+  },
+  "popupExtraDanmakuConnecting": {
+    "message": "ソースタブを検索または開いています…"
+  },
+  "popupExtraDanmakuConnected": { "message": "ソースに接続しました。" },
+  "optionsPlayerControls": { "message": "PiP 操作をカスタマイズ" },
+  "optionsPlayerControlsDesc": {
+    "message": "アイコンをドラッグして並べ替えたり非表示にできます。「設定を保存」をクリックして適用します。"
+  },
+  "optionsPlayerControlsHelpLabel": {
+    "message": "PiP 操作のカスタマイズについて"
+  },
+  "optionsPlayerControlsActive": {
+    "message": "プレーヤーバーに表示中（ドラッグで並べ替え、下へドラッグで非表示）"
+  },
+  "optionsPlayerControlsHidden": {
+    "message": "非表示の操作（ドラッグまたはクリックでプレーヤーバーに追加）"
+  },
+  "optionsPlayerControlsActiveEmpty": {
+    "message": "プレーヤーバーに操作がありません。下からドラッグまたは追加してください。"
+  },
+  "optionsPlayerControlsSave": { "message": "設定を保存" },
+  "optionsPlayerControlsReset": { "message": "既定に戻す" },
+  "optionsPlayerControlsRevert": { "message": "変更を破棄" },
+  "optionsPlayerControlsSaved": {
+    "message": "プレーヤー操作の設定を保存しました！"
+  },
+  "optionsPlayerControlsUnsaved": { "message": "未保存の変更" },
+  "optionsPlayerControlsItemPlay": { "message": "再生 / 一時停止" },
+  "optionsPlayerControlsItemDanmakuSend": { "message": "弾幕を送信" },
+  "optionsPlayerControlsItemNext": { "message": "次のエピソード" },
+  "optionsPlayerControlsItemTime": { "message": "再生時間" },
+  "optionsPlayerControlsItemProgress": { "message": "シークバー" },
+  "optionsPlayerControlsItemVolume": { "message": "音量調整" },
+  "optionsPlayerControlsItemSpeed": { "message": "再生速度" },
+  "optionsPlayerControlsItemTranslation": { "message": "字幕と翻訳" },
+  "optionsPlayerControlsItemPlaylist": { "message": "プレイリスト" },
+  "optionsPlayerControlsItemDanmakuSearch": { "message": "弾幕を検索" },
+  "optionsPlayerControlsShowItem": { "message": "表示" },
+  "optionsAppearance": { "message": "外観設定" },
+  "optionsAppearanceUnsaved": { "message": "未保存" },
+  "optionsAppearanceSave": { "message": "設定を保存" },
+  "optionsAppearanceReset": { "message": "既定に戻す" },
+  "optionsAppearanceRevert": { "message": "変更を破棄" },
+  "optionsAppearanceSaved": { "message": "外観設定を保存しました！" },
+  "optionsThemeColor": { "message": "PiP テーマカラー" },
+  "optionsThemeColorHelpLabel": { "message": "PiP テーマカラーについて" },
+  "optionsThemeColorDesc": {
+    "message": "シークバー、ボタン、ハイライトに適用されるテーマのアクセントカラーをカスタマイズします。"
+  },
+  "optionsThemeColorCustom": { "message": "カスタム" },
+  "optionsDanmakuBlocklistTitle": { "message": "弾幕ブロックリスト" },
+  "optionsDanmakuBlocklistHelpLabel": {
+    "message": "弾幕ブロックリストについて"
+  },
+  "optionsDanmakuBlocklistDesc": {
+    "message": "特定のキーワード（大文字・小文字を区別しない）を含む弾幕や正規表現（例：/regex/i）に一致する弾幕を非表示にします。最大 50 件まで登録できます。"
+  },
+  "optionsDanmakuBlocklistPlaceholder": {
+    "message": "キーワードまたは /regex/ を入力…"
+  },
+  "optionsDanmakuBlocklistClear": { "message": "入力をクリア" },
+  "optionsDanmakuBlocklistHint": {
+    "message": "💡 正規表現の例：<code class=\"blocklist-code\">/spoiler|leak/i</code>（複数キーワード）、<code class=\"blocklist-code\">/(.)\\1{4,}/</code>（同じ文字の連続スパム）"
+  },
+  "optionsDanmakuBlocklistAdd": { "message": "追加" },
+  "optionsDanmakuBlocklistLimitReached": {
+    "message": "上限の 50 件に達しました"
+  },
+  "optionsDanmakuBlocklistDuplicate": {
+    "message": "このフィルタールールは既に存在します"
+  },
+  "optionsDanmakuBlocklistDelete": { "message": "削除" },
+  "popupDanmakuBlocklistManage": { "message": "弾幕ブロックリストを管理" }
+}

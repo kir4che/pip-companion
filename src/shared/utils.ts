@@ -158,7 +158,8 @@ globalThis.PipCompanion.util = (() => {
     return isSeekSeconds(value) ? value : DEFAULT_SEEK_SECONDS;
   }
 
-  type Locale = "en" | "zh_TW" | "zh_CN";
+  type Locale =
+    "en" | "zh_TW" | "zh_CN" | "ja" | "ko" | "es" | "pt_BR" | "vi" | "id";
   type LanguagePreference = "auto" | Locale;
   let languagePreference: LanguagePreference = "auto";
 
@@ -173,22 +174,37 @@ globalThis.PipCompanion.util = (() => {
     )
       return "zh_TW";
     if (locale === "zh_CN" || locale.startsWith("zh_Hans")) return "zh_CN";
+    if (locale === "ja" || locale.startsWith("ja_")) return "ja";
+    if (locale === "ko" || locale.startsWith("ko_")) return "ko";
+    if (locale === "es" || locale.startsWith("es_")) return "es";
+    if (locale === "pt" || locale.startsWith("pt_")) return "pt_BR";
+    if (locale === "vi" || locale.startsWith("vi_")) return "vi";
+    if (locale === "id" || locale.startsWith("id_")) return "id";
     return "en";
   }
 
   function setLanguagePreference(value: unknown): LanguagePreference {
     languagePreference =
-      value === "en" || value === "zh_TW" || value === "zh_CN" ? value : "auto";
+      value === "en" ||
+      value === "zh_TW" ||
+      value === "zh_CN" ||
+      value === "ja" ||
+      value === "ko" ||
+      value === "es" ||
+      value === "pt_BR" ||
+      value === "vi" ||
+      value === "id"
+        ? value
+        : "auto";
     return languagePreference;
   }
 
   function getHtmlLanguage() {
     const locale = getLocale();
-    return locale === "zh_TW"
-      ? "zh-Hant"
-      : locale === "zh_CN"
-        ? "zh-Hans"
-        : "en";
+    if (locale === "zh_TW") return "zh-Hant";
+    if (locale === "zh_CN") return "zh-Hans";
+    if (locale === "pt_BR") return "pt-BR";
+    return locale;
   }
 
   function getMessage(key: string, substitutions?: string | string[]) {

@@ -35,10 +35,12 @@ const manifest = JSON.parse(readFileSync("manifest.json", "utf8"));
 manifest.content_scripts[0].js = contentScriptFiles;
 writeFileSync(`${out}/manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
 const locales = Object.fromEntries(
-  ["en", "zh_TW", "zh_CN"].map((locale) => [
-    locale,
-    JSON.parse(readFileSync(`_locales/${locale}/messages.json`, "utf8")),
-  ]),
+  ["en", "zh_TW", "zh_CN", "ja", "ko", "es", "pt_BR", "vi", "id"].map(
+    (locale) => [
+      locale,
+      JSON.parse(readFileSync(`_locales/${locale}/messages.json`, "utf8")),
+    ],
+  ),
 );
 mkdirSync(`${out}/shared`, { recursive: true });
 writeFileSync(

@@ -517,10 +517,34 @@ interface ContentBilibiliDanmakuApi {
 
 interface PipCompanionUtil {
   getMessage(key: string, substitutions?: string | string[]): string;
-  getLocale(): "en" | "zh_TW" | "zh_CN";
-  getHtmlLanguage(): "en" | "zh-Hant" | "zh-Hans";
-  setLanguagePreference(value: unknown): "auto" | "en" | "zh_TW" | "zh_CN";
-  getLanguagePreference(): "auto" | "en" | "zh_TW" | "zh_CN";
+  getLocale():
+    "en" | "zh_TW" | "zh_CN" | "ja" | "ko" | "es" | "pt_BR" | "vi" | "id";
+  getHtmlLanguage():
+    "en" | "zh-Hant" | "zh-Hans" | "ja" | "ko" | "es" | "pt-BR" | "vi" | "id";
+  setLanguagePreference(
+    value: unknown,
+  ):
+    | "auto"
+    | "en"
+    | "zh_TW"
+    | "zh_CN"
+    | "ja"
+    | "ko"
+    | "es"
+    | "pt_BR"
+    | "vi"
+    | "id";
+  getLanguagePreference():
+    | "auto"
+    | "en"
+    | "zh_TW"
+    | "zh_CN"
+    | "ja"
+    | "ko"
+    | "es"
+    | "pt_BR"
+    | "vi"
+    | "id";
   SHORTCUT_DEFAULTS: Record<ShortcutKey, Shortcut>;
   SHORTCUT_KEYS: ShortcutKey[];
   DEFAULT_SEEK_SECONDS: SeekSeconds;
@@ -1060,7 +1084,10 @@ interface PipCompanionGlobal {
   optionsPlayerControlsOptions: PlayerControlsOptionsApi;
   runtimeMessages: RuntimeMessageDispatcher;
   createRuntimeMessageDispatcher: RuntimeMessageDispatcherFactory;
-  locales: Record<"en" | "zh_TW" | "zh_CN", Record<string, LocaleMessage>>;
+  locales: Record<
+    "en" | "zh_TW" | "zh_CN" | "ja" | "ko" | "es" | "pt_BR" | "vi" | "id",
+    Record<string, LocaleMessage>
+  >;
   localizedMarkup: LocalizedMarkupApi;
   shortcutInput: ShortcutInputApi;
   subtitleStyleStorage: SubtitleStyleStorageApi;
