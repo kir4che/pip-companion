@@ -280,6 +280,25 @@ globalThis.PipCompanion.PipUI = (() => {
     app.append(screen);
     doc.head.replaceChildren(style);
     doc.body.replaceChildren(app);
+    // 提升畫質：輕度銳化（unsharp mask）並微調對比。
+    const enhanceFilter = doc.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg",
+    );
+    enhanceFilter.setAttribute("width", "0");
+    enhanceFilter.setAttribute("height", "0");
+    enhanceFilter.setAttribute("aria-hidden", "true");
+    enhanceFilter.style.position = "absolute";
+    enhanceFilter.innerHTML = `<filter id="pip-video-enhance" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="arithmetic" k1="0" k2="1.5" k3="-0.5" k4="0" result="sharp" />
+      <feComponentTransfer in="sharp">
+        <feFuncR type="linear" slope="1.04" intercept="-0.02" />
+        <feFuncG type="linear" slope="1.04" intercept="-0.02" />
+        <feFuncB type="linear" slope="1.04" intercept="-0.02" />
+      </feComponentTransfer>
+    </filter>`;
+    doc.body.append(enhanceFilter);
     const pipSelects = [
       subtitlePrimaryTrack,
       translationService,
@@ -874,6 +893,9 @@ globalThis.PipCompanion.PipUI = (() => {
         danmakuSearch.setMessages(messages, duration),
       setThumbnailPreviewEnabled: (enabled: boolean) => {
         if (!enabled) clearTimeTooltipThumb();
+      },
+      setVideoEnhancementEnabled: (enabled: boolean) => {
+        screen.classList.toggle("enhance-video", enabled);
       },
       refreshSubtitleTracks,
     };

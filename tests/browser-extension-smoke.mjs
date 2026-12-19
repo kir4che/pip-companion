@@ -209,6 +209,7 @@ test("built extension smoke: manifest, popup messaging, PiP lifecycle and SPA st
     await popupPage.locator("#follow-playback-pip-toggle").count(),
     0,
   );
+  assert.equal(await popupPage.locator("#video-enhancement-toggle").count(), 1);
   await popupPage.evaluate(
     async ({ tabUrl }) => {
       const [tab] = await chrome.tabs.query({ url: tabUrl });
@@ -700,4 +701,34 @@ test("built extension smoke: manifest, popup messaging, PiP lifecycle and SPA st
         .then((result) => result?.pipOpen === false),
     );
   }
+
+  const enhancementToggle = optionsPage.locator("#video-enhancement-toggle");
+  await optionsPage.waitForFunction(
+    () => !document.querySelector("#video-enhancement-toggle").disabled,
+  );
+  assert.equal(await enhancementToggle.isChecked(), false);
+  await enhancementToggle.setChecked(true);
+  await optionsPage.waitForFunction(() =>
+    chrome.storage.local
+      .get("videoEnhancementEnabled")
+      .then((stored) => stored.videoEnhancementEnabled === true),
+  );
+  await popupPage.locator("#open-pip").click();
+  await fixturePage.waitForFunction(() =>
+    window.documentPictureInPicture?.window?.document.querySelector(
+      ".screen.enhance-video > video",
+    ),
+  );
+  const enhancementFilter = await fixturePage.evaluate(() => {
+    const pipWindow = window.documentPictureInPicture.window;
+    return pipWindow.getComputedStyle(pipWindow.document.querySelector("video"))
+      .filter;
+  });
+  assert.match(enhancementFilter, /pip-video-enhance/);
+  await fixturePage.evaluate(() =>
+    window.documentPictureInPicture.window.close(),
+  );
+  await fixturePage.waitForFunction(
+    () => !window.documentPictureInPicture?.window,
+  );
 });

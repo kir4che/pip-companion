@@ -162,6 +162,9 @@ const commentsToggle = document.querySelector(
 const screenshotToggle = document.querySelector(
   "#screenshot-toggle",
 ) as HTMLInputElement;
+const videoEnhancementToggle = document.querySelector(
+  "#video-enhancement-toggle",
+) as HTMLInputElement;
 globalThis.PipCompanion.extraBilibiliSettings.create({
   enabled: extraBilibiliEnabled,
   url: extraBilibiliUrl,
@@ -179,7 +182,11 @@ globalThis.PipCompanion.extraBilibiliSettings.create({
 
 async function saveToggle(
   toggle: HTMLInputElement,
-  key: "danmakuEnabled" | "commentsEnabled" | "screenshotEnabled",
+  key:
+    | "danmakuEnabled"
+    | "commentsEnabled"
+    | "screenshotEnabled"
+    | "videoEnhancementEnabled",
   onRestore?: () => void,
 ) {
   try {
@@ -210,14 +217,17 @@ async function loadToggles() {
       danmakuEnabled: true,
       commentsEnabled: true,
       screenshotEnabled: true,
+      videoEnhancementEnabled: false,
     });
     danmakuToggle.checked = stored.danmakuEnabled !== false;
     commentsToggle.checked = stored.commentsEnabled !== false;
     screenshotToggle.checked = stored.screenshotEnabled !== false;
+    videoEnhancementToggle.checked = stored.videoEnhancementEnabled === true;
   } catch {
     danmakuToggle.checked = true;
     commentsToggle.checked = true;
     screenshotToggle.checked = true;
+    videoEnhancementToggle.checked = false;
   }
 }
 
@@ -238,6 +248,9 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     commentsToggle.checked = changes.commentsEnabled.newValue !== false;
   if (changes.screenshotEnabled)
     screenshotToggle.checked = changes.screenshotEnabled.newValue !== false;
+  if (changes.videoEnhancementEnabled)
+    videoEnhancementToggle.checked =
+      changes.videoEnhancementEnabled.newValue === true;
   if (changes.launchShortcut)
     renderLaunchShortcut(changes.launchShortcut.newValue);
 
@@ -254,6 +267,9 @@ commentsToggle.addEventListener("change", () => {
 
 screenshotToggle.addEventListener("change", () => {
   void saveToggle(screenshotToggle, "screenshotEnabled");
+});
+videoEnhancementToggle.addEventListener("change", () => {
+  void saveToggle(videoEnhancementToggle, "videoEnhancementEnabled");
 });
 
 openButton.addEventListener("click", async () => {

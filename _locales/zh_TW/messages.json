@@ -119,6 +119,9 @@
   "optionsPauseOnPipClose": {
     "message": "關閉子母畫面後暫停影片"
   },
+  "optionsVideoEnhancement": {
+    "message": "提升畫質（Beta）"
+  },
   "optionsDanmakuJump": {
     "message": "彈幕出現「空降 MM:SS」時自動跳轉"
   },

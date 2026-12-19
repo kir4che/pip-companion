@@ -117,6 +117,9 @@ globalThis.PipCompanion.PipStyles = {
         object-position: center !important;
         transform: none !important;
       }
+      .screen.enhance-video > video {
+        filter: url(#pip-video-enhance);
+      }
       .subtitle {
         position: absolute;
         left: 50%;

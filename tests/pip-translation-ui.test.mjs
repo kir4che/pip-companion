@@ -528,3 +528,21 @@ test("mode switch to bilingual-reversed updates preferences", async () => {
   await flush();
   assert.equal(ui.preferences.mode, "bilingual-reversed");
 });
+
+test("video enhancement only applies its CSS class while enabled", () => {
+  const ui = createUi("microsoft");
+  const screen = ui.ui.screen;
+  const body = screen.ownerDocument.body;
+  assert.equal(screen.classList.contains("enhance-video"), false);
+  assert.ok(
+    [...allElements(body)].some((el) =>
+      String(el.innerHTML ?? "").includes('id="pip-video-enhance"'),
+    ),
+    "PiP document defines the enhancement filter",
+  );
+
+  ui.ui.setVideoEnhancementEnabled(true);
+  assert.equal(screen.classList.contains("enhance-video"), true);
+  ui.ui.setVideoEnhancementEnabled(false);
+  assert.equal(screen.classList.contains("enhance-video"), false);
+});

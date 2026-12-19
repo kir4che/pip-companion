@@ -119,6 +119,9 @@
   "optionsPauseOnPipClose": {
     "message": "Pause video when PiP closes"
   },
+  "optionsVideoEnhancement": {
+    "message": "Enhance video quality (Beta)"
+  },
   "optionsDanmakuJump": {
     "message": "Auto-seek when a danmaku shows \"空降 MM:SS\""
   },

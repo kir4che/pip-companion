@@ -81,6 +81,11 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     if (state.thumbnailPreviewEnabled)
       globalThis.PipCompanion.ContentStoryboard.preload(state.sourceVideo);
   }
+  if (changes.videoEnhancementEnabled) {
+    state.videoEnhancementEnabled =
+      changes.videoEnhancementEnabled.newValue === true;
+    state.pipUi?.setVideoEnhancementEnabled(state.videoEnhancementEnabled);
+  }
   if (shortcutChanged) state.pipUi?.refreshShortcuts();
 
   if (changes.danmakuEnabled) {
@@ -179,6 +184,7 @@ async function loadSettings() {
       danmakuEnabled: true,
       danmakuJumpEnabled: false,
       thumbnailPreviewEnabled: true,
+      videoEnhancementEnabled: false,
       followPlaybackPip: true,
       pauseOnPipClose: true,
       seekSeconds: DEFAULT_SEEK_SECONDS,
@@ -202,6 +208,7 @@ async function loadSettings() {
     state.danmakuEnabled = stored.danmakuEnabled !== false;
     state.danmakuJumpEnabled = stored.danmakuJumpEnabled === true;
     state.thumbnailPreviewEnabled = stored.thumbnailPreviewEnabled !== false;
+    state.videoEnhancementEnabled = stored.videoEnhancementEnabled === true;
     state.followPlaybackPip = stored.followPlaybackPip !== false;
     state.pauseOnPipClose = stored.pauseOnPipClose !== false;
     state.seekSeconds = normalizeSeekSeconds(stored.seekSeconds);
@@ -237,6 +244,7 @@ async function loadSettings() {
     state.danmakuEnabled = true;
     state.danmakuJumpEnabled = false;
     state.thumbnailPreviewEnabled = true;
+    state.videoEnhancementEnabled = false;
     state.followPlaybackPip = true;
     state.pauseOnPipClose = true;
     state.seekSeconds = DEFAULT_SEEK_SECONDS;
@@ -261,6 +269,7 @@ async function loadSettings() {
   }
 
   state.pipUi?.setThumbnailPreviewEnabled(state.thumbnailPreviewEnabled);
+  state.pipUi?.setVideoEnhancementEnabled(state.videoEnhancementEnabled);
   state.pipUi?.refreshSubtitleTranslationPreferences();
   if (state.thumbnailPreviewEnabled)
     globalThis.PipCompanion.ContentStoryboard.preload(state.sourceVideo);

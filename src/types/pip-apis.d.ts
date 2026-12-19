@@ -193,6 +193,7 @@ interface PipUiHandle {
   setDanmakuMessages?(messages: DanmakuData[], duration?: number): void;
   setDanmakuEnabled(enabled: boolean): void;
   setThumbnailPreviewEnabled(enabled: boolean): void;
+  setVideoEnhancementEnabled(enabled: boolean): void;
   refreshSubtitleTracks(): void;
   refreshSubtitleTranslationPreferences(): void;
   refreshSubtitleTranslationLanguages(): void;

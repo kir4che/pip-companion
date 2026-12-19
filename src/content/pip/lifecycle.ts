@@ -662,6 +662,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       video,
     );
     ui.setThumbnailPreviewEnabled(state.thumbnailPreviewEnabled);
+    ui.setVideoEnhancementEnabled(state.videoEnhancementEnabled);
     ui.setDanmakuEnabled(state.danmakuEnabled);
     return ui;
   }

@@ -154,6 +154,7 @@ const TOGGLE_DEFAULTS = {
   followPlaybackPip: true,
   pauseOnPipClose: true,
   thumbnailPreviewEnabled: true,
+  videoEnhancementEnabled: false,
 };
 
 type ToggleKey = keyof typeof TOGGLE_DEFAULTS;
@@ -188,6 +189,9 @@ const pauseOnPipCloseToggle = document.querySelector(
 const thumbnailPreviewToggle = document.querySelector(
   "#thumbnail-preview-toggle",
 ) as HTMLInputElement;
+const videoEnhancementToggle = document.querySelector(
+  "#video-enhancement-toggle",
+) as HTMLInputElement;
 
 async function saveToggle(toggle: HTMLInputElement, key: ToggleKey) {
   try {
@@ -219,6 +223,10 @@ async function loadToggles() {
       stored,
       "thumbnailPreviewEnabled",
     );
+    videoEnhancementToggle.checked = readToggleValue(
+      stored,
+      "videoEnhancementEnabled",
+    );
   } catch {
     danmakuToggle.checked = TOGGLE_DEFAULTS.danmakuEnabled;
     danmakuJumpToggle.checked = TOGGLE_DEFAULTS.danmakuJumpEnabled;
@@ -227,6 +235,7 @@ async function loadToggles() {
     followPlaybackPipToggle.checked = TOGGLE_DEFAULTS.followPlaybackPip;
     pauseOnPipCloseToggle.checked = TOGGLE_DEFAULTS.pauseOnPipClose;
     thumbnailPreviewToggle.checked = TOGGLE_DEFAULTS.thumbnailPreviewEnabled;
+    videoEnhancementToggle.checked = TOGGLE_DEFAULTS.videoEnhancementEnabled;
   } finally {
     danmakuToggle.disabled = false;
     danmakuJumpToggle.disabled = false;
@@ -235,6 +244,7 @@ async function loadToggles() {
     followPlaybackPipToggle.disabled = false;
     pauseOnPipCloseToggle.disabled = false;
     thumbnailPreviewToggle.disabled = false;
+    videoEnhancementToggle.disabled = false;
   }
 }
 
@@ -258,6 +268,9 @@ pauseOnPipCloseToggle.addEventListener("change", () => {
 });
 thumbnailPreviewToggle.addEventListener("change", () => {
   void saveToggle(thumbnailPreviewToggle, "thumbnailPreviewEnabled");
+});
+videoEnhancementToggle.addEventListener("change", () => {
+  void saveToggle(videoEnhancementToggle, "videoEnhancementEnabled");
 });
 
 // 彈幕設定
@@ -302,6 +315,9 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (changes.thumbnailPreviewEnabled)
     thumbnailPreviewToggle.checked =
       changes.thumbnailPreviewEnabled.newValue !== false;
+  if (changes.videoEnhancementEnabled)
+    videoEnhancementToggle.checked =
+      changes.videoEnhancementEnabled.newValue === true;
 
   shortcutOptions.handleStorageChange(changes);
 

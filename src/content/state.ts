@@ -29,6 +29,7 @@ const state: State = {
   danmakuEnabled: true,
   danmakuJumpEnabled: false,
   thumbnailPreviewEnabled: true,
+  videoEnhancementEnabled: false,
   followPlaybackPip: true,
   pauseOnPipClose: true,
   seekSeconds: DEFAULT_SEEK_SECONDS,
