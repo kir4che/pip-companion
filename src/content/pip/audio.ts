@@ -16,6 +16,8 @@ globalThis.PipCompanion.PipAudio = (() => {
   let lastAudibleVolumePercent = 100;
   let applyingPiPVolume = false;
   const chains = new WeakMap<HTMLVideoElement, AudioChain>();
+  const failedVideos = new WeakSet<HTMLVideoElement>();
+  const resumedWindows = new WeakSet<Window>();
 
   const isActiveFor = (video: HTMLVideoElement | null) =>
     active && activeVideo === video && activeChain !== null;
@@ -28,8 +30,14 @@ globalThis.PipCompanion.PipAudio = (() => {
     }
   }
 
+  function canBoost(video: HTMLVideoElement | null) {
+    if (!video || typeof AudioContext !== "function") return false;
+    if (failedVideos.has(video)) return false;
+    return isSameOrigin(video.currentSrc) || Boolean(video.crossOrigin);
+  }
+
   function maxVolume(video: HTMLVideoElement | null) {
-    return isActiveFor(video) ? 300 : 100;
+    return isActiveFor(video) || canBoost(video) ? 300 : 100;
   }
 
   function getVolumePercent(
@@ -54,7 +62,8 @@ globalThis.PipCompanion.PipAudio = (() => {
     player: YouTubePlayer | null,
   ) {
     if (!video) return;
-    const volume = Math.max(0, Math.min(maxVolume(video), Math.round(percent)));
+    const limit = isActiveFor(video) ? 300 : 100;
+    const volume = Math.max(0, Math.min(limit, Math.round(percent)));
     const chain = activeChain;
     if (chain && isActiveFor(video)) {
       applyingPiPVolume = true;
@@ -143,12 +152,14 @@ globalThis.PipCompanion.PipAudio = (() => {
   }
 
   function start(video: HTMLVideoElement | null, pipWindow: Window | null) {
-    if (!video) return false;
-    if (!isSameOrigin(video.currentSrc) && !video.crossOrigin) return false;
+    if (!video || !canBoost(video)) return false;
 
     prepare();
     const ctx = context;
-    if (!ctx || ctx.state === "closed") return false;
+    if (!ctx || ctx.state === "closed") {
+      failedVideos.add(video);
+      return false;
+    }
     let chain = chains.get(video);
     try {
       if (!chain) {
@@ -160,6 +171,7 @@ globalThis.PipCompanion.PipAudio = (() => {
         chains.set(video, chain);
       }
     } catch {
+      failedVideos.add(video);
       stop();
       return false;
     }
@@ -177,8 +189,11 @@ globalThis.PipCompanion.PipAudio = (() => {
     const resume = () => {
       if (context?.state === "suspended") void context.resume().catch(() => {});
     };
-    pipWindow?.addEventListener("pointerdown", resume);
-    pipWindow?.addEventListener("keydown", resume);
+    if (pipWindow && !resumedWindows.has(pipWindow)) {
+      resumedWindows.add(pipWindow);
+      pipWindow.addEventListener("pointerdown", resume);
+      pipWindow.addEventListener("keydown", resume);
+    }
     resume();
     return true;
   }
@@ -213,6 +228,7 @@ globalThis.PipCompanion.PipAudio = (() => {
   }
 
   return {
+    canBoost,
     getVolumePercent,
     isActiveFor,
     maxVolume,

@@ -23,6 +23,19 @@ const videoAdjustmentSettings = globalThis.PipCompanion.videoAdjustmentSettings;
 const subtitleTranslationSettings =
   globalThis.PipCompanion.subtitleTranslationSettings;
 
+const perfCounters: PipPerfCounters = (globalThis.PipCompanion.perfCounters ??=
+  {
+    scans: 0,
+    stallChecks: 0,
+    subtitleRefreshes: 0,
+    subtitleClockTicks: 0,
+    danmakuRenders: 0,
+    danmakuWidthCacheHits: 0,
+    danmakuWidthDomMeasures: 0,
+    playbackUiUpdates: 0,
+    playbackUiDomWrites: 0,
+  });
+
 const state: State = {
   shortcuts: { ...SHORTCUT_DEFAULTS },
   commentsEnabled: true,
@@ -82,4 +95,5 @@ const state: State = {
   nextPlaybackState: null,
   nextVideoSourceKey: "",
   scanTimer: 0,
+  stallTimer: 0,
 };

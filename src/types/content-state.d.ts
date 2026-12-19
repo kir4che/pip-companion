@@ -83,4 +83,5 @@ interface State {
   nextPlaybackState: PendingNextPlaybackState | null;
   nextVideoSourceKey: string;
   scanTimer: number;
+  stallTimer: number;
 }

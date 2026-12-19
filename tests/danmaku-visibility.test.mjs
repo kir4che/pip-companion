@@ -72,3 +72,162 @@ test("media reset can restore visibility even when danmaku is disabled", () => {
   toggleDanmaku(false);
   assert.equal(toggleDanmaku(true), true);
 });
+
+test("PiP active stops emitting to main renderer, clears residual main danmaku, and restores on close", () => {
+  const createdRenderers = [];
+  const pipelineDeps = {};
+  const capture = (name) => (deps) => {
+    pipelineDeps[name] = deps;
+    return { checkAndBind() {}, destroy() {}, setSourceVideo() {} };
+  };
+  const mainDoc = {};
+  const mainPlayer = { ownerDocument: mainDoc };
+  mainDoc.querySelector = (sel) =>
+    sel === "#movie_player" ? mainPlayer : null;
+  const pipScreen = { ownerDocument: null };
+  const pipDoc = {
+    defaultView: null,
+    querySelector: (sel) => (sel === ".screen" ? pipScreen : null),
+  };
+  pipScreen.ownerDocument = pipDoc;
+  const pipWin = { closed: false, document: pipDoc };
+  pipDoc.defaultView = pipWin;
+  const video = {
+    playbackRate: 1,
+    paused: false,
+    addEventListener() {},
+  };
+
+  const context = {
+    AbortController,
+    document: mainDoc,
+    PipCompanion: {
+      danmakuSettings: { STORAGE_KEY: "danmakuStyle", normalize: () => ({}) },
+      site: {
+        isYouTubeHost: () => true,
+        isBilibiliHost: () => false,
+        isBilibiliLiveHost: () => false,
+        isHuyaHost: () => false,
+        isTwitchHost: () => false,
+        isBahamutHost: () => false,
+      },
+      ContentBilibiliDanmaku: { create: capture("bilibili") },
+      ContentDanmakuSources: { create: capture("sources") },
+      ContentExtraBilibiliDanmaku: { create: capture("extra") },
+      ContentYouTubeDanmaku: { create: capture("youtube") },
+      ContentDanmakuRenderer: {
+        create(container, deps, options) {
+          const overlay = {
+            isConnected: true,
+            hidden: !deps.isVisible(),
+            ownerDocument: container.ownerDocument,
+          };
+          const handle = {
+            container,
+            overlay,
+            isPip: Boolean(options?.isPip),
+            emitted: [],
+            clearCount: 0,
+            destroyed: false,
+            duration: 6.5,
+            updateStyle() {},
+            updateVisibility() {
+              overlay.hidden = !deps.isVisible();
+            },
+            setPaused() {},
+            setPlaybackRate() {},
+            clear() {
+              this.clearCount++;
+            },
+            beginSeekRestore() {},
+            endSeekRestore() {},
+            emit(data, emitOptions) {
+              this.emitted.push({ data, options: emitOptions });
+            },
+            destroy() {
+              this.destroyed = true;
+              overlay.isConnected = false;
+            },
+          };
+          createdRenderers.push(handle);
+          return handle;
+        },
+      },
+    },
+    chrome: {
+      storage: {
+        onChanged: { addListener() {} },
+        local: {
+          get(_keys, callback) {
+            callback({ danmakuEnabled: true });
+          },
+          set() {},
+        },
+      },
+    },
+    location: { hostname: "www.youtube.com" },
+    state: { sourceVideo: video, pipWindow: null },
+    window: { addEventListener() {} },
+  };
+  vm.runInNewContext(source, context);
+
+  // 1. PiP 開啟前：發送到原頁 main renderer
+  context.broadcastDanmaku({ text: "before-pip" });
+  const mainRenderer = createdRenderers.find((r) => !r.isPip);
+  assert.ok(mainRenderer, "main renderer should be created before PiP opens");
+  assert.equal(mainRenderer.emitted.length, 1);
+  assert.equal(mainRenderer.overlay.hidden, false);
+  assert.equal(pipelineDeps.bilibili.getRenderer(), null);
+
+  // 2. 開啟 PiP：清除原頁殘留彈幕並隱藏原頁 overlay，後續所有來源只送 PiP renderer
+  context.state.pipWindow = pipWin;
+  context.initDanmakuInPip(pipWin, video);
+  const pipRenderer = createdRenderers.find((r) => r.isPip);
+  assert.ok(pipRenderer, "PiP renderer should be created");
+  assert.equal(
+    mainRenderer.clearCount,
+    1,
+    "opening PiP must clear residual animations on main renderer",
+  );
+  assert.equal(
+    mainRenderer.overlay.hidden,
+    true,
+    "opening PiP must hide main renderer overlay",
+  );
+  assert.equal(pipelineDeps.bilibili.getRenderer(), pipRenderer);
+  assert.equal(
+    pipelineDeps.youtube.ensureMainRenderer(),
+    null,
+    "YouTube replay seek must not reactivate main renderer while PiP is active",
+  );
+
+  pipelineDeps.youtube.broadcast({ text: "yt-replay" }, { elapsed: 0.2 });
+  pipelineDeps.sources.broadcast({ text: "site-danmaku" });
+  pipelineDeps.extra.broadcast({ text: "bahamut-extra" });
+
+  assert.equal(
+    mainRenderer.emitted.length,
+    1,
+    "main renderer must not receive emits while PiP is active",
+  );
+  assert.deepEqual(
+    pipRenderer.emitted.map((entry) => entry.data.text),
+    ["yt-replay", "site-danmaku", "bahamut-extra"],
+  );
+
+  // 3. 關閉 PiP：銷毀 PiP renderer 並自動恢復原頁渲染
+  context.state.pipWindow = null;
+  context.destroyDanmakuInPip();
+  assert.equal(pipRenderer.destroyed, true);
+  assert.equal(pipelineDeps.bilibili.getRenderer(), null);
+  assert.equal(
+    mainRenderer.overlay.hidden,
+    false,
+    "closing PiP must restore main renderer visibility",
+  );
+
+  context.broadcastDanmaku({ text: "after-pip-close" });
+  assert.equal(mainRenderer.emitted.length, 2);
+  assert.equal(mainRenderer.emitted[1].data.text, "after-pip-close");
+  assert.equal(pipRenderer.emitted.length, 3);
+});

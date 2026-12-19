@@ -341,8 +341,12 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
   assert.equal(video.style.cssText, "object-fit: contain");
   assert.equal(sourcePauseCalls, 0);
   assert.equal(sourcePlayCalls, 0);
-  assert.equal(pipAudioStartCalls, 1);
-  assert.deepEqual(pipAudioStartArgs, [video, pipWindow]);
+  assert.equal(
+    pipAudioStartCalls,
+    0,
+    "Web Audio must remain lazy until >100% volume is requested",
+  );
+  assert.equal(pipAudioStartArgs, null);
   pipPlayCalls = 0;
   now = 3000;
   assert.equal(
@@ -993,4 +997,514 @@ test("stalled PiP recovery does not overwrite a later seek", async () => {
   await Promise.resolve();
   assert.equal(video.currentTime, 30);
   await lifecycle.closePiP(true);
+});
+
+test("Hahow captureStream creates one stream per episode, preserves original inlineStyle across remounts, and stops old tracks on switch and close", async () => {
+  let captureCount1 = 0;
+  let captureCount2 = 0;
+  let stopped1 = 0;
+  let stopped2 = 0;
+  const stream1 = {
+    getTracks: () => [
+      {
+        stop: () => {
+          stopped1++;
+        },
+      },
+    ],
+  };
+  const stream2 = {
+    getTracks: () => [
+      {
+        stop: () => {
+          stopped2++;
+        },
+      },
+    ],
+  };
+  const parent = {
+    isConnected: true,
+    insertBefore() {},
+  };
+  const doc = {
+    activeElement: null,
+    addEventListener() {},
+    createElement: () => ({ style: {}, setAttribute() {}, remove() {} }),
+  };
+  const makeHahowVideo = (onCapture, initialCss) => {
+    const style = {
+      _cssText: initialCss,
+      get cssText() {
+        return this._cssText;
+      },
+      set cssText(val) {
+        this._cssText = val;
+        delete this.opacity;
+        delete this.pointerEvents;
+      },
+      set opacity(val) {
+        this._opacity = val;
+        this._cssText = `opacity: ${val}; pointer-events: ${this._pointerEvents ?? "auto"};`;
+      },
+      get opacity() {
+        return this._opacity;
+      },
+      set pointerEvents(val) {
+        this._pointerEvents = val;
+        this._cssText = `opacity: ${this._opacity ?? "1"}; pointer-events: ${val};`;
+      },
+      get pointerEvents() {
+        return this._pointerEvents;
+      },
+    };
+    return {
+      ownerDocument: doc,
+      parentNode: parent,
+      nextSibling: null,
+      isConnected: true,
+      paused: false,
+      ended: false,
+      readyState: 4,
+      videoWidth: 1920,
+      videoHeight: 1080,
+      currentTime: 5,
+      playbackRate: 1,
+      controls: true,
+      textTracks: Object.assign([], { addEventListener() {} }),
+      style,
+      getBoundingClientRect: () => ({ width: 640, height: 360 }),
+      captureStream: onCapture,
+      addEventListener() {},
+      removeEventListener() {},
+      play: async () => {},
+      pause() {
+        this.paused = true;
+      },
+    };
+  };
+  const video1 = makeHahowVideo(() => {
+    captureCount1++;
+    return stream1;
+  }, "width: 100%; height: 100%;");
+  const video2 = makeHahowVideo(() => {
+    captureCount2++;
+    return stream2;
+  }, "object-fit: cover;");
+
+  const pipDocument = {
+    head: { replaceChildren() {} },
+    body: { append() {} },
+    createElement() {
+      return {
+        muted: false,
+        defaultMuted: false,
+        playsInline: false,
+        autoplay: false,
+        paused: false,
+        ended: false,
+        readyState: 4,
+        currentTime: 0,
+        srcObject: null,
+        requestVideoFrameCallback: () => 1,
+        cancelVideoFrameCallback() {},
+        play: async () => {},
+        pause() {},
+        remove() {},
+      };
+    },
+  };
+  const pipWindow = {
+    closed: false,
+    document: pipDocument,
+    innerWidth: 640,
+    outerWidth: 640,
+    outerHeight: 360,
+    screenX: 0,
+    screenY: 0,
+    screen: { availWidth: 1920, availHeight: 1080 },
+    addEventListener() {},
+    close() {
+      this.closed = true;
+    },
+  };
+  let activePipVideo = null;
+  const state = {
+    pauseOnPipClose: false,
+    pipSession: { phase: "closed" },
+    sourceVideo: video1,
+    sourceAbort: null,
+    videoStash: null,
+    subtitlessOn: false,
+    thumbnailPreviewEnabled: false,
+    danmakuEnabled: false,
+    seekSeconds: 5,
+    subtitleTranslationPreferences: {},
+    feedbackTimer: 0,
+    nextClickTimer: 0,
+    nextClickPending: false,
+    subtitleObserver: null,
+    subtitleNode: null,
+    subtitleExtract: null,
+    subtitleLines: [],
+    get pipWindow() {
+      return this.pipSession.phase === "waiting" ||
+        this.pipSession.phase === "active"
+        ? this.pipSession.window
+        : null;
+    },
+    get pipUi() {
+      return this.pipSession.phase === "active" ? this.pipSession.ui : null;
+    },
+  };
+  const noop = new Proxy(
+    {},
+    {
+      get: (_t, key) =>
+        key === "VOLUME_ICON_PATH"
+          ? ""
+          : key === "getCapabilities"
+            ? () => ({ danmakuSend: false })
+            : () => {},
+    },
+  );
+  const context = {
+    AbortController,
+    Element: class {},
+    state,
+    document: doc,
+    location: { hostname: "hahow.in" },
+    console,
+    performance: { now: () => 0 },
+    getComputedStyle: () => ({ display: "block" }),
+    HTMLMediaElement: { HAVE_CURRENT_DATA: 2 },
+    DOMException,
+    window: {
+      clearTimeout() {},
+      clearInterval() {},
+      setTimeout: () => 1,
+      setInterval: () => 1,
+    },
+    chrome: {
+      runtime: {
+        id: "test-extension",
+        sendMessage: async () => ({ ok: true }),
+      },
+    },
+    PipCompanion: {
+      util: { getMessage: (key) => key },
+      site: {
+        isBilibiliHost: () => false,
+        isBilibiliLiveHost: () => false,
+        isHahowHost: (h) => h === "hahow.in",
+        isTwitchHost: () => false,
+        isBahamutHost: () => false,
+      },
+      ContentPlayback: noop,
+      ContentVideo: {
+        getDocumentPip: () => ({ requestWindow: async () => pipWindow }),
+      },
+      ContentSubtitles: noop,
+      ContentStoryboard: noop,
+      ContentFeedback: noop,
+      ContentDanmakuSender: noop,
+      ContentPlatform: { getCapabilities: () => ({ danmakuSend: false }) },
+      ContentScreenshot: noop,
+      ContentDanmakuSearch: noop,
+      ContentDanmakuJump: noop,
+      PipAudio: {
+        prepare() {},
+        start: () => true,
+        stop() {},
+        maxVolume: () => 300,
+        isActiveFor: () => false,
+        syncNativeVolume() {},
+      },
+      PipUI: {
+        create: (_win, _actions, v) => {
+          activePipVideo = v;
+          return {
+            get video() {
+              return activePipVideo;
+            },
+            setVideo(next) {
+              activePipVideo = next;
+            },
+            screen: { append() {} },
+            refreshSubtitleTracks() {},
+            setThumbnailPreviewEnabled() {},
+            setVideoEnhancementEnabled() {},
+            setVideoAdjustment() {},
+            setDanmakuEnabled() {},
+            dispose() {},
+          };
+        },
+      },
+    },
+  };
+  const source = readFileSync(
+    new URL("../src/content/pip/lifecycle.ts", import.meta.url),
+    "utf8",
+  ).replace(
+    "  return {\n    bindSourceVideo,",
+    "  globalThis.remountSourceVideoForTest = remountSourceVideo;\n  return {\n    bindSourceVideo,",
+  );
+  vm.runInNewContext(
+    ts.transpileModule(
+      `function initDanmakuInPip() {}\nfunction destroyDanmakuInPip() {}\nfunction setDanmakuPlaybackRate() {}\nfunction setDanmakuPaused() {}\nfunction toggleFloatingComments() {}\n${source}`,
+      { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
+    ).outputText,
+    context,
+  );
+
+  const lifecycle = context.PipCompanion.ContentPipLifecycle;
+  assert.equal((await lifecycle.openPiP()).ok, true);
+  assert.equal(captureCount1, 1, "stream must be created only once on open");
+  assert.equal(activePipVideo.srcObject, stream1);
+  assert.equal(video1.style.opacity, "0");
+
+  // 重複 remount 不得再次 captureStream，也不得覆蓋原始 inlineStyle
+  assert.equal(context.remountSourceVideoForTest(), true);
+  assert.equal(captureCount1, 1);
+
+  // 換集綁定第二支影片：舊 stream1 必須停止、video1 樣式還原、新 stream2 建立一次
+  lifecycle.bindSourceVideo(video2);
+  assert.equal(stopped1, 1, "switching episode must stop previous stream");
+  assert.equal(
+    video1.style.cssText,
+    "width: 100%; height: 100%;",
+    "previous Hahow video must restore its original inlineStyle",
+  );
+  assert.equal(video1.controls, true);
+  assert.equal(captureCount2, 1);
+  assert.equal(activePipVideo.srcObject, stream2);
+  assert.equal(video2.style.opacity, "0");
+
+  // 關閉 PiP：停止 stream2 並完整還原 video2
+  await lifecycle.closePiP(true, false, false);
+  assert.equal(stopped2, 1, "closing PiP must stop active stream tracks");
+  assert.equal(video2.style.cssText, "object-fit: cover;");
+  assert.equal(video2.controls, true);
+});
+
+test("frame stall tracking throttles requestVideoFrameCallback probes and still detects audio-advancing video freeze", async () => {
+  let now = 0;
+  let rvfcRegistrations = 0;
+  let activeFrameCb = null;
+  const timers = new Map();
+  let nextTimerId = 0;
+
+  const pipView = {
+    setTimeout(cb, delay) {
+      const id = ++nextTimerId;
+      timers.set(id, { cb, delay, dueAt: now + delay });
+      return id;
+    },
+    clearTimeout(id) {
+      timers.delete(id);
+    },
+    setInterval: () => 1,
+    clearInterval() {},
+  };
+  const pipDoc = {
+    defaultView: pipView,
+    head: { replaceChildren() {} },
+    body: { append() {} },
+    createElement: () => ({ style: {}, setAttribute() {}, remove() {} }),
+  };
+  const video = {
+    ownerDocument: pipDoc,
+    parentNode: { isConnected: true, insertBefore() {} },
+    nextSibling: null,
+    isConnected: true,
+    paused: false,
+    ended: false,
+    readyState: 4,
+    videoWidth: 1920,
+    currentTime: 0,
+    playbackRate: 1,
+    controls: false,
+    style: { cssText: "" },
+    getBoundingClientRect: () => ({ width: 640, height: 360 }),
+    requestVideoFrameCallback(cb) {
+      rvfcRegistrations++;
+      activeFrameCb = cb;
+      return rvfcRegistrations;
+    },
+    cancelVideoFrameCallback() {
+      activeFrameCb = null;
+    },
+    pause() {
+      this.paused = true;
+    },
+    play: async function () {
+      this.paused = false;
+    },
+  };
+  const pipWindow = {
+    closed: false,
+    document: pipDoc,
+    innerWidth: 640,
+    outerWidth: 640,
+    outerHeight: 360,
+    screenX: 0,
+    screenY: 0,
+    screen: { availWidth: 1920, availHeight: 1080 },
+    addEventListener() {},
+    close() {
+      this.closed = true;
+    },
+  };
+  const state = {
+    pauseOnPipClose: false,
+    pipSession: { phase: "closed" },
+    sourceVideo: video,
+    videoStash: null,
+    subtitlessOn: false,
+    thumbnailPreviewEnabled: false,
+    danmakuEnabled: false,
+    seekSeconds: 5,
+    subtitleTranslationPreferences: {},
+    feedbackTimer: 0,
+    nextClickTimer: 0,
+    nextClickPending: false,
+    subtitleObserver: null,
+    subtitleNode: null,
+    subtitleExtract: null,
+    subtitleLines: [],
+    get pipWindow() {
+      return this.pipSession.phase === "waiting" ||
+        this.pipSession.phase === "active"
+        ? this.pipSession.window
+        : null;
+    },
+    get pipUi() {
+      return this.pipSession.phase === "active" ? this.pipSession.ui : null;
+    },
+  };
+  const noop = new Proxy(
+    {},
+    {
+      get: (_t, key) =>
+        key === "VOLUME_ICON_PATH"
+          ? ""
+          : key === "getCapabilities"
+            ? () => ({ danmakuSend: false })
+            : () => {},
+    },
+  );
+  const context = {
+    state,
+    document: pipDoc,
+    location: { hostname: "www.youtube.com" },
+    console,
+    performance: { now: () => now },
+    getComputedStyle: () => ({ display: "block" }),
+    HTMLMediaElement: { HAVE_CURRENT_DATA: 2 },
+    DOMException,
+    window: pipView,
+    chrome: {
+      runtime: {
+        id: "test-extension",
+        sendMessage: async () => ({ ok: false }),
+      },
+    },
+    PipCompanion: {
+      util: { getMessage: (key) => key },
+      site: {
+        isBilibiliHost: () => false,
+        isBilibiliLiveHost: () => false,
+        isHahowHost: () => false,
+        isTwitchHost: () => false,
+        isBahamutHost: () => false,
+      },
+      ContentPlayback: noop,
+      ContentVideo: {
+        getDocumentPip: () => ({ requestWindow: async () => pipWindow }),
+      },
+      ContentSubtitles: noop,
+      ContentStoryboard: noop,
+      ContentFeedback: noop,
+      ContentDanmakuSender: noop,
+      ContentPlatform: { getCapabilities: () => ({ danmakuSend: false }) },
+      ContentScreenshot: noop,
+      ContentDanmakuSearch: noop,
+      ContentDanmakuJump: noop,
+      PipAudio: {
+        prepare() {},
+        start: () => true,
+        stop() {},
+        maxVolume: () => 300,
+      },
+      PipUI: {
+        create: (_win, _actions, v) => ({
+          video: v,
+          setVideo(next) {
+            this.video = next;
+          },
+          screen: { append() {} },
+          refreshSubtitleTracks() {},
+          setThumbnailPreviewEnabled() {},
+          setVideoEnhancementEnabled() {},
+          setVideoAdjustment() {},
+          setDanmakuEnabled() {},
+          dispose() {},
+        }),
+      },
+    },
+  };
+  const source = readFileSync(
+    new URL("../src/content/pip/lifecycle.ts", import.meta.url),
+    "utf8",
+  );
+  vm.runInNewContext(
+    ts.transpileModule(
+      `function initDanmakuInPip() {}\nfunction destroyDanmakuInPip() {}\nfunction toggleFloatingComments() {}\n${source}`,
+      { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
+    ).outputText,
+    context,
+  );
+
+  const lifecycle = context.PipCompanion.ContentPipLifecycle;
+  assert.equal((await lifecycle.openPiP()).ok, true);
+
+  // 模擬 3 秒 60fps（共 180 幀）：rVFC 應節流至約每秒 1 次，而非每幀註冊 180 次
+  for (let frame = 1; frame <= 180; frame++) {
+    now = Math.round((frame * 1000) / 60);
+    video.currentTime = now / 1000;
+    for (const [id, entry] of [...timers.entries()]) {
+      if (entry.dueAt <= now) {
+        timers.delete(id);
+        entry.cb();
+      }
+    }
+    if (activeFrameCb) {
+      const cb = activeFrameCb;
+      activeFrameCb = null;
+      cb();
+    }
+    assert.equal(lifecycle.isPipVideoStalled(), false);
+  }
+  assert.ok(
+    rvfcRegistrations <= 5,
+    `expected <=5 throttled rVFC registrations over 3s@60fps, got ${rvfcRegistrations}`,
+  );
+
+  // 模擬「音訊 currentTime 持續前進，但畫面停止呈現新幀」超過 2500ms
+  for (let step = 1; step <= 30; step++) {
+    now += 100;
+    video.currentTime = now / 1000;
+    for (const [id, entry] of [...timers.entries()]) {
+      if (entry.dueAt <= now) {
+        timers.delete(id);
+        entry.cb();
+      }
+    }
+  }
+  assert.equal(
+    lifecycle.isPipVideoStalled(),
+    true,
+    "must detect video frame freeze even while audio currentTime keeps advancing",
+  );
+  assert.equal(lifecycle.recoverStalledPipVideo(), true);
+  await lifecycle.closePiP(true, false, false);
 });

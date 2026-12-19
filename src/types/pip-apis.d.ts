@@ -4,8 +4,22 @@ type PipOperationResult =
 
 type ResizePipResult = { ok: true } | { ok: false };
 
+// PiP 效能觀測計數器（供冒煙測試與效能基準量化使用）
+interface PipPerfCounters {
+  scans: number;
+  stallChecks: number;
+  subtitleRefreshes: number;
+  subtitleClockTicks: number;
+  danmakuRenders: number;
+  danmakuWidthCacheHits: number;
+  danmakuWidthDomMeasures: number;
+  playbackUiUpdates: number;
+  playbackUiDomWrites: number;
+}
+
 // PiP 音訊控制功能
 interface PipAudioApi {
+  canBoost(video: HTMLVideoElement | null): boolean;
   getVolumePercent(
     video: HTMLVideoElement | null,
     ignoreMuted?: boolean,
@@ -612,6 +626,7 @@ interface ContentSubtitlesApi {
   selectSecondarySubtitleTrack(id: string): void;
   prepareNativeSubtitles(): void;
   refreshSubtitle(force?: boolean): void;
+  onPipClosed(): void;
   restoreNativeSubtitleModes(): void;
   syncNativeSubtitles(): void;
   renderSubtitle(): void;
@@ -1134,6 +1149,7 @@ interface PipCompanionGlobal {
   videoAdjustmentSettings: VideoAdjustmentSettingsApi;
   subtitleTranslationSettings: SubtitleTranslationSettingsApi;
   isValidExtraDanmakuSourceUrl(value: string): boolean;
+  perfCounters?: PipPerfCounters;
   site: PipCompanionSiteUtils;
   util: PipCompanionUtil;
 }

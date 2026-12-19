@@ -122,6 +122,15 @@
   "optionsVideoEnhancement": {
     "message": "提升画质（Beta）"
   },
+  "optionsVideoEnhancementHelpLabel": {
+    "message": "画质增强说明"
+  },
+  "optionsVideoEnhancementDesc": {
+    "message": "在画中画中应用实时锐化与轻微对比度增强。"
+  },
+  "optionsVideoEnhancementPerfHint": {
+    "message": "逐帧滤镜处理在高帧率视频下会增加 GPU 与耗电负担，若出现掉帧建议关闭。"
+  },
   "popupVideoAdjust": {
     "message": "画面调整"
   },

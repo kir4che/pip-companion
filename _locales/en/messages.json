@@ -122,6 +122,15 @@
   "optionsVideoEnhancement": {
     "message": "Enhance video quality (Beta)"
   },
+  "optionsVideoEnhancementHelpLabel": {
+    "message": "About video quality enhancement"
+  },
+  "optionsVideoEnhancementDesc": {
+    "message": "Applies real-time sharpening and slight contrast boost in PiP."
+  },
+  "optionsVideoEnhancementPerfHint": {
+    "message": "Per-frame filter processing increases GPU and battery usage on high-FPS videos; turn off if frames drop."
+  },
   "popupVideoAdjust": {
     "message": "Video adjustment"
   },

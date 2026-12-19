@@ -280,7 +280,7 @@ globalThis.PipCompanion.PipUI = (() => {
     app.append(screen);
     doc.head.replaceChildren(style);
     doc.body.replaceChildren(app);
-    // 提升畫質：輕度銳化（unsharp mask）並微調對比。
+    // 提升畫質：單階段 3×3 銳化卷積搭配 CSS contrast，避免多階段離屏濾鏡與 120% 溢掃區域。
     const enhanceFilter = doc.createElementNS(
       "http://www.w3.org/2000/svg",
       "svg",
@@ -289,14 +289,8 @@ globalThis.PipCompanion.PipUI = (() => {
     enhanceFilter.setAttribute("height", "0");
     enhanceFilter.setAttribute("aria-hidden", "true");
     enhanceFilter.style.position = "absolute";
-    enhanceFilter.innerHTML = `<filter id="pip-video-enhance" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="arithmetic" k1="0" k2="1.5" k3="-0.5" k4="0" result="sharp" />
-      <feComponentTransfer in="sharp">
-        <feFuncR type="linear" slope="1.04" intercept="-0.02" />
-        <feFuncG type="linear" slope="1.04" intercept="-0.02" />
-        <feFuncB type="linear" slope="1.04" intercept="-0.02" />
-      </feComponentTransfer>
+    enhanceFilter.innerHTML = `<filter id="pip-video-enhance" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feConvolveMatrix order="3" kernelMatrix="-1 -2 -1 -2 44 -2 -1 -2 -1" divisor="32" edgeMode="duplicate" preserveAlpha="true" />
     </filter>`;
     doc.body.append(enhanceFilter);
     const pipSelects = [
@@ -343,8 +337,10 @@ globalThis.PipCompanion.PipUI = (() => {
       subtitlePrimaryRow.hidden = tracks.length === 0;
       subtitlePrimaryTrack.disabled = tracks.length < 2;
       if (subtitlePrimaryRow.hidden) {
-        subtitlePrimaryTrack.replaceChildren();
-        subtitlePrimaryTrack.dataset.signature = "";
+        if (subtitlePrimaryTrack.dataset.signature) {
+          subtitlePrimaryTrack.replaceChildren();
+          subtitlePrimaryTrack.dataset.signature = "";
+        }
         return;
       }
       const signature = [t("pipSubtitleTrackChoose")]
@@ -377,7 +373,6 @@ globalThis.PipCompanion.PipUI = (() => {
     let hasNativeSecondaryTracks = false;
     const refreshTranslationLanguageOptions = () => {
       const preferences = actions.getSubtitleTranslationPreferences();
-      translationLanguage.replaceChildren();
       let selectedValue = preferences.targetLanguage;
       let optionData: TranslationLanguageOptionData[];
       if (preferences.useNativeSecondaryTrack) {
@@ -403,6 +398,21 @@ globalThis.PipCompanion.PipUI = (() => {
               ),
           );
       }
+      const signature = [
+        preferences.useNativeSecondaryTrack ? "native" : "translate",
+        selectedValue,
+        ...optionData.map(
+          (data) =>
+            `${data.value}:${data.label}:${data.disabled === true}:${data.selected === true}`,
+        ),
+      ].join("|");
+      if (translationLanguage.dataset.signature === signature) {
+        if (translationLanguage.value !== selectedValue)
+          translationLanguage.value = selectedValue;
+        return;
+      }
+      translationLanguage.dataset.signature = signature;
+      translationLanguage.replaceChildren();
       for (const data of optionData) {
         const option = doc.createElement("option");
         option.value = data.value;

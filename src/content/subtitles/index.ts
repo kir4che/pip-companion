@@ -8,7 +8,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
   const IS_HAHOW = globalThis.PipCompanion.site.isHahowHost(location.hostname);
   const standardTextTrack = globalThis.PipCompanion.standardTextTrack;
   const SUBTITLE_SCAN_MS = 2000;
-  const SUBTITLE_OVERLAY_SCAN_MS = 100;
+  const SUBTITLE_OVERLAY_SCAN_MS = 500;
   const SUBTITLE_EMPTY_GRACE_MS = 80;
   const SUBTITLE_EMPTY_LIMIT = 10;
   const HAHOW_CAPTION_PULSE_MS = 100;
@@ -24,9 +24,16 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
   let selectedNativeTrack: TextTrack | null = null;
   let renderedSubtitleSignature: string | null = null;
   let renderedSubtitleElement: HTMLElement | null = null;
+  let lastOverlayNode: HTMLElement | null = null;
+  let lastOverlayRawText: string | null = null;
   const subtitleClock = globalThis.PipCompanion.subtitleClock.create({
-    isActive: () => Boolean(state.pipUi && state.subtitlessOn),
-    sync: () => syncNativeSubtitles(),
+    isActive: () =>
+      Boolean(state.pipUi && !state.pipWindow?.closed && state.subtitlessOn),
+    sync: () => {
+      if (globalThis.PipCompanion?.perfCounters)
+        globalThis.PipCompanion.perfCounters.subtitleClockTicks++;
+      syncNativeSubtitles();
+    },
   });
   let subtitleEmptyTimer: number | null = null;
   let lastHahowCaptionPulse = 0;
@@ -413,10 +420,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
       return false;
     }
 
-    state.subtitleObserver?.disconnect();
-    state.subtitleObserver = null;
-    state.subtitleNode = null;
-    state.subtitleExtract = null;
+    detachSubtitleOverlay();
     const lines = getTimedSubtitleLines(
       youtubePrimary.cues,
       state.sourceVideo?.currentTime ?? 0,
@@ -429,10 +433,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
   function renderBilibiliSubtitles() {
     if (!state.pipUi || !bilibiliSubtitles.primaryKey) return false;
 
-    state.subtitleObserver?.disconnect();
-    state.subtitleObserver = null;
-    state.subtitleNode = null;
-    state.subtitleExtract = null;
+    detachSubtitleOverlay();
     state.subtitleLines = getTimedSubtitleLines(
       bilibiliSubtitles.primaryCues,
       state.sourceVideo?.currentTime ?? 0,
@@ -663,7 +664,10 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
   }
 
   function setSubtitlesEnabled(enabled: boolean) {
-    if (!enabled) subtitleTranslationSuspended = true;
+    if (!enabled) {
+      subtitleTranslationSuspended = true;
+      stopSubtitleClockSync();
+    }
     if (state.subtitlessOn === enabled) return;
     state.subtitlessOn = enabled;
     onSubtitlesEnabledChanged(enabled);
@@ -883,6 +887,8 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     state.subtitleObserver = null;
     state.subtitleNode = null;
     state.subtitleExtract = null;
+    lastOverlayNode = null;
+    lastOverlayRawText = null;
     state.lastSubtitleScan = 0;
     subtitleEmptyCount = 0;
     state.subtitleLines = [];
@@ -982,15 +988,75 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     if (button.getAttribute("aria-pressed") !== "true") button.click();
   }
 
+  function detachSubtitleOverlay() {
+    state.subtitleObserver?.disconnect();
+    state.subtitleObserver = null;
+    state.subtitleNode = null;
+    state.subtitleExtract = null;
+    lastOverlayNode = null;
+    lastOverlayRawText = null;
+  }
+
+  function bindSubtitleOverlayNode(nextNode: HTMLElement | null): boolean {
+    if (nextNode === state.subtitleNode) return false;
+    clearSubtitleEmptyTimer();
+    subtitleEmptyCount = 0;
+    detachSubtitleOverlay();
+    state.subtitleNode = nextNode;
+    state.subtitleExtract = nextNode ? extractOverlayLines : null;
+    const node = state.subtitleNode;
+    const extract = state.subtitleExtract;
+    if (node && extract && typeof MutationObserver === "function") {
+      state.subtitleObserver = new MutationObserver(() => {
+        if (subtitleRefreshPending) return;
+        subtitleRefreshPending = true;
+        const update = () => {
+          subtitleRefreshPending = false;
+          lastOverlayRawText = null;
+          if (
+            !state.subtitlessOn ||
+            !state.pipUi ||
+            !state.subtitleNode ||
+            !state.subtitleExtract
+          )
+            return;
+          if (isNetflixSecondaryTrackActive()) return;
+          if (selectedNativeTrack) {
+            state.subtitleLines = getNativeSubtitleLines();
+            renderSubtitle();
+          } else {
+            syncOverlaySubtitles(state.subtitleNode, state.subtitleExtract);
+          }
+        };
+        const view = node.ownerDocument.defaultView;
+        if (view) view.requestAnimationFrame(update);
+        else queueMicrotask(update);
+      });
+      state.subtitleObserver.observe(node.parentElement ?? node, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+    }
+    return true;
+  }
+
+  function onPipClosed() {
+    stopSubtitleClockSync();
+    clearSubtitleEmptyTimer();
+    detachSubtitleOverlay();
+    renderedSubtitleSignature = null;
+    renderedSubtitleElement = null;
+    state.subtitleLines = [];
+  }
+
   function refreshSubtitle(force = false) {
+    if (globalThis.PipCompanion?.perfCounters)
+      globalThis.PipCompanion.perfCounters.subtitleRefreshes++;
     if (!state.pipUi) {
-      stopSubtitleClockSync();
-      clearSubtitleEmptyTimer();
-      state.subtitleObserver?.disconnect();
-      state.subtitleObserver = null;
-      state.subtitleNode = null;
-      state.subtitleExtract = null;
-      state.subtitleLines = [];
+      onPipClosed();
       return;
     }
 
@@ -1010,10 +1076,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     requestNetflixSubtitleTracks();
     if (!state.subtitlessOn) {
       clearSubtitleEmptyTimer();
-      state.subtitleObserver?.disconnect();
-      state.subtitleObserver = null;
-      state.subtitleNode = null;
-      state.subtitleExtract = null;
+      detachSubtitleOverlay();
       state.subtitleLines = [];
       renderSubtitle();
       return;
@@ -1041,10 +1104,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
           subtitleEmptyCount = 0;
         else if (++subtitleEmptyCount >= SUBTITLE_EMPTY_LIMIT) {
           subtitleEmptyCount = 0;
-          state.subtitleObserver?.disconnect();
-          state.subtitleObserver = null;
-          state.subtitleNode = null;
-          state.subtitleExtract = null;
+          detachSubtitleOverlay();
         }
       }
     } else {
@@ -1055,50 +1115,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
       state.lastSubtitleScan = Date.now();
       nextNode = findGenericSubtitleNode();
     }
-    if (nextNode !== state.subtitleNode) {
-      clearSubtitleEmptyTimer();
-      subtitleEmptyCount = 0;
-      state.subtitleObserver?.disconnect();
-      state.subtitleObserver = null;
-      state.subtitleNode = nextNode;
-      state.subtitleExtract = nextNode ? extractOverlayLines : null;
-      const node = state.subtitleNode;
-      const extract = state.subtitleExtract;
-      if (node && extract) {
-        state.subtitleObserver = new MutationObserver(() => {
-          if (subtitleRefreshPending) return;
-          subtitleRefreshPending = true;
-          const update = () => {
-            subtitleRefreshPending = false;
-            if (
-              !state.subtitlessOn ||
-              !state.pipUi ||
-              !state.subtitleNode ||
-              !state.subtitleExtract
-            )
-              return;
-            if (isNetflixSecondaryTrackActive()) return;
-            if (selectedNativeTrack) {
-              state.subtitleLines = getNativeSubtitleLines();
-              renderSubtitle();
-            } else {
-              syncOverlaySubtitles(state.subtitleNode, state.subtitleExtract);
-            }
-          };
-          const view = node.ownerDocument.defaultView;
-          if (view) view.requestAnimationFrame(update);
-          else queueMicrotask(update);
-        });
-        state.subtitleObserver.observe(node.parentElement ?? node, {
-          childList: true,
-          subtree: true,
-          characterData: true,
-          attributes: true,
-          attributeFilter: ["style"],
-        });
-      }
-      force = true;
-    }
+    if (bindSubtitleOverlayNode(nextNode)) force = true;
     if (!force) {
       if (selectedNativeTrack) {
         state.subtitleLines = getNativeSubtitleLines();
@@ -1113,7 +1130,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
       state.subtitleLines = getNativeSubtitleLines();
       renderSubtitle();
     } else if (activeNode && activeExtract)
-      syncOverlaySubtitles(activeNode, activeExtract);
+      syncOverlaySubtitles(activeNode, activeExtract, true);
     else {
       state.subtitleLines = getNativeSubtitleLines();
       renderSubtitle();
@@ -1168,10 +1185,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     }
     if (!track || track === nativeSecondaryTrack.getTrack()) return false;
     selectedNativeTrack = track;
-    state.subtitleObserver?.disconnect();
-    state.subtitleObserver = null;
-    state.subtitleNode = null;
-    state.subtitleExtract = null;
+    detachSubtitleOverlay();
     state.subtitleLines = getNativeSubtitleLines();
     renderSubtitle();
     return true;
@@ -1310,6 +1324,26 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     nativeSubtitleModes.restore();
   }
 
+  function pollGenericSubtitleOverlay() {
+    const now = Date.now();
+    if (now - state.lastSubtitleScan < SUBTITLE_OVERLAY_SCAN_MS) {
+      syncSecondarySubtitleTimeline();
+      return;
+    }
+    state.lastSubtitleScan = now;
+    const nextNode = findGenericSubtitleNode();
+    if (nextNode) {
+      subtitleSourceConfirmed = true;
+      state.pipUi?.refreshSubtitleTracks();
+    }
+    const changed = bindSubtitleOverlayNode(nextNode);
+    if (nextNode && state.subtitleExtract) {
+      syncOverlaySubtitles(nextNode, state.subtitleExtract, changed);
+    } else {
+      syncSecondarySubtitleTimeline();
+    }
+  }
+
   function syncNativeSubtitles() {
     if (!state.pipUi || (!state.subtitlessOn && !isNativeSecondaryActive()))
       return;
@@ -1325,9 +1359,12 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
       !getSubtitleTracks().includes(selectedNativeTrack)
     )
       selectedNativeTrack = null;
-    bilibiliSubtitles.requestTracks();
-    bilibiliSubtitles.loadTrack(bilibiliSubtitles.primaryKey);
-    if (renderBilibiliSubtitles()) return;
+    if (IS_BILIBILI) {
+      bilibiliSubtitles.requestTracks();
+      if (bilibiliSubtitles.primaryKey && !bilibiliSubtitles.primaryCues)
+        bilibiliSubtitles.loadTrack(bilibiliSubtitles.primaryKey);
+      if (renderBilibiliSubtitles()) return;
+    }
     if (syncYouTubePrimarySubtitleTimeline()) {
       syncSecondarySubtitleTimeline();
       return;
@@ -1335,13 +1372,24 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     if (useNativeSubtitleTrack()) return;
     if (!selectedNativeTrack) {
       if (state.subtitleNode?.isConnected) {
+        if (Date.now() - state.lastSubtitleScan >= SUBTITLE_SCAN_MS) {
+          state.lastSubtitleScan = Date.now();
+          if (extractOverlayLines(state.subtitleNode).length)
+            subtitleEmptyCount = 0;
+          else if (++subtitleEmptyCount >= SUBTITLE_EMPTY_LIMIT) {
+            subtitleEmptyCount = 0;
+            detachSubtitleOverlay();
+            return;
+          }
+        }
         if (state.subtitleExtract)
           syncOverlaySubtitles(state.subtitleNode, state.subtitleExtract);
-      } else if (
-        Date.now() - state.lastSubtitleScan >=
-        SUBTITLE_OVERLAY_SCAN_MS
-      ) {
-        refreshSubtitle(true);
+      } else if (!(
+        IS_YOUTUBE &&
+        remoteSubtitleRequestState.youtubeTracks.length > 0 &&
+        youtubePrimary.pendingTrack
+      )) {
+        pollGenericSubtitleOverlay();
       }
       return;
     }
@@ -1384,8 +1432,24 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     subtitleEmptyTimer = null;
   }
 
-  function syncOverlaySubtitles(node: HTMLElement, extract: SubtitleExtract) {
+  function syncOverlaySubtitles(
+    node: HTMLElement,
+    extract: SubtitleExtract,
+    force = false,
+  ) {
     if (!node.isConnected || state.subtitleNode !== node) return;
+    const rawText =
+      typeof node.textContent === "string" ? node.textContent : null;
+    if (
+      !force &&
+      rawText !== null &&
+      node === lastOverlayNode &&
+      rawText === lastOverlayRawText &&
+      subtitleEmptyTimer === null
+    )
+      return;
+    lastOverlayNode = node;
+    lastOverlayRawText = rawText;
     const lines = extract(node);
     if (lines.length) {
       clearSubtitleEmptyTimer();
@@ -1399,6 +1463,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     }
     subtitleEmptyTimer = window.setTimeout(() => {
       subtitleEmptyTimer = null;
+      lastOverlayRawText = null;
       if (
         !state.subtitlessOn ||
         !node.isConnected ||
@@ -1424,12 +1489,25 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     if (!state.pipUi) return;
     const subtitle = state.pipUi.subtitle;
     if (!state.subtitlessOn) {
-      if (!subtitle.hidden) subtitle.replaceChildren();
-      subtitle.hidden = true;
+      if (!subtitle.hidden) {
+        subtitle.replaceChildren();
+        subtitle.hidden = true;
+      }
       renderedSubtitleSignature = null;
       renderedSubtitleElement = null;
       return;
     }
+
+    const translationActive =
+      state.subtitleTranslationPreferences?.enabled === true &&
+      !subtitleTranslationSuspended;
+    if (
+      state.subtitleLines.length === 0 &&
+      !translationActive &&
+      subtitle.hidden &&
+      renderedSubtitleSignature === null
+    )
+      return;
 
     const lines = globalThis.PipCompanion.subtitleCueData.deduplicateLines(
       state.subtitleLines,
@@ -1437,8 +1515,10 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
 
     const displayLines = subtitleTranslation.getRenderedSubtitleLines(lines);
     if (!displayLines.length) {
-      if (!subtitle.hidden) subtitle.replaceChildren();
-      subtitle.hidden = true;
+      if (!subtitle.hidden) {
+        subtitle.replaceChildren();
+        subtitle.hidden = true;
+      }
       renderedSubtitleSignature = null;
       renderedSubtitleElement = null;
       return;
@@ -1496,6 +1576,7 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     getSelectedSecondarySubtitleTrack,
     selectSecondarySubtitleTrack,
     refreshSubtitle,
+    onPipClosed,
     prepareNativeSubtitles,
     restoreNativeSubtitleModes,
     syncNativeSubtitles,

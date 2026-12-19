@@ -222,6 +222,84 @@ globalThis.PipCompanion.ContentPlayback = (() => {
   let nextRequestTimer = 0;
   let nextRestoreTimer = 0;
   let applyingNextPlaybackState = false;
+  let playlistStateCacheAt = 0;
+  let playlistStateCacheHref = "";
+  let cachedNextItemState: PlaylistNextItemState = "unknown";
+  let cachedHasPlaylist = false;
+
+  interface PlaybackUiSnapshot {
+    playText?: string;
+    playLabel?: string;
+    speedText?: string;
+    speedLabel?: string;
+    speedValue?: string;
+    volumeLabel?: string;
+    volumePathD?: string;
+    volumeSliderValue?: string;
+    volumeSliderMax?: string;
+    volumeInputValue?: string;
+    timeCurrentValue?: string;
+    timeCurrentSize?: number;
+    timeDurationText?: string;
+    timeDurationHidden?: boolean;
+    miniProgressWidth?: string;
+    miniProgressNow?: string;
+    progressDisabled?: boolean;
+    progressValueText?: string;
+    progressValue?: string;
+    nextDisabled?: boolean;
+    nextHidden?: boolean;
+    playlistHidden?: boolean;
+    speedControlHidden?: boolean;
+  }
+
+  const playbackUiCache = new WeakMap<PipUiHandle, PlaybackUiSnapshot>();
+
+  function getPlaybackUiSnapshot(pipUi: PipUiHandle): PlaybackUiSnapshot {
+    let snapshot = playbackUiCache.get(pipUi);
+    if (!snapshot) {
+      snapshot = {};
+      playbackUiCache.set(pipUi, snapshot);
+    }
+    return snapshot;
+  }
+
+  function invalidatePlaylistStateCache() {
+    playlistStateCacheAt = 0;
+    playlistStateCacheHref = "";
+  }
+
+  function getPlaylistUiStateCached(): {
+    nextItemState: PlaylistNextItemState;
+    hasPlaylist: boolean;
+  } {
+    const now = Date.now();
+    const href = location.href ?? "";
+    if (
+      playlistStateCacheAt > 0 &&
+      href === playlistStateCacheHref &&
+      now - playlistStateCacheAt < NEXT_CONTROL_CACHE_MS
+    ) {
+      return {
+        nextItemState: cachedNextItemState,
+        hasPlaylist: cachedHasPlaylist,
+      };
+    }
+    playlistStateCacheAt = now;
+    playlistStateCacheHref = href;
+    cachedNextItemState =
+      globalThis.PipCompanion.ContentPlaylist.getNextItemState();
+    cachedHasPlaylist = globalThis.PipCompanion.ContentPlaylist.hasPlaylist();
+    return {
+      nextItemState: cachedNextItemState,
+      hasPlaylist: cachedHasPlaylist,
+    };
+  }
+
+  function recordPlaybackDomWrite() {
+    if (globalThis.PipCompanion?.perfCounters)
+      globalThis.PipCompanion.perfCounters.playbackUiDomWrites++;
+  }
 
   function cancelNextPlaybackRestore() {
     window.clearInterval(nextRestoreTimer);
@@ -237,6 +315,7 @@ globalThis.PipCompanion.ContentPlayback = (() => {
     state.nextVideoRequested = false;
     state.nextPlaybackState = null;
     state.nextVideoSourceKey = "";
+    invalidatePlaylistStateCache();
     cancelNextPlaybackRestore();
   }
 
@@ -359,48 +438,97 @@ globalThis.PipCompanion.ContentPlayback = (() => {
   function updatePlaybackControlsUi(
     video: HTMLVideoElement,
     pipUi: PipUiHandle,
+    snapshot: PlaybackUiSnapshot,
   ) {
-    pipUi.playButton.textContent = video.paused ? "▶" : "Ⅱ";
-    pipUi.playButton.setAttribute(
-      "aria-label",
-      video.paused ? t("pipPlayVideo") : t("pipPauseVideo"),
-    );
+    const playText = video.paused ? "▶" : "Ⅱ";
+    if (snapshot.playText !== playText) {
+      snapshot.playText = playText;
+      pipUi.playButton.textContent = playText;
+      recordPlaybackDomWrite();
+    }
+    const playLabel = video.paused ? t("pipPlayVideo") : t("pipPauseVideo");
+    if (snapshot.playLabel !== playLabel) {
+      snapshot.playLabel = playLabel;
+      pipUi.playButton.setAttribute("aria-label", playLabel);
+      recordPlaybackDomWrite();
+    }
     const playbackRate = Math.round(video.playbackRate * 100) / 100;
     const speedLabel = `${playbackRate}×`;
-    pipUi.speedButton.textContent = speedLabel;
-    pipUi.speedButton.setAttribute(
-      "aria-label",
-      t("pipPlaybackSpeed", speedLabel),
-    );
-    pipUi.speedSlider.value = String(playbackRate);
+    if (snapshot.speedText !== speedLabel) {
+      snapshot.speedText = speedLabel;
+      pipUi.speedButton.textContent = speedLabel;
+      recordPlaybackDomWrite();
+    }
+    const speedAriaLabel = t("pipPlaybackSpeed", speedLabel);
+    if (snapshot.speedLabel !== speedAriaLabel) {
+      snapshot.speedLabel = speedAriaLabel;
+      pipUi.speedButton.setAttribute("aria-label", speedAriaLabel);
+      recordPlaybackDomWrite();
+    }
+    const speedValue = String(playbackRate);
+    if (
+      snapshot.speedValue !== speedValue ||
+      pipUi.speedSlider.value !== speedValue
+    ) {
+      snapshot.speedValue = speedValue;
+      pipUi.speedSlider.value = speedValue;
+      recordPlaybackDomWrite();
+    }
   }
 
   function updateVolumeUi(
     video: HTMLVideoElement,
     pipUi: PipUiHandle,
     muted: boolean,
+    snapshot: PlaybackUiSnapshot,
   ) {
-    pipUi.volumeButton.setAttribute(
-      "aria-label",
-      muted ? t("pipUnmute") : t("pipMute"),
-    );
-    pipUi.volumePath.setAttribute(
-      "d",
-      muted ? MUTED_VOLUME_ICON_PATH : VOLUME_ICON_PATH,
-    );
+    const volumeLabel = muted ? t("pipUnmute") : t("pipMute");
+    if (snapshot.volumeLabel !== volumeLabel) {
+      snapshot.volumeLabel = volumeLabel;
+      pipUi.volumeButton.setAttribute("aria-label", volumeLabel);
+      recordPlaybackDomWrite();
+    }
+    const volumePathD = muted ? MUTED_VOLUME_ICON_PATH : VOLUME_ICON_PATH;
+    if (snapshot.volumePathD !== volumePathD) {
+      snapshot.volumePathD = volumePathD;
+      pipUi.volumePath.setAttribute("d", volumePathD);
+      recordPlaybackDomWrite();
+    }
     const volumePercent = Math.round(getSourceVolumePercent());
-    pipUi.volumeSlider.value = String(volumePercent);
-    pipUi.volumeSlider.max = String(
-      globalThis.PipCompanion.PipAudio.maxVolume(video),
-    );
-    if (pipUi.volumeValue.ownerDocument.activeElement !== pipUi.volumeValue)
-      pipUi.volumeValue.value = String(volumePercent);
+    const volumeStr = String(volumePercent);
+    const maxStr = String(globalThis.PipCompanion.PipAudio.maxVolume(video));
+    if (
+      snapshot.volumeSliderMax !== maxStr ||
+      pipUi.volumeSlider.max !== maxStr
+    ) {
+      snapshot.volumeSliderMax = maxStr;
+      pipUi.volumeSlider.max = maxStr;
+      recordPlaybackDomWrite();
+    }
+    if (
+      snapshot.volumeSliderValue !== volumeStr ||
+      pipUi.volumeSlider.value !== volumeStr
+    ) {
+      snapshot.volumeSliderValue = volumeStr;
+      pipUi.volumeSlider.value = volumeStr;
+      recordPlaybackDomWrite();
+    }
+    if (
+      pipUi.volumeValue.ownerDocument.activeElement !== pipUi.volumeValue &&
+      (snapshot.volumeInputValue !== volumeStr ||
+        pipUi.volumeValue.value !== volumeStr)
+    ) {
+      snapshot.volumeInputValue = volumeStr;
+      pipUi.volumeValue.value = volumeStr;
+      recordPlaybackDomWrite();
+    }
   }
 
   function updateTimelineUi(
     video: HTMLVideoElement,
     pipUi: PipUiHandle,
     isLive: boolean,
+    snapshot: PlaybackUiSnapshot,
   ) {
     const duration = Number.isFinite(video.duration) ? video.duration : 0;
     const durationText = globalThis.PipCompanion.util.formatTime(duration);
@@ -408,38 +536,85 @@ globalThis.PipCompanion.ContentPlayback = (() => {
       video.currentTime,
     );
     if (pipUi.timeCurrent.ownerDocument.activeElement !== pipUi.timeCurrent) {
-      pipUi.timeCurrent.value = currentTimeText;
-      pipUi.timeCurrent.size = Math.max(4, currentTimeText.length);
+      if (
+        snapshot.timeCurrentValue !== currentTimeText ||
+        pipUi.timeCurrent.value !== currentTimeText
+      ) {
+        snapshot.timeCurrentValue = currentTimeText;
+        pipUi.timeCurrent.value = currentTimeText;
+        recordPlaybackDomWrite();
+      }
+      const nextSize = Math.max(4, currentTimeText.length);
+      if (snapshot.timeCurrentSize !== nextSize) {
+        snapshot.timeCurrentSize = nextSize;
+        pipUi.timeCurrent.size = nextSize;
+        recordPlaybackDomWrite();
+      }
     }
 
-    pipUi.timeDuration.textContent = `/ ${durationText}`;
-    pipUi.timeDuration.hidden = isLive;
+    const formattedDuration = `/ ${durationText}`;
+    if (snapshot.timeDurationText !== formattedDuration) {
+      snapshot.timeDurationText = formattedDuration;
+      pipUi.timeDuration.textContent = formattedDuration;
+      recordPlaybackDomWrite();
+    }
+    if (snapshot.timeDurationHidden !== isLive) {
+      snapshot.timeDurationHidden = isLive;
+      pipUi.timeDuration.hidden = isLive;
+      recordPlaybackDomWrite();
+    }
     const progressPercent =
       duration > 0 && Number.isFinite(video.currentTime)
         ? Math.max(0, Math.min(100, (video.currentTime / duration) * 100))
         : 0;
-    pipUi.miniProgressFill.style.width = `${progressPercent}%`;
-    pipUi.miniProgress.setAttribute(
-      "aria-valuenow",
-      String(Math.round(progressPercent)),
-    );
+    const roundedPercent = Math.round(progressPercent * 100) / 100;
+    const miniWidth = `${roundedPercent}%`;
+    if (snapshot.miniProgressWidth !== miniWidth) {
+      snapshot.miniProgressWidth = miniWidth;
+      pipUi.miniProgressFill.style.width = miniWidth;
+      recordPlaybackDomWrite();
+    }
+    const miniNow = String(Math.round(progressPercent));
+    if (snapshot.miniProgressNow !== miniNow) {
+      snapshot.miniProgressNow = miniNow;
+      pipUi.miniProgress.setAttribute("aria-valuenow", miniNow);
+      recordPlaybackDomWrite();
+    }
 
-    pipUi.progress.disabled = duration <= 0;
-    pipUi.progress.setAttribute(
-      "aria-valuetext",
-      isLive ? currentTimeText : `${currentTimeText} / ${durationText}`,
-    );
+    const progressDisabled = duration <= 0;
+    if (snapshot.progressDisabled !== progressDisabled) {
+      snapshot.progressDisabled = progressDisabled;
+      pipUi.progress.disabled = progressDisabled;
+      recordPlaybackDomWrite();
+    }
+    const progressValueText = isLive
+      ? currentTimeText
+      : `${currentTimeText} / ${durationText}`;
+    if (snapshot.progressValueText !== progressValueText) {
+      snapshot.progressValueText = progressValueText;
+      pipUi.progress.setAttribute("aria-valuetext", progressValueText);
+      recordPlaybackDomWrite();
+    }
     if (pipUi.progress.ownerDocument.activeElement !== pipUi.progress) {
-      pipUi.progress.value =
+      const progressValue =
         duration > 0
           ? String(Math.round((video.currentTime / duration) * 1000))
           : "0";
+      if (
+        snapshot.progressValue !== progressValue ||
+        pipUi.progress.value !== progressValue
+      ) {
+        snapshot.progressValue = progressValue;
+        pipUi.progress.value = progressValue;
+        recordPlaybackDomWrite();
+      }
     }
   }
 
   function updateNextAndPlaylistUi(
     pipUi: PipUiHandle,
     player: YouTubePlayer | null,
+    snapshot: PlaybackUiSnapshot,
   ) {
     const nextControl = findNextControlCached();
     const nextControlUsable = Boolean(
@@ -447,8 +622,7 @@ globalThis.PipCompanion.ContentPlayback = (() => {
       !nextControl.disabled &&
       nextControl.getAttribute("aria-disabled") !== "true",
     );
-    const nextItemState =
-      globalThis.PipCompanion.ContentPlaylist.getNextItemState();
+    const { nextItemState, hasPlaylist } = getPlaylistUiStateCached();
     const isYouTube = globalThis.PipCompanion.site.isYouTubeHost(
       location.hostname,
     );
@@ -456,21 +630,46 @@ globalThis.PipCompanion.ContentPlayback = (() => {
       nextItemState === "available"
         ? !isYouTube || Boolean(player?.nextVideo) || nextControlUsable
         : nextItemState === "unknown" && nextControlUsable;
-    pipUi.nextButton.disabled = !canPlayNext;
-    pipUi.nextButton.hidden = !canPlayNext;
-    const hasPlaylist = globalThis.PipCompanion.ContentPlaylist.hasPlaylist();
-    pipUi.playlistButton.hidden = !hasPlaylist;
-    if (!hasPlaylist) {
+    const nextDisabled = !canPlayNext;
+    if (snapshot.nextDisabled !== nextDisabled) {
+      snapshot.nextDisabled = nextDisabled;
+      pipUi.nextButton.disabled = nextDisabled;
+      recordPlaybackDomWrite();
+    }
+    if (snapshot.nextHidden !== nextDisabled) {
+      snapshot.nextHidden = nextDisabled;
+      pipUi.nextButton.hidden = nextDisabled;
+      recordPlaybackDomWrite();
+    }
+    const playlistHidden = !hasPlaylist;
+    if (snapshot.playlistHidden !== playlistHidden) {
+      snapshot.playlistHidden = playlistHidden;
+      pipUi.playlistButton.hidden = playlistHidden;
+      recordPlaybackDomWrite();
+      if (playlistHidden) {
+        if (!pipUi.playlistPanel.hidden) {
+          pipUi.playlistPanel.hidden = true;
+          recordPlaybackDomWrite();
+        }
+        pipUi.playlistButton.setAttribute("aria-expanded", "false");
+        recordPlaybackDomWrite();
+      }
+    } else if (playlistHidden && !pipUi.playlistPanel.hidden) {
       pipUi.playlistPanel.hidden = true;
+      recordPlaybackDomWrite();
       pipUi.playlistButton.setAttribute("aria-expanded", "false");
+      recordPlaybackDomWrite();
     }
   }
 
   function updatePlaybackUi() {
+    if (globalThis.PipCompanion?.perfCounters)
+      globalThis.PipCompanion.perfCounters.playbackUiUpdates++;
     const video = state.sourceVideo;
     const pipUi = state.pipUi;
     if (!video || !pipUi) return;
 
+    const snapshot = getPlaybackUiSnapshot(pipUi);
     const isLive = isLiveStream(video);
     const player = getYouTubePlayer();
     let muted = video.muted || video.volume === 0;
@@ -480,11 +679,15 @@ globalThis.PipCompanion.ContentPlayback = (() => {
       // YouTube 播放器 API 不可用時，改用 media 元素的靜音狀態。
     }
 
-    updatePlaybackControlsUi(video, pipUi);
-    updateVolumeUi(video, pipUi, muted);
-    updateTimelineUi(video, pipUi, isLive);
-    updateNextAndPlaylistUi(pipUi, player);
-    pipUi.speedControl.hidden = isLive;
+    updatePlaybackControlsUi(video, pipUi, snapshot);
+    updateVolumeUi(video, pipUi, muted, snapshot);
+    updateTimelineUi(video, pipUi, isLive, snapshot);
+    updateNextAndPlaylistUi(pipUi, player, snapshot);
+    if (snapshot.speedControlHidden !== isLive) {
+      snapshot.speedControlHidden = isLive;
+      pipUi.speedControl.hidden = isLive;
+      recordPlaybackDomWrite();
+    }
   }
 
   function togglePlayback() {

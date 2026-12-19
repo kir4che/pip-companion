@@ -122,6 +122,15 @@
   "optionsVideoEnhancement": {
     "message": "提升畫質（Beta）"
   },
+  "optionsVideoEnhancementHelpLabel": {
+    "message": "畫質增強說明"
+  },
+  "optionsVideoEnhancementDesc": {
+    "message": "於子母畫面套用即時銳化與輕微對比增強。"
+  },
+  "optionsVideoEnhancementPerfHint": {
+    "message": "每幀濾鏡處理在高幀率影片下會增加 GPU 與耗電負擔，若出現掉幀建議關閉。"
+  },
   "popupVideoAdjust": {
     "message": "畫面調整"
   },

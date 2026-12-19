@@ -812,3 +812,128 @@ test("failed cue loads report failure once and do not retry on every refresh", a
     assert.equal(requests.length, 1);
   }
 });
+
+test("subtitle clock runs at 100ms only while PiP and subtitles are active and syncs cues without redundant DOM writes", async () => {
+  const { context, posted, requests, respond } = setupSubtitles({
+    nativeEnabled: true,
+  });
+  const intervals = new Map();
+  let nextIntervalId = 0;
+  context.window.setInterval = (cb, ms) => {
+    const id = ++nextIntervalId;
+    intervals.set(id, { cb, ms });
+    return id;
+  };
+  context.window.clearInterval = (id) => {
+    intervals.delete(id);
+  };
+  let renderCalls = 0;
+  context.PipCompanion.subtitleRendering = {
+    render(subtitleEl, displayLines) {
+      renderCalls++;
+      subtitleEl.hidden = displayLines.length === 0;
+      subtitleEl.children = displayLines.length ? [{}] : [];
+      return displayLines.length > 0;
+    },
+  };
+  context.PipCompanion.SubtitleTranslation = {
+    create: () => ({
+      onSubtitlesEnabledChanged() {},
+      getRenderedSubtitleLines: (lines) =>
+        lines.map((line, pairIndex) => ({
+          line,
+          role: "primary",
+          pairIndex,
+        })),
+    }),
+  };
+  const source = readFileSync(
+    new URL("../src/content/subtitles/index.ts", import.meta.url),
+    "utf8",
+  );
+  vm.runInNewContext(
+    ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 },
+    }).outputText,
+    context,
+  );
+  const testedSubtitles = context.PipCompanion.ContentSubtitles;
+  context.state.pipUi.subtitle = {
+    hidden: true,
+    children: [],
+    ownerDocument: {
+      defaultView: {
+        setTimeout: () => 1,
+        clearTimeout() {},
+      },
+    },
+    replaceChildren() {
+      this.children = [];
+    },
+  };
+  context.state.sourceVideo.currentTime = 0.5;
+  context.state.subtitleStyle = {};
+  context.state.secondarySubtitleStyle = {};
+  context.state.subtitleLayout = {};
+
+  testedSubtitles.initializeSubtitlesOn();
+  assert.equal(context.state.subtitlessOn, true);
+  assert.equal(intervals.size, 0, "clock starts on refreshSubtitle in PiP");
+
+  testedSubtitles.refreshSubtitle(true);
+  assert.equal(intervals.size, 1);
+  const [clockEntry] = [...intervals.values()];
+  assert.equal(clockEntry.ms, 100);
+
+  // 注意 setupSubtitles 已建立一個 BilibiliSubtitles listener，此處取最新 listener 回應
+  respond({
+    data: {
+      ...posted.at(-1),
+      type: "PIP_BILI_SUBTITLE_TRACKS",
+      ok: true,
+      tracks: [
+        {
+          key: "human",
+          label: "中文",
+          language: "zh",
+          subtitleUrl: "https://aisubtitle.hdslb.com/human.json",
+          isAi: false,
+        },
+      ],
+    },
+  });
+  requests.at(-1).resolve({
+    ok: true,
+    cues: [{ from: 1, to: 3, content: "第一句字幕" }],
+  });
+  await flush();
+
+  // 0.5s：無字幕區間，時鐘多次觸發不應呼叫 subtitleRendering.render
+  renderCalls = 0;
+  clockEntry.cb();
+  clockEntry.cb();
+  assert.equal(renderCalls, 0);
+  assert.equal(context.state.pipUi.subtitle.hidden, true);
+
+  // 1.5s：進入字幕區間，時鐘同步渲染一次；同一句內再次 tick 不重複渲染 DOM
+  context.state.sourceVideo.currentTime = 1.5;
+  clockEntry.cb();
+  assert.equal(renderCalls, 1);
+  assert.equal(context.state.pipUi.subtitle.hidden, false);
+  clockEntry.cb();
+  assert.equal(
+    renderCalls,
+    1,
+    "unchanged cue on subsequent clock ticks must not rewrite subtitle DOM",
+  );
+
+  // 關閉字幕：立即停止計時器
+  testedSubtitles.setSubtitlesEnabledFromPipShortcut(false);
+  assert.equal(intervals.size, 0);
+
+  // 重新開啟字幕後關閉 PiP：onPipClosed 立即停止計時器
+  testedSubtitles.setSubtitlesEnabledFromPipShortcut(true);
+  assert.equal(intervals.size, 1);
+  testedSubtitles.onPipClosed();
+  assert.equal(intervals.size, 0);
+});

@@ -119,7 +119,7 @@ globalThis.PipCompanion.PipStyles = {
         transform-origin: center !important;
       }
       .screen.enhance-video > video {
-        filter: url(#pip-video-enhance);
+        filter: url(#pip-video-enhance) contrast(1.04);
       }
       .subtitle {
         position: absolute;
@@ -219,6 +219,7 @@ globalThis.PipCompanion.PipStyles = {
         bottom: 0;
         height: 2px;
         background: rgba(255, 255, 255, 0.35);
+        contain: layout paint;
         pointer-events: none;
         transition: opacity 0.16s ease;
       }

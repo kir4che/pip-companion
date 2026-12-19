@@ -7,6 +7,7 @@ interface DanmakuRendererOptions {
 (() => {
   const MAX_VISIBLE_DANMAKU = 100;
   const MAX_PENDING_DANMAKU = 300;
+  const MAX_WIDTH_CACHE_ENTRIES = 512;
   const PIP_REFERENCE_WIDTH = 640;
   const MIN_PIP_DANMAKU_FONT_SIZE = 10;
   const MAX_PENDING_DANMAKU_DELAY_MS = 250;
@@ -70,6 +71,7 @@ interface DanmakuRendererOptions {
     .yt-danmaku-item.is-fixed {
       left: 50%;
       transform: translateX(-50%);
+      will-change: auto;
       animation: none;
     }
     .yt-danmaku-item.is-advanced {
@@ -136,6 +138,10 @@ interface DanmakuRendererOptions {
     pendingDanmaku: DanmakuPendingItem[] = [];
     pendingTimer: number | null = null;
     restoreOccupancy: Record<DanmakuType, LaneOccupancy[][]> | null = null;
+    widthCache = new Map<string, number>();
+    cachedOverlayWidth = 0;
+    cachedOverlayHeight = 0;
+    lastLaneCalcSignature = "";
     laneHeight: number;
     fontSize: number;
     topPadding: number;
@@ -158,7 +164,14 @@ interface DanmakuRendererOptions {
       this.initOverlay();
       const ResizeObserverCtor = this.doc.defaultView?.ResizeObserver;
       if (this.overlay && ResizeObserverCtor) {
-        this.resizeObserver = new ResizeObserverCtor(() => this.updateStyle());
+        this.resizeObserver = new ResizeObserverCtor((entries) => {
+          const rect = entries[0]?.contentRect;
+          if (rect) {
+            this.cachedOverlayWidth = rect.width;
+            this.cachedOverlayHeight = rect.height;
+          }
+          this.updateStyle();
+        });
         this.resizeObserver.observe(this.overlay);
       }
       this.updateStyle();
@@ -179,6 +192,18 @@ interface DanmakuRendererOptions {
       this.recalcLanes();
     }
 
+    private getOverlayWidth(): number {
+      if (this.cachedOverlayWidth > 0) return this.cachedOverlayWidth;
+      return (
+        this.overlay?.clientWidth || (this.isPip ? PIP_REFERENCE_WIDTH : 1280)
+      );
+    }
+
+    private getOverlayHeight(): number {
+      if (this.cachedOverlayHeight > 0) return this.cachedOverlayHeight;
+      return this.overlay?.clientHeight || (this.isPip ? 360 : 720);
+    }
+
     private capFontSize(size: number, min = 0): number {
       return Math.max(
         min,
@@ -189,8 +214,7 @@ interface DanmakuRendererOptions {
     updateStyle(): void {
       const baseFontSize = this.isPip ? 14 : 22;
       const baseLaneHeight = this.isPip ? 24 : 34;
-      const overlayWidth =
-        this.overlay?.clientWidth || (this.isPip ? PIP_REFERENCE_WIDTH : 1280);
+      const overlayWidth = this.getOverlayWidth();
       const windowScale = this.isPip ? overlayWidth / PIP_REFERENCE_WIDTH : 1;
       this.fontSize = this.capFontSize(
         baseFontSize *
@@ -208,8 +232,6 @@ interface DanmakuRendererOptions {
         ".yt-danmaku-item",
       )) {
         if (item.classList.contains("is-advanced")) {
-          const overlayWidth =
-            this.overlay.clientWidth || (this.isPip ? 640 : 1280);
           const sourceWidth = Number(item.dataset.sourceWidth || 672);
           const sourceFontSize = Number(item.dataset.sourceFontSize || 25);
           item.style.fontSize = `${this.capFontSize(sourceFontSize * (overlayWidth / sourceWidth) * (this.dependencies.getStyle().fontSizeScale / 100), this.isPip ? MIN_PIP_DANMAKU_FONT_SIZE : 0)}px`;
@@ -315,12 +337,18 @@ interface DanmakuRendererOptions {
 
     recalcLanes(): void {
       if (!this.overlay) return;
-      const height = this.overlay.clientHeight || (this.isPip ? 360 : 720);
-      const usableHeight =
-        height * (this.dependencies.getStyle().displayArea / 100) -
-        this.topPadding;
+      const height = this.getOverlayHeight();
+      const displayArea = this.dependencies.getStyle().displayArea;
+      const usableHeight = height * (displayArea / 100) - this.topPadding;
       const count = Math.max(1, Math.floor(usableHeight / this.laneHeight));
       const finalCount = Math.min(this.isPip ? MAX_VISIBLE_DANMAKU : 14, count);
+      const signature = `${height}:${displayArea}:${this.laneHeight}:${this.topPadding}:${finalCount}`;
+      if (
+        signature === this.lastLaneCalcSignature &&
+        this.laneAvailableTime.right.length === finalCount
+      )
+        return;
+      this.lastLaneCalcSignature = signature;
 
       const now = this.updateClock();
       const types: DanmakuType[] = ["right", "top", "bottom"];
@@ -479,14 +507,14 @@ interface DanmakuRendererOptions {
       }
     }
 
-    //站內播放器 CSS 可能讓 in-overlay 的強制版面計算卡死（巴哈動畫瘋實測），量測統一放在 body 下的隱藏容器
+    // 站內播放器 CSS 可能讓 in-overlay 的強制版面計算卡死（巴哈動畫瘋實測），量測統一放在 body 下具 contain 邊界的隱藏容器
     private getMeasureContainer(): HTMLElement {
       if (!this.measureContainer || !this.measureContainer.isConnected) {
         const container = this.doc.createElement("div");
         container.className = "yt-danmaku-measure";
         container.setAttribute("aria-hidden", "true");
         container.style.cssText =
-          "position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;";
+          "position:absolute;left:-99999px;top:0;width:4096px;height:256px;overflow:hidden;contain:layout style paint;visibility:hidden;pointer-events:none;";
         (this.doc.body ?? this.doc.documentElement).appendChild(container);
         this.measureContainer = container;
       }
@@ -525,8 +553,7 @@ interface DanmakuRendererOptions {
       const numLanes = lanes.length;
       if (!isAdvanced && numLanes === 0) return;
 
-      const overlayWidth =
-        this.overlay.clientWidth || (this.isPip ? 640 : 1280);
+      const overlayWidth = this.getOverlayWidth();
 
       const charWidth = this.fontSize * 0.75;
       const messageLength = data.parts
@@ -607,27 +634,51 @@ interface DanmakuRendererOptions {
         content.appendChild(image);
       }
 
+      const style = this.dependencies.getStyle();
       if (!isAdvanced || !advanced) item.style.fontSize = `${this.fontSize}px`;
       item.style.fontFamily =
-        globalThis.PipCompanion.danmakuSettings.FONT_FAMILIES[
-          this.dependencies.getStyle().fontFamily
-        ];
-      item.style.fontWeight = String(this.dependencies.getStyle().fontWeight);
-      item.style.opacity = String(this.dependencies.getStyle().opacity / 100);
+        globalThis.PipCompanion.danmakuSettings.FONT_FAMILIES[style.fontFamily];
+      item.style.fontWeight = String(style.fontWeight);
+      item.style.opacity = String(style.opacity / 100);
 
       let estimatedWidth = fallbackWidth;
       if (!isAdvanced) {
-        item.style.animation = "none";
-        item.style.visibility = "hidden";
-        this.getMeasureContainer().appendChild(item);
-        const measuredWidth = item.getBoundingClientRect().width;
-        estimatedWidth = Math.max(
-          50,
-          measuredWidth > 0 ? measuredWidth : fallbackWidth,
-        );
-        item.remove();
-        item.style.animation = "";
-        item.style.visibility = "";
+        const hasImagePart = parts.some((part) => part.type === "image");
+        const widthCacheKey = !hasImagePart
+          ? `${this.fontSize.toFixed(2)}\u0000${style.fontFamily}\u0000${style.fontWeight}\u0000${data.isSuperChat ? (data.amount ?? "sc") : ""}\u0000${jumpSeconds !== null ? "J" : ""}\u0000${parts.map((part) => (part.type === "text" ? part.text : "")).join("")}`
+          : null;
+        const cachedWidth =
+          widthCacheKey !== null
+            ? this.widthCache.get(widthCacheKey)
+            : undefined;
+        if (cachedWidth !== undefined && widthCacheKey !== null) {
+          this.widthCache.delete(widthCacheKey);
+          this.widthCache.set(widthCacheKey, cachedWidth);
+          estimatedWidth = cachedWidth;
+          if (globalThis.PipCompanion?.perfCounters)
+            globalThis.PipCompanion.perfCounters.danmakuWidthCacheHits++;
+        } else {
+          item.style.animation = "none";
+          item.style.visibility = "hidden";
+          this.getMeasureContainer().appendChild(item);
+          const measuredWidth = item.getBoundingClientRect().width;
+          if (globalThis.PipCompanion?.perfCounters)
+            globalThis.PipCompanion.perfCounters.danmakuWidthDomMeasures++;
+          estimatedWidth = Math.max(
+            50,
+            measuredWidth > 0 ? measuredWidth : fallbackWidth,
+          );
+          item.remove();
+          item.style.animation = "";
+          item.style.visibility = "";
+          if (widthCacheKey !== null && measuredWidth > 0) {
+            this.widthCache.set(widthCacheKey, estimatedWidth);
+            if (this.widthCache.size > MAX_WIDTH_CACHE_ENTRIES) {
+              const oldestKey = this.widthCache.keys().next().value;
+              if (oldestKey !== undefined) this.widthCache.delete(oldestKey);
+            }
+          }
+        }
       }
 
       const gap = this.isPip ? 20 : 35;
@@ -728,6 +779,8 @@ interface DanmakuRendererOptions {
       item.danmakuEndTime =
         scheduledStartTime + Math.max(0, totalLifetime - elapsed * 1000);
       this.overlay.appendChild(item);
+      if (globalThis.PipCompanion?.perfCounters)
+        globalThis.PipCompanion.perfCounters.danmakuRenders++;
       const animations =
         isAdvanced && advanced
           ? this.createAdvancedAnimations(
@@ -823,6 +876,10 @@ interface DanmakuRendererOptions {
       }
       this.measureContainer?.remove();
       this.measureContainer = null;
+      this.widthCache.clear();
+      this.cachedOverlayWidth = 0;
+      this.cachedOverlayHeight = 0;
+      this.lastLaneCalcSignature = "";
       this.laneAvailableTime = { right: [], top: [], bottom: [] };
     }
   }

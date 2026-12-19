@@ -3,6 +3,7 @@
 globalThis.PipCompanion = globalThis.PipCompanion || ({} as PipCompanionGlobal);
 globalThis.PipCompanion.subtitleClock = {
   create(options) {
+    const SUBTITLE_CLOCK_MS = 100;
     let timer: number | null = null;
 
     const stop = () => {
@@ -13,14 +14,14 @@ globalThis.PipCompanion.subtitleClock = {
 
     return {
       ensure() {
-        if (timer !== null) return;
+        if (timer !== null || !options.isActive()) return;
         timer = window.setInterval(() => {
           if (!options.isActive()) {
             stop();
             return;
           }
           options.sync();
-        }, 50);
+        }, SUBTITLE_CLOCK_MS);
       },
       stop,
     };

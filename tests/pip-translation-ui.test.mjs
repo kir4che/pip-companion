@@ -574,3 +574,65 @@ test("video adjustment updates the PiP video transform variable", () => {
     "translate(20%, -10%) rotate(90deg) scale(1.5)",
   );
 });
+
+test("refreshSubtitleTracks and refreshSubtitleTranslationPreferences reuse <option> nodes when unchanged", async () => {
+  let primaryTracks = [
+    { id: "native:1", index: 0, label: "中文", language: "zh", selected: true },
+    {
+      id: "native:2",
+      index: 1,
+      label: "English",
+      language: "en",
+      selected: false,
+    },
+  ];
+  const ui = createUi("none", {
+    secondaryTracks: [
+      {
+        id: "native:2",
+        index: 1,
+        label: "English",
+        language: "en",
+        selected: true,
+      },
+    ],
+  });
+  ui.actions.getSubtitleTracks = () => primaryTracks;
+  await flush();
+
+  const primarySelect = [...allElements(ui.ui.screen.ownerDocument.body)].find(
+    (el) => el.getAttribute("aria-label") === "pipSubtitleTrack",
+  );
+  ui.ui.refreshSubtitleTracks();
+  const initialPrimaryOptions = [...primarySelect.options];
+  const initialLanguageOptions = [...ui.language.options];
+  assert.equal(initialPrimaryOptions.length, 2);
+  assert.ok(initialLanguageOptions.length >= 1);
+
+  ui.ui.refreshSubtitleTracks();
+  ui.ui.refreshSubtitleTranslationPreferences();
+  assert.deepEqual(
+    primarySelect.options.map((opt, idx) => opt === initialPrimaryOptions[idx]),
+    [true, true],
+    "primary subtitle track <option> elements must not be rebuilt when unchanged",
+  );
+  assert.deepEqual(
+    ui.language.options.map((opt, idx) => opt === initialLanguageOptions[idx]),
+    initialLanguageOptions.map(() => true),
+    "secondary/translation language <option> elements must not be rebuilt when unchanged",
+  );
+
+  primaryTracks = [
+    ...primaryTracks,
+    {
+      id: "native:3",
+      index: 2,
+      label: "日本語",
+      language: "ja",
+      selected: false,
+    },
+  ];
+  ui.ui.refreshSubtitleTracks();
+  assert.equal(primarySelect.options.length, 3);
+  assert.equal(primarySelect.options[0] === initialPrimaryOptions[0], false);
+});

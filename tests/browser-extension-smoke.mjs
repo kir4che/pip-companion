@@ -267,6 +267,17 @@ test("built extension smoke: manifest, popup messaging, PiP lifecycle and SPA st
             messageListeners: 0,
             activeIntervals: 0,
             activeObservers: 0,
+            get scans() {
+              return globalThis.PipCompanion?.perfCounters?.scans ?? 0;
+            },
+            get subtitleRefreshes() {
+              return (
+                globalThis.PipCompanion?.perfCounters?.subtitleRefreshes ?? 0
+              );
+            },
+            get danmakuRenders() {
+              return globalThis.PipCompanion?.perfCounters?.danmakuRenders ?? 0;
+            },
           };
           const addListener = chrome.runtime.onMessage.addListener.bind(
             chrome.runtime.onMessage,
@@ -431,21 +442,41 @@ test("built extension smoke: manifest, popup messaging, PiP lifecycle and SPA st
     { tabUrl: fixtureUrl },
   );
 
-  const baselineMetrics = await popupPage.evaluate(
-    async ({ tabUrl }) => {
-      const [tab] = await chrome.tabs.query({ url: tabUrl });
-      const [result] = await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        world: "ISOLATED",
-        func: () => ({ ...globalThis.__pipSmokeMetrics }),
-      });
-      return result.result;
-    },
-    { tabUrl: fixtureUrl },
-  );
-  assert.equal(baselineMetrics.messageListeners, 1);
-  assert.ok(baselineMetrics.activeIntervals >= 1);
-  assert.ok(baselineMetrics.activeObservers >= 1);
+  const readSmokeMetrics = () =>
+    popupPage.evaluate(
+      async ({ tabUrl }) => {
+        const [tab] = await chrome.tabs.query({ url: tabUrl });
+        const [result] = await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          world: "ISOLATED",
+          func: () => {
+            const m = globalThis.__pipSmokeMetrics;
+            return {
+              registrations: {
+                messageListeners: m?.messageListeners ?? 0,
+                activeIntervals: m?.activeIntervals ?? 0,
+                activeObservers: m?.activeObservers ?? 0,
+              },
+              counters: {
+                scans: m?.scans ?? 0,
+                subtitleRefreshes: m?.subtitleRefreshes ?? 0,
+                danmakuRenders: m?.danmakuRenders ?? 0,
+              },
+            };
+          },
+        });
+        return result.result;
+      },
+      { tabUrl: fixtureUrl },
+    );
+
+  const baselineMetrics = await readSmokeMetrics();
+  assert.equal(baselineMetrics.registrations.messageListeners, 1);
+  assert.ok(baselineMetrics.registrations.activeIntervals >= 1);
+  assert.ok(baselineMetrics.registrations.activeObservers >= 1);
+  assert.ok(baselineMetrics.counters.scans >= 1);
+  assert.ok(baselineMetrics.counters.subtitleRefreshes >= 1);
+  assert.ok(baselineMetrics.counters.danmakuRenders >= 0);
   assert.deepEqual(
     contentScriptErrors,
     [],
@@ -468,26 +499,28 @@ test("built extension smoke: manifest, popup messaging, PiP lifecycle and SPA st
     "every injected content script module must register on PipCompanion",
   );
 
+  const steadyBeforeMetrics = await readSmokeMetrics();
+  await delay(1600);
+  const steadyAfterMetrics = await readSmokeMetrics();
+  assert.ok(
+    steadyAfterMetrics.counters.scans > steadyBeforeMetrics.counters.scans,
+    "background scan loop must continue running while PiP is open",
+  );
+  assert.equal(
+    steadyAfterMetrics.counters.subtitleRefreshes,
+    steadyBeforeMetrics.counters.subtitleRefreshes,
+    "steady-state page scans must not trigger full subtitle refreshes",
+  );
+
   await fixturePage.evaluate(() => window.navigateSmokeRoute());
   await fixturePage.waitForFunction(
     () => document.querySelector("#route")?.dataset.route === "next",
   );
   await delay(1200);
-  const afterSpaMetrics = await popupPage.evaluate(
-    async ({ tabUrl }) => {
-      const [tab] = await chrome.tabs.query({ url: tabUrl });
-      const [result] = await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        world: "ISOLATED",
-        func: () => ({ ...globalThis.__pipSmokeMetrics }),
-      });
-      return result.result;
-    },
-    { tabUrl: fixtureUrl },
-  );
+  const afterSpaMetrics = await readSmokeMetrics();
   assert.deepEqual(
-    afterSpaMetrics,
-    baselineMetrics,
+    afterSpaMetrics.registrations,
+    baselineMetrics.registrations,
     "SPA navigation must not register duplicate observers, intervals or runtime listeners",
   );
 

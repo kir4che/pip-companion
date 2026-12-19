@@ -322,7 +322,9 @@ function onPageKeyDown(e: KeyboardEvent) {
     ) {
       e.preventDefault();
       e.stopPropagation();
-      globalThis.PipCompanion.ContentPipLifecycle.closePiP(true);
+      void globalThis.PipCompanion.ContentPipLifecycle.closePiP(true).finally(
+        scheduleScan,
+      );
     } else if (state.globalPipOpen) {
       e.preventDefault();
       e.stopPropagation();
@@ -339,6 +341,7 @@ function onPageKeyDown(e: KeyboardEvent) {
       e.stopPropagation();
       void globalThis.PipCompanion.ContentPipLifecycle.openPiP().then(
         (result) => {
+          scheduleScan();
           if (!result.ok)
             globalThis.PipCompanion.ContentFeedback.showPageToast(
               result.message,
@@ -414,7 +417,10 @@ globalThis.PipCompanion.runtimeMessages.addListener(
     }
     if (msg?.type === "CLOSE_PIP") {
       void globalThis.PipCompanion.ContentPipLifecycle.closePiP(true).then(
-        () => sendResponse({ ok: true }),
+        () => {
+          scheduleScan();
+          sendResponse({ ok: true });
+        },
         () => sendResponse({ ok: false }),
       );
       return true;
@@ -425,7 +431,10 @@ globalThis.PipCompanion.runtimeMessages.addListener(
         false,
         false,
       ).then(
-        () => sendResponse({ ok: true }),
+        () => {
+          scheduleScan();
+          sendResponse({ ok: true });
+        },
         () => sendResponse({ ok: false }),
       );
       return true;
@@ -436,20 +445,23 @@ globalThis.PipCompanion.runtimeMessages.addListener(
       void globalThis.PipCompanion.ContentPipLifecycle.closePiPIfPaused(
         preservePlayback,
       ).then(
-        (closed) =>
+        (closed) => {
+          if (closed) scheduleScan();
           sendResponse({
             ok: closed,
             pipOpen: !closed,
             ...(closed ? {} : { pipPlaying: true }),
-          }),
+          });
+        },
         () => sendResponse({ ok: false, pipOpen: true }),
       );
       return true;
     }
     if (msg?.type !== "OPEN_PIP") return;
-    void globalThis.PipCompanion.ContentPipLifecycle.openPiP().then(
-      sendResponse,
-    );
+    void globalThis.PipCompanion.ContentPipLifecycle.openPiP().then((res) => {
+      scheduleScan();
+      sendResponse(res);
+    });
     return true;
   },
 );
@@ -476,16 +488,22 @@ function resetDanmakuVisibilityOnMediaChange() {
   }
 
   if (!nextMediaKey) return;
-  if (danmakuMediaKey && danmakuMediaKey !== nextMediaKey) toggleDanmaku(true);
+  if (danmakuMediaKey && danmakuMediaKey !== nextMediaKey) {
+    toggleDanmaku(true);
+    if (state.pipUi)
+      globalThis.PipCompanion.ContentSubtitles.refreshSubtitle(true);
+  }
   danmakuMediaKey = nextMediaKey;
 }
 
 function scanPage() {
+  if (globalThis.PipCompanion?.perfCounters)
+    globalThis.PipCompanion.perfCounters.scans++;
   resetDanmakuVisibilityOnMediaChange();
   if (state.pipWindow?.closed)
     globalThis.PipCompanion.ContentPipLifecycle.closePiP(false);
 
-  if (IS_YOUTUBE || IS_BILIBILI) {
+  if (!document.hidden && (IS_YOUTUBE || IS_BILIBILI)) {
     if (state.commentsEnabled && IS_YOUTUBE)
       ensureFloatingCommentsButton(state.shortcuts.commentsShortcut);
     else
@@ -663,34 +681,83 @@ function scanPage() {
   if (IS_BILIBILI && !isBilibiliLivePage())
     checkAndBindBilibiliDanmaku(state.sourceVideo);
   checkAndBindExtraBilibiliDanmaku(state.sourceVideo);
-  globalThis.PipCompanion.ContentSubtitles.refreshSubtitle();
   globalThis.PipCompanion.ContentPlayback.updatePlaybackUi();
 }
 
 const SCAN_PIP_MS = 750;
+const SCAN_PIP_HIDDEN_MS = 5000;
 const SCAN_NEXT_VIDEO_MS = 150;
 const SCAN_IDLE_MS = 2000;
+const PIP_STALL_CHECK_MS = 750;
+
+function checkPipVideoStall() {
+  if (globalThis.PipCompanion?.perfCounters)
+    globalThis.PipCompanion.perfCounters.stallChecks++;
+  const pipLifecycle = globalThis.PipCompanion.ContentPipLifecycle;
+  if (state.pipWindow?.closed) {
+    void pipLifecycle.closePiP(false);
+    return;
+  }
+  if (!pipLifecycle.isPipOpen()) return;
+  const current = state.sourceVideo;
+  if (!current) return;
+  if (!current.isConnected) {
+    scanPage();
+    return;
+  }
+  const hasTrackedPipVideo = Boolean(
+    state.pipWindow &&
+    (state.videoStash || (state.pipUi && state.pipUi.video !== current)),
+  );
+  if (hasTrackedPipVideo && pipLifecycle.isPipVideoStalled()) {
+    const nativePipSource = pipLifecycle.getActivePipSource();
+    const sourceParent = nativePipSource?.parent ?? state.videoStash?.parent;
+    if (
+      !sourceParent?.isConnected ||
+      findReplacementVideo(sourceParent, current)
+    ) {
+      scanPage();
+      return;
+    }
+    pipLifecycle.recoverStalledPipVideo();
+  }
+}
+
+function scheduleStallCheck() {
+  window.clearTimeout(state.stallTimer);
+  state.stallTimer = 0;
+  if (!globalThis.PipCompanion.ContentPipLifecycle.isPipOpen()) return;
+  state.stallTimer = window.setTimeout(() => {
+    try {
+      checkPipVideoStall();
+    } finally {
+      scheduleStallCheck();
+    }
+  }, PIP_STALL_CHECK_MS);
+}
+
+function getNextScanDelayMs(): number {
+  const pipOpen = globalThis.PipCompanion.ContentPipLifecycle.isPipOpen();
+  if (!pipOpen && state.pipSession.phase !== "active") return SCAN_IDLE_MS;
+  if (state.nextVideoRequested) return SCAN_NEXT_VIDEO_MS;
+  if (pipSourceRecoveryStartedAt > 0) return SCAN_PIP_MS;
+  return document.hidden ? SCAN_PIP_HIDDEN_MS : SCAN_PIP_MS;
+}
 
 function scheduleScan() {
   window.clearTimeout(state.scanTimer);
-  state.scanTimer = window.setTimeout(
-    () => {
-      try {
-        if (
-          !document.hidden ||
-          globalThis.PipCompanion.ContentPipLifecycle.isPipOpen()
-        )
-          scanPage();
-      } finally {
-        scheduleScan();
-      }
-    },
-    state.pipSession.phase === "active"
-      ? state.nextVideoRequested
-        ? SCAN_NEXT_VIDEO_MS
-        : SCAN_PIP_MS
-      : SCAN_IDLE_MS,
-  );
+  scheduleStallCheck();
+  state.scanTimer = window.setTimeout(() => {
+    try {
+      if (
+        !document.hidden ||
+        globalThis.PipCompanion.ContentPipLifecycle.isPipOpen()
+      )
+        scanPage();
+    } finally {
+      scheduleScan();
+    }
+  }, getNextScanDelayMs());
 }
 
 function nudgeScan() {
@@ -758,12 +825,18 @@ void chrome.runtime
     state.globalPipSourcePlaying = res?.sourcePlaying !== false;
   })
   .catch(() => {});
+
+function nudgeScanAndSubtitles() {
+  nudgeScan();
+  if (state.pipUi) globalThis.PipCompanion.ContentSubtitles.refreshSubtitle();
+}
+
 window.addEventListener("yt-navigate-finish", () => {
   resetDanmakuVisibilityOnMediaChange();
   toggleFloatingComments(false);
-  nudgeScan();
+  nudgeScanAndSubtitles();
 });
-window.addEventListener("yt-player-updated", nudgeScan);
+window.addEventListener("yt-player-updated", nudgeScanAndSubtitles);
 window.addEventListener(
   "message",
   (e) => {
@@ -774,13 +847,13 @@ window.addEventListener(
     ) {
       resetDanmakuVisibilityOnMediaChange();
       toggleFloatingComments(false);
-      nudgeScan();
+      nudgeScanAndSubtitles();
     }
   },
   { passive: true },
 );
-window.addEventListener("popstate", nudgeScan, { passive: true });
-window.addEventListener("hashchange", nudgeScan, { passive: true });
+window.addEventListener("popstate", nudgeScanAndSubtitles, { passive: true });
+window.addEventListener("hashchange", nudgeScanAndSubtitles, { passive: true });
 document.addEventListener(
   "play",
   (e) => {
@@ -798,6 +871,7 @@ document.addEventListener(
 document.addEventListener("loadedmetadata", nudgeScan, true);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) nudgeScan();
+  else scheduleScan();
 });
 window.addEventListener("resize", () => {
   if (document.body.classList.contains(FLOATING_COMMENTS_BODY_CLASS))

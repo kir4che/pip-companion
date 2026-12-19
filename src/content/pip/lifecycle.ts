@@ -19,6 +19,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
   const PIP_BOUNDS_SAVE_DEBOUNCE_MS = 1200;
   let cachedPipSize: { width: number; height: number } | null = null;
   let hahowPipStream: MediaStream | null = null;
+  let hahowPipSourceVideo: HTMLVideoElement | null = null;
   let bilibiliPipStream: MediaStream | null = null;
   let bilibiliPipSourceVideo: HTMLVideoElement | null = null;
   let nativePipVideo: HTMLVideoElement | null = null;
@@ -30,12 +31,43 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
   let pipOperationGeneration = 0;
   let pipFrameVideo: HTMLVideoElement | null = null;
   let pipFrameCallbackId: number | null = null;
+  let pipFrameProbeTimer: number | null = null;
+  let pipFrameProbeHost: Pick<Window, "setTimeout" | "clearTimeout"> | null =
+    null;
   let pipLastFrameAt = 0;
   let pipLastRecoveryAt = 0;
+  const PIP_FRAME_PROBE_INTERVAL_MS = 1000;
   const PIP_FRAME_STALL_MS = 2500;
   const PIP_FRAME_RECOVERY_COOLDOWN_MS = 4000;
 
+  function getFrameTimerHost(
+    video: HTMLVideoElement,
+  ): Pick<Window, "setTimeout" | "clearTimeout"> | null {
+    const view = video.ownerDocument?.defaultView;
+    if (
+      view &&
+      typeof view.setTimeout === "function" &&
+      typeof view.clearTimeout === "function"
+    )
+      return view;
+    if (
+      typeof window.setTimeout === "function" &&
+      typeof window.clearTimeout === "function"
+    )
+      return window;
+    return null;
+  }
+
+  function clearPipFrameProbeTimer() {
+    if (pipFrameProbeTimer !== null && pipFrameProbeHost) {
+      pipFrameProbeHost.clearTimeout(pipFrameProbeTimer);
+    }
+    pipFrameProbeTimer = null;
+    pipFrameProbeHost = null;
+  }
+
   function stopPipFrameTracking() {
+    clearPipFrameProbeTimer();
     if (pipFrameVideo && pipFrameCallbackId !== null) {
       try {
         pipFrameVideo.cancelVideoFrameCallback(pipFrameCallbackId);
@@ -49,25 +81,47 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     pipLastRecoveryAt = 0;
   }
 
+  function armPipFrameCallback(video: HTMLVideoElement) {
+    if (pipFrameVideo !== video || pipFrameCallbackId !== null) return;
+    const onFrame = () => {
+      if (pipFrameVideo !== video) return;
+      pipFrameCallbackId = null;
+      pipLastFrameAt = performance.now();
+      const host = getFrameTimerHost(video);
+      if (host) {
+        clearPipFrameProbeTimer();
+        pipFrameProbeHost = host;
+        pipFrameProbeTimer = host.setTimeout(() => {
+          pipFrameProbeTimer = null;
+          pipFrameProbeHost = null;
+          armPipFrameCallback(video);
+        }, PIP_FRAME_PROBE_INTERVAL_MS);
+        return;
+      }
+      armPipFrameCallback(video);
+    };
+    try {
+      pipFrameCallbackId = video.requestVideoFrameCallback(onFrame);
+    } catch {
+      pipFrameCallbackId = null;
+    }
+  }
+
+  function notifyPipFrameActivity() {
+    const video = pipFrameVideo;
+    if (!video) return;
+    pipLastFrameAt = performance.now();
+    if (pipFrameCallbackId === null && pipFrameProbeTimer === null)
+      armPipFrameCallback(video);
+  }
+
   function startPipFrameTracking(video: HTMLVideoElement) {
     stopPipFrameTracking();
     if (typeof video.requestVideoFrameCallback !== "function") return;
     pipFrameVideo = video;
     pipLastFrameAt = performance.now();
-    const onFrame = () => {
-      if (pipFrameVideo !== video) return;
-      pipLastFrameAt = performance.now();
-      try {
-        pipFrameCallbackId = video.requestVideoFrameCallback(onFrame);
-      } catch {
-        pipFrameCallbackId = null;
-      }
-    };
-    try {
-      pipFrameCallbackId = video.requestVideoFrameCallback(onFrame);
-    } catch {
-      stopPipFrameTracking();
-    }
+    armPipFrameCallback(video);
+    if (pipFrameCallbackId === null) stopPipFrameTracking();
   }
 
   function isPipVideoStalled() {
@@ -96,6 +150,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       Math.abs(video.currentTime - currentTime) > 0.5
     )
       video.currentTime = currentTime;
+    notifyPipFrameActivity();
     void video.play().catch(() => {});
     return true;
   }
@@ -672,31 +727,42 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     return ui;
   }
 
+  function createCapturedPipVideo(win: Window): HTMLVideoElement {
+    const pipVideo = win.document.createElement("video");
+    pipVideo.muted = true;
+    pipVideo.defaultMuted = true;
+    pipVideo.playsInline = true;
+    pipVideo.autoplay = true;
+    return pipVideo;
+  }
+
   function stashSourceVideo(keepInPlayer = false) {
     const video = state.sourceVideo;
     if (!video) return;
-    const rect = video.getBoundingClientRect();
-    const parent = video.parentNode;
-    state.videoStash = {
-      parent,
-      next: video.nextSibling,
-      inlineStyle: video.style.cssText,
-      controls: video.controls,
-      placeholder: null,
-    };
+    if (!state.videoStash) {
+      const rect = video.getBoundingClientRect();
+      const parent = video.parentNode;
+      state.videoStash = {
+        parent,
+        next: video.nextSibling,
+        inlineStyle: video.style.cssText,
+        controls: video.controls,
+        placeholder: null,
+      };
 
-    if (!keepInPlayer && rect.width > 0 && rect.height > 0 && parent) {
-      const placeholder = video.ownerDocument.createElement("div");
-      placeholder.setAttribute("aria-hidden", "true");
-      const display = getComputedStyle(video).display;
-      placeholder.style.display =
-        display === "inline" ? "inline-block" : display;
-      placeholder.style.width = `${rect.width}px`;
-      placeholder.style.height = `${rect.height}px`;
-      placeholder.style.flex = "0 0 auto";
-      placeholder.style.pointerEvents = "none";
-      parent.insertBefore(placeholder, video);
-      state.videoStash.placeholder = placeholder;
+      if (!keepInPlayer && rect.width > 0 && rect.height > 0 && parent) {
+        const placeholder = video.ownerDocument.createElement("div");
+        placeholder.setAttribute("aria-hidden", "true");
+        const display = getComputedStyle(video).display;
+        placeholder.style.display =
+          display === "inline" ? "inline-block" : display;
+        placeholder.style.width = `${rect.width}px`;
+        placeholder.style.height = `${rect.height}px`;
+        placeholder.style.flex = "0 0 auto";
+        placeholder.style.pointerEvents = "none";
+        parent.insertBefore(placeholder, video);
+        state.videoStash.placeholder = placeholder;
+      }
     }
     video.controls = false;
     if (keepInPlayer) {
@@ -768,49 +834,56 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       if (pipVideo === sourceVideo) {
         const pipWindow = state.pipWindow;
         if (!pipWindow) return false;
-        pipVideo = pipWindow.document.createElement("video");
-        pipVideo.muted = true;
-        pipVideo.defaultMuted = true;
-        pipVideo.playsInline = true;
-        pipVideo.autoplay = true;
+        pipVideo = createCapturedPipVideo(pipWindow);
         state.pipUi.setVideo(pipVideo);
       }
       if (pipVideo.srcObject !== stream) pipVideo.srcObject = stream;
       state.pipUi.screen.append(pipVideo);
-      globalThis.PipCompanion.PipAudio.start(sourceVideo, state.pipWindow);
       startPipFrameTracking(pipVideo);
       if (wasPlaying) void pipVideo.play().catch(() => {});
       else pipVideo.pause();
       return true;
     }
 
-    const hahowStream =
-      isHahowPage() && state.pipUi.video !== state.sourceVideo
-        ? (hahowPipStream ?? captureVideoStream(state.sourceVideo))
-        : null;
-    if (hahowStream) {
-      if (hahowStream !== hahowPipStream) {
+    if (isHahowPage()) {
+      const sourceVideo = state.sourceVideo;
+      const hahowStream =
+        hahowPipSourceVideo === sourceVideo
+          ? hahowPipStream
+          : tryCaptureVideoStream(sourceVideo);
+      if (hahowPipSourceVideo !== sourceVideo) {
         hahowPipStream?.getTracks().forEach((track) => track.stop());
         hahowPipStream = hahowStream;
+        hahowPipSourceVideo = hahowStream ? sourceVideo : null;
       }
-      if (state.pipUi.video.srcObject !== hahowPipStream)
-        state.pipUi.video.srcObject = hahowPipStream;
-      stashSourceVideo(true);
-      state.pipUi.screen.append(state.pipUi.video);
-      globalThis.PipCompanion.PipAudio.start(
-        state.sourceVideo,
-        state.pipWindow,
-      );
-      startPipFrameTracking(state.pipUi.video);
-      if (wasPlaying) void state.pipUi.video.play().catch(() => {});
-      return true;
+      if (hahowStream) {
+        let pipVideo = state.pipUi.video;
+        if (pipVideo === sourceVideo) {
+          const pipWindow = state.pipWindow;
+          if (!pipWindow) return false;
+          pipVideo = createCapturedPipVideo(pipWindow);
+          state.pipUi.setVideo(pipVideo);
+        }
+        if (pipVideo.srcObject !== hahowStream)
+          pipVideo.srcObject = hahowStream;
+        stashSourceVideo(true);
+        state.pipUi.screen.append(pipVideo);
+        startPipFrameTracking(pipVideo);
+        if (wasPlaying) void pipVideo.play().catch(() => {});
+        else pipVideo.pause();
+        return true;
+      }
+    }
+    const previousPipVideo = state.pipUi.video;
+    if (previousPipVideo !== state.sourceVideo) {
+      previousPipVideo.srcObject = null;
+      previousPipVideo.remove?.();
     }
     state.pipUi.setVideo(state.sourceVideo);
     stashSourceVideo();
     state.pipUi.screen.append(state.sourceVideo);
     state.sourceVideo.style.cssText = "";
     globalThis.PipCompanion.ContentSubtitles.prepareNativeSubtitles();
-    globalThis.PipCompanion.PipAudio.start(state.sourceVideo, state.pipWindow);
     startPipFrameTracking(state.sourceVideo);
     if (wasPlaying) void state.sourceVideo.play().catch(() => {});
     return true;
@@ -849,14 +922,12 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     if (session.waitTimer !== null) window.clearTimeout(session.waitTimer);
     let pipVideo = video;
     if (isHahowPage()) {
-      const stream = captureVideoStream(video);
+      const stream = tryCaptureVideoStream(video);
       if (stream) {
-        pipVideo = win.document.createElement("video");
-        pipVideo.muted = true;
-        pipVideo.defaultMuted = true;
-        pipVideo.playsInline = true;
-        pipVideo.autoplay = true;
+        hahowPipStream?.getTracks().forEach((track) => track.stop());
+        pipVideo = createCapturedPipVideo(win);
         hahowPipStream = stream;
+        hahowPipSourceVideo = video;
         pipVideo.srcObject = hahowPipStream;
       }
     }
@@ -866,8 +937,6 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       ui: createPipUi(win, pipVideo),
     };
     globalThis.PipCompanion.ContentSubtitles.initializeSubtitlesOn();
-    state.pipUi?.refreshSubtitleTracks();
-    globalThis.PipCompanion.ContentSubtitles.refreshSubtitle(true);
     if (!remountSourceVideo()) return false;
     initDanmakuInPip(win, video);
     globalThis.PipCompanion.ContentSubtitles.refreshSubtitle(true);
@@ -897,6 +966,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     if (pipVideo && pipVideo !== state.sourceVideo) pipVideo.srcObject = null;
     hahowPipStream?.getTracks().forEach((track) => track.stop());
     hahowPipStream = null;
+    hahowPipSourceVideo = null;
     bilibiliPipStream?.getTracks().forEach((track) => track.stop());
     bilibiliPipStream = null;
     bilibiliPipSourceVideo = null;
@@ -915,8 +985,10 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       state.pipSession.mode === "native"
         ? state.pipSession.video
         : null;
-    if (state.sourceVideo !== video)
+    if (state.sourceVideo !== video) {
+      if (state.sourceVideo) globalThis.PipCompanion.PipAudio.stop?.();
       globalThis.PipCompanion.ContentStoryboard.reset();
+    }
     if (state.pipWindow && state.videoStash) restoreSourceVideo();
     state.sourceAbort?.abort();
     state.sourceAbort = new AbortController();
@@ -934,7 +1006,6 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
         else void pipVideo.play().catch(() => {});
       }
       globalThis.PipCompanion.ContentPlayback.updatePlaybackUi();
-      globalThis.PipCompanion.ContentSubtitles.refreshSubtitle();
     };
     const resetPipAudioToNative = () => {
       if (!globalThis.PipCompanion.PipAudio.isActiveFor(video)) return;
@@ -984,7 +1055,10 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     video.addEventListener(
       "play",
       () => {
+        notifyPipFrameActivity();
         sync();
+        if (state.pipUi)
+          globalThis.PipCompanion.ContentSubtitles.syncNativeSubtitles?.();
         setDanmakuPaused(false);
         notifySourcePlayback(true);
       },
@@ -1014,6 +1088,23 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     ]) {
       video.addEventListener(eventName, sync, { signal });
     }
+    video.addEventListener(
+      "seeked",
+      () => {
+        notifyPipFrameActivity();
+        if (state.pipUi)
+          globalThis.PipCompanion.ContentSubtitles.syncNativeSubtitles?.();
+      },
+      { signal },
+    );
+    const refreshSubtitlesOnMediaEvent = () => {
+      if (state.pipUi)
+        globalThis.PipCompanion.ContentSubtitles.refreshSubtitle(true);
+    };
+    video.addEventListener("loadedmetadata", refreshSubtitlesOnMediaEvent, {
+      signal,
+    });
+    video.addEventListener("emptied", refreshSubtitlesOnMediaEvent, { signal });
     video.addEventListener("volumechange", syncVolume, { signal });
     const trackList = video.textTracks;
     const syncSubtitles = () =>
@@ -1167,6 +1258,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     state.pipUi?.dispose();
     state.pipSession = { phase: "closed" };
     if (oldWindow && !onlyIfPaused) notifyPipState(false);
+    globalThis.PipCompanion.ContentSubtitles.onPipClosed?.();
     state.subtitleObserver?.disconnect();
     state.subtitleObserver = null;
     state.subtitleNode = null;
@@ -1223,7 +1315,6 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       }
       const documentPip = globalThis.PipCompanion.ContentVideo.getDocumentPip();
       if (!documentPip) throw new Error("Document PiP unavailable");
-      globalThis.PipCompanion.PipAudio.prepare();
       const windowPromise = documentPip.requestWindow({
         width: cachedPipSize?.width ?? 640,
         height: cachedPipSize?.height ?? 360,

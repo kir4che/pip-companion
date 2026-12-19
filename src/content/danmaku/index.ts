@@ -82,9 +82,16 @@ function isDanmakuVisible(): boolean {
   return danmakuEnabled && danmakuVisible;
 }
 
+function isPipDanmakuActive(): boolean {
+  if (!pipDanmakuRenderer) return false;
+  const pipWin =
+    state.pipWindow ?? pipDanmakuRenderer.overlay?.ownerDocument?.defaultView;
+  return !pipWin?.closed;
+}
+
 const bilibiliDanmakuController =
   globalThis.PipCompanion.ContentBilibiliDanmaku.create({
-    getRenderer: () => pipDanmakuRenderer,
+    getRenderer: () => (isPipDanmakuActive() ? pipDanmakuRenderer : null),
     isSettingsLoaded: () => danmakuSettingsLoaded,
     isVisible: isDanmakuVisible,
     getSpeedScale: () => danmakuStyle.speedScale,
@@ -140,6 +147,7 @@ function getMainPlayer(): HTMLElement | null {
 }
 
 function ensureMainRenderer(): DanmakuRendererHandle | null {
+  if (isPipDanmakuActive()) return null;
   const player = getMainPlayer();
   if (!player) return null;
   if (
@@ -152,13 +160,15 @@ function ensureMainRenderer(): DanmakuRendererHandle | null {
       player,
       {
         getStyle: () => danmakuStyle,
-        isVisible: isDanmakuVisible,
+        isVisible: () => isDanmakuVisible() && !isPipDanmakuActive(),
         isBlocked: (text) => isDanmakuBlocked(text),
       },
       { isPip: false },
     );
     mainDanmakuRenderer.setPlaybackRate(danmakuPlaybackRate);
     mainDanmakuRenderer.setPaused(danmakuPaused);
+  } else if (mainDanmakuRenderer.overlay.hidden === isDanmakuVisible()) {
+    mainDanmakuRenderer.updateVisibility();
   }
   return mainDanmakuRenderer;
 }
@@ -188,6 +198,8 @@ function initDanmakuInPip(
     video?.playbackRate ?? danmakuPlaybackRate,
   );
   pipDanmakuRenderer.setPaused(video?.paused ?? danmakuPaused);
+  mainDanmakuRenderer?.clear();
+  mainDanmakuRenderer?.updateVisibility();
 
   pipVideoAbortController?.abort();
   if (video) {
@@ -217,6 +229,7 @@ function destroyDanmakuInPip(): void {
   bilibiliDanmakuController.destroy();
   pipDanmakuRenderer?.destroy();
   pipDanmakuRenderer = null;
+  mainDanmakuRenderer?.updateVisibility();
 }
 
 function setDanmakuPaused(paused: boolean): void {
@@ -242,6 +255,10 @@ function broadcastDanmaku(
     isDanmakuBlocked(data.text)
   )
     return;
+  if (isPipDanmakuActive()) {
+    pipDanmakuRenderer?.emit(data, options);
+    return;
+  }
   const main = ensureMainRenderer();
   if (
     main &&
@@ -251,7 +268,6 @@ function broadcastDanmaku(
   ) {
     main.emit(data, options);
   }
-  pipDanmakuRenderer?.emit(data, options);
 }
 
 // 冷卻時間用來擋掉主畫面與 PiP 重複發射、以及跳轉後補發的彈幕
