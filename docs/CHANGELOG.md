@@ -1,3 +1,10 @@
+## 0.8.1
+
+- Fixed the Bilibili PiP picture freezing while audio kept playing after switching to another tab
+- Added recovery for stalled mirrored video in PiP
+- Sped up danmaku and subtitle processing
+- Fixed blocklist changes being lost while settings were loading, heat peaks falling outside the video, and screenshot filenames being cut inside an emoji
+
 ## 0.8.0
 
 - Added Huya live chat danmaku support in PiP
