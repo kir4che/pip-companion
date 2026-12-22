@@ -337,8 +337,9 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
   assert.equal(pipVideo.srcObject, stream);
   assert.equal(appendedVideo, pipVideo);
   assert.equal(video.parentNode, parent);
-  assert.equal(video.controls, true);
-  assert.equal(video.style.cssText, "object-fit: contain");
+  assert.equal(video.controls, false);
+  assert.equal(video.style.opacity, "0");
+  assert.equal(video.style.pointerEvents, "none");
   assert.equal(sourcePauseCalls, 0);
   assert.equal(sourcePlayCalls, 0);
   assert.equal(
@@ -361,8 +362,15 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
   assert.equal(pipPlayCalls, 1);
   assert.equal(sourcePauseCalls, 0);
   assert.equal(sourcePlayCalls, 0);
+  // 網站可能在 PiP 期間把影片搬到其他容器，關閉時不可搬回原位。
+  const movedParent = { isConnected: true };
+  video.parentNode = movedParent;
+  parent.insertBefore = () => assert.fail("kept video must not be moved");
   await context.PipCompanion.ContentPipLifecycle.closePiP(true, false, false);
-  assert.equal(video.parentNode, parent);
+  assert.equal(video.parentNode, movedParent);
+  assert.equal(video.controls, true);
+  assert.equal(video.style.cssText, "object-fit: contain");
+  video.parentNode = parent;
   assert.equal(sourcePauseCalls, 0);
   assert.equal(sourcePlayCalls, 0);
   assert.equal(streamStopped, true);
@@ -589,8 +597,8 @@ test("Bilibili videos in another document still open the custom Document PiP", a
   assert.equal(pipVideo.srcObject, stream);
   assert.equal(appendedVideo, pipVideo);
   assert.equal(sourceVideo.parentNode, sourceParent);
-  assert.equal(sourceVideo.controls, true);
-  assert.equal(sourceVideo.style.cssText, "object-fit: contain");
+  assert.equal(sourceVideo.controls, false);
+  assert.equal(sourceVideo.style.opacity, "0");
   await context.PipCompanion.ContentPipLifecycle.closePiP(true, false, false);
 });
 

@@ -13,6 +13,7 @@ interface VideoStash {
   inlineStyle: string;
   controls: boolean;
   placeholder: HTMLElement | null;
+  keptInPlayer: boolean;
 }
 
 type PipSession =

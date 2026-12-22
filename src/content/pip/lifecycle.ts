@@ -748,6 +748,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
         inlineStyle: video.style.cssText,
         controls: video.controls,
         placeholder: null,
+        keptInPlayer: keepInPlayer,
       };
 
       if (!keepInPlayer && rect.width > 0 && rect.height > 0 && parent) {
@@ -780,8 +781,11 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     stash.placeholder?.remove();
     video.controls = stash.controls;
     video.style.cssText = stash.inlineStyle;
+    // 留在播放器內的影片沒有被搬動過，位置交由網站管理。
     // 網站已移除的來源不要放回播放器，避免復活失效元素。
-    if (stash.parent?.isConnected && video.isConnected) {
+    if (stash.keptInPlayer) {
+      // 只需還原樣式
+    } else if (stash.parent?.isConnected && video.isConnected) {
       const next = stash.next?.parentNode === stash.parent ? stash.next : null;
       try {
         stash.parent.insertBefore(video, next);
@@ -838,6 +842,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
         state.pipUi.setVideo(pipVideo);
       }
       if (pipVideo.srcObject !== stream) pipVideo.srcObject = stream;
+      stashSourceVideo(true);
       state.pipUi.screen.append(pipVideo);
       startPipFrameTracking(pipVideo);
       if (wasPlaying) void pipVideo.play().catch(() => {});
