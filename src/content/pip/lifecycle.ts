@@ -142,6 +142,18 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     if (!video || now - pipLastRecoveryAt < PIP_FRAME_RECOVERY_COOLDOWN_MS)
       return false;
     pipLastRecoveryAt = now;
+    const source = state.sourceVideo;
+    if (
+      source &&
+      source !== video &&
+      !source.paused &&
+      source.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
+    ) {
+      const recaptured = recaptureMirroredVideo();
+      // 重新掛載會清空復原時間，補回以保留冷卻
+      pipLastRecoveryAt = now;
+      return recaptured;
+    }
     const currentTime = video.currentTime;
     video.pause();
     // 暫停後立即還原播放位置，避免延遲完成的播放請求覆蓋使用者跳轉，或在 PiP 關閉、影片放回原頁面後改動播放位置。
@@ -767,7 +779,8 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     }
     video.controls = false;
     if (keepInPlayer) {
-      video.style.opacity = "0";
+      // 用 clip-path 遮蔽而非 opacity: 0，避免擷取串流在原影片透明時停格。
+      video.style.clipPath = "inset(100%)";
       video.style.pointerEvents = "none";
     }
   }
@@ -969,13 +982,25 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     }
     const pipVideo = state.pipUi?.video;
     if (pipVideo && pipVideo !== state.sourceVideo) pipVideo.srcObject = null;
+    releaseCapturedStreams();
+    return videoRestored;
+  }
+
+  function releaseCapturedStreams() {
     hahowPipStream?.getTracks().forEach((track) => track.stop());
     hahowPipStream = null;
     hahowPipSourceVideo = null;
     bilibiliPipStream?.getTracks().forEach((track) => track.stop());
     bilibiliPipStream = null;
     bilibiliPipSourceVideo = null;
-    return videoRestored;
+  }
+
+  // 同一個 video 重新載入來源（切畫質、播放器重試）後，舊的擷取 track 仍是 live 但不再送出影格，只能重新擷取。
+  function recaptureMirroredVideo(): boolean {
+    const video = state.sourceVideo;
+    if (!video || !state.pipUi || state.pipUi.video === video) return false;
+    releaseCapturedStreams();
+    return remountSourceVideo();
   }
 
   function resumePlayback() {
@@ -1110,6 +1135,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
       signal,
     });
     video.addEventListener("emptied", refreshSubtitlesOnMediaEvent, { signal });
+    video.addEventListener("loadeddata", recaptureMirroredVideo, { signal });
     video.addEventListener("volumechange", syncVolume, { signal });
     const trackList = video.textTracks;
     const syncSubtitles = () =>

@@ -338,7 +338,7 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
   assert.equal(appendedVideo, pipVideo);
   assert.equal(video.parentNode, parent);
   assert.equal(video.controls, false);
-  assert.equal(video.style.opacity, "0");
+  assert.equal(video.style.clipPath, "inset(100%)");
   assert.equal(video.style.pointerEvents, "none");
   assert.equal(sourcePauseCalls, 0);
   assert.equal(sourcePlayCalls, 0);
@@ -596,7 +596,7 @@ test("Bilibili videos in another document still open the custom Document PiP", a
   assert.equal(appendedVideo, pipVideo);
   assert.equal(sourceVideo.parentNode, sourceParent);
   assert.equal(sourceVideo.controls, false);
-  assert.equal(sourceVideo.style.opacity, "0");
+  assert.equal(sourceVideo.style.clipPath, "inset(100%)");
   await context.PipCompanion.ContentPipLifecycle.closePiP(true, false, false);
 });
 
@@ -1009,6 +1009,7 @@ test("stalled PiP recovery does not overwrite a later seek", async () => {
 });
 
 test("Hahow captureStream creates one stream per episode, preserves original inlineStyle across remounts, and stops old tracks on switch and close", async () => {
+  let now = 0;
   let captureCount1 = 0;
   let captureCount2 = 0;
   let stopped1 = 0;
@@ -1083,7 +1084,10 @@ test("Hahow captureStream creates one stream per episode, preserves original inl
       style,
       getBoundingClientRect: () => ({ width: 640, height: 360 }),
       captureStream: onCapture,
-      addEventListener() {},
+      listeners: {},
+      addEventListener(type, listener) {
+        (this.listeners[type] ??= []).push(listener);
+      },
       removeEventListener() {},
       play: async () => {},
       pause() {
@@ -1178,9 +1182,9 @@ test("Hahow captureStream creates one stream per episode, preserves original inl
     document: doc,
     location: { hostname: "hahow.in" },
     console,
-    performance: { now: () => 0 },
+    performance: { now: () => now },
     getComputedStyle: () => ({ display: "block" }),
-    HTMLMediaElement: { HAVE_CURRENT_DATA: 2 },
+    HTMLMediaElement: { HAVE_CURRENT_DATA: 2, HAVE_FUTURE_DATA: 3 },
     DOMException,
     window: {
       clearTimeout() {},
@@ -1263,7 +1267,7 @@ test("Hahow captureStream creates one stream per episode, preserves original inl
   assert.equal((await lifecycle.openPiP()).ok, true);
   assert.equal(captureCount1, 1, "stream must be created only once on open");
   assert.equal(activePipVideo.srcObject, stream1);
-  assert.equal(video1.style.opacity, "0");
+  assert.equal(video1.style.clipPath, "inset(100%)");
 
   // 重複 remount 不得再次 captureStream，也不得覆蓋原始 inlineStyle
   assert.equal(context.remountSourceVideoForTest(), true);
@@ -1280,7 +1284,22 @@ test("Hahow captureStream creates one stream per episode, preserves original inl
   assert.equal(video1.controls, true);
   assert.equal(captureCount2, 1);
   assert.equal(activePipVideo.srcObject, stream2);
-  assert.equal(video2.style.opacity, "0");
+  assert.equal(video2.style.clipPath, "inset(100%)");
+
+  // 同一支影片重新載入來源後，舊 track 不再送影格，必須重新擷取
+  for (const listener of video2.listeners.loadeddata) listener();
+  assert.equal(captureCount2, 2, "source reload must recapture the stream");
+  assert.equal(stopped2, 1);
+
+  // 鏡像停格但來源仍在播放：重新擷取，且冷卻期內不重複
+  now = 3000;
+  assert.equal(lifecycle.recoverStalledPipVideo(), true);
+  assert.equal(captureCount2, 3, "a stalled mirror must be recaptured");
+  now = 6000;
+  assert.equal(lifecycle.recoverStalledPipVideo(), false);
+  assert.equal(captureCount2, 3);
+  assert.equal(video2.style.clipPath, "inset(100%)");
+  stopped2 = 0;
 
   // 關閉 PiP：停止 stream2 並完整還原 video2
   await lifecycle.closePiP(true, false, false);
