@@ -5,7 +5,8 @@ globalThis.PipCompanion.subtitleSettings = (() => {
   const STORAGE_KEY = "subtitleStyle";
   const SECONDARY_STORAGE_KEY = "secondarySubtitleStyle";
   const LAYOUT_STORAGE_KEY = "subtitleLayout";
-  const FONT_FAMILIES = globalThis.PipCompanion.danmakuSettings.FONT_FAMILIES;
+  const { FONT_FAMILIES, clamp, normalizeFontFamily } =
+    globalThis.PipCompanion.danmakuSettings;
   const DEFAULTS: SubtitleStyleSettings = {
     fontFamily: "default",
     fontWeight: 400,
@@ -54,49 +55,25 @@ globalThis.PipCompanion.subtitleSettings = (() => {
     return `rgba(${color.join(", ")}, ${alpha})`;
   }
 
-  function isSubtitleFontFamily(value: unknown): value is SubtitleFontFamily {
-    return typeof value === "string" && Object.hasOwn(FONT_FAMILIES, value);
-  }
+  const color = (input: unknown, fallback: string) =>
+    typeof input === "string" && /^#[\da-f]{6}$/i.test(input)
+      ? input.toLowerCase()
+      : fallback;
 
   function normalize(
     value: unknown,
     defaults: SubtitleStyleSettings = DEFAULTS,
   ): SubtitleStyleSettings {
     const settings = globalThis.PipCompanion.util.isRecord(value) ? value : {};
-    const clamp = (
-      input: unknown,
-      min: number,
-      max: number,
-      step: number,
-      fallback: number,
-    ) => {
-      if (typeof input !== "number" || !Number.isFinite(input)) return fallback;
-      const bounded = Math.max(min, Math.min(max, input));
-      return min + Math.round((bounded - min) / step) * step;
-    };
-    const storedFontFamily = settings.fontFamily;
-    const fontFamilyValue =
-      storedFontFamily === "system"
-        ? "default"
-        : storedFontFamily === "newSong"
-          ? "song"
-          : storedFontFamily;
-    const fontFamily = isSubtitleFontFamily(fontFamilyValue)
-      ? fontFamilyValue
-      : defaults.fontFamily;
     const storedEdgeStyle = settings.edgeStyle;
     const edgeStyleValue =
       storedEdgeStyle === "outline-shadow" ? "outline" : storedEdgeStyle;
     const edgeStyle =
       EDGE_STYLES.find((style) => style === edgeStyleValue) ??
       defaults.edgeStyle;
-    const color = (input: unknown, fallback: string) =>
-      typeof input === "string" && /^#[\da-f]{6}$/i.test(input)
-        ? input.toLowerCase()
-        : fallback;
 
     return {
-      fontFamily,
+      fontFamily: normalizeFontFamily(settings.fontFamily, defaults.fontFamily),
       fontWeight: clamp(
         settings.fontWeight,
         100,
@@ -176,21 +153,6 @@ globalThis.PipCompanion.subtitleSettings = (() => {
 
   function normalizeLayout(value: unknown): SubtitleLayoutSettings {
     const settings = globalThis.PipCompanion.util.isRecord(value) ? value : {};
-    const clamp = (
-      input: unknown,
-      min: number,
-      max: number,
-      step: number,
-      fallback: number,
-    ) => {
-      if (typeof input !== "number" || !Number.isFinite(input)) return fallback;
-      const bounded = Math.max(min, Math.min(max, input));
-      return min + Math.round((bounded - min) / step) * step;
-    };
-    const color = (input: unknown, fallback: string) =>
-      typeof input === "string" && /^#[\da-f]{6}$/i.test(input)
-        ? input.toLowerCase()
-        : fallback;
     return {
       backgroundColor: color(
         settings.backgroundColor,

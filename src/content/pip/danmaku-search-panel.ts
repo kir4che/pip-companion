@@ -29,7 +29,6 @@ globalThis.PipCompanion.danmakuSearchPanel = {
 
     let currentMessages: DanmakuData[] = [];
     let currentResults: DanmakuSearchResult[] = [];
-    let currentDuration: number | undefined;
     let activeResultIndex = -1;
     let cachedPeaks: DanmakuHeatPeak[] | null = null;
     let cachedPeaksMessageCount = -1;
@@ -142,7 +141,7 @@ globalThis.PipCompanion.danmakuSearchPanel = {
       }
       heatList.replaceChildren();
       const messages = options.getMessages?.() || currentMessages;
-      const duration = options.getDuration?.() ?? currentDuration;
+      const duration = options.getDuration?.();
 
       let peaks: DanmakuHeatPeak[];
       if (cachedPeaks && cachedPeaksMessageCount === messages.length)
@@ -453,18 +452,6 @@ globalThis.PipCompanion.danmakuSearchPanel = {
       }
     }
 
-    function setMessages(messages: DanmakuData[], duration?: number): void {
-      if (messages !== currentMessages) {
-        cachedPeaks = null;
-        cachedPeaksMessageCount = -1;
-      }
-      currentMessages = messages;
-      if (messages.length > 0 && loadStatus !== "loading")
-        loadStatus = "success";
-      if (typeof duration === "number") currentDuration = duration;
-      if (!panel.hidden) refreshView();
-    }
-
     toggle.addEventListener("click", (e) => {
       e.stopPropagation();
       togglePanel();
@@ -488,7 +475,6 @@ globalThis.PipCompanion.danmakuSearchPanel = {
       close,
       togglePanel,
       isOpen,
-      setMessages,
     };
   },
 };

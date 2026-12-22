@@ -56,6 +56,23 @@ globalThis.PipCompanion.danmakuSearch = (() => {
     return results;
   }
 
+  function mostFrequentText(messages: DanmakuData[]): string {
+    const counts = new Map<string, number>();
+    for (const { text } of messages) {
+      const trimmed = typeof text === "string" ? text.trim() : "";
+      if (trimmed.length >= 2 && trimmed.length <= 40)
+        counts.set(trimmed, (counts.get(trimmed) ?? 0) + 1);
+    }
+    let result = "";
+    let max = 0;
+    for (const [text, count] of counts)
+      if (count > max) {
+        max = count;
+        result = text;
+      }
+    return result;
+  }
+
   function calculateDanmakuHeatPeaks(
     messages: DanmakuData[],
     duration?: number,
@@ -72,100 +89,51 @@ globalThis.PipCompanion.danmakuSearch = (() => {
     const minDistanceSeconds =
       options.minDistanceSeconds ?? DEFAULT_MIN_DISTANCE_SECONDS;
 
-    const validMessages: { time: number; text: string }[] = [];
-    let maxTimeFound = 0;
+    const hasDuration =
+      typeof duration === "number" && Number.isFinite(duration) && duration > 0;
+    let endTime = hasDuration ? duration : 0;
 
+    // 只記有彈幕的區段，異常大的時間戳才不會配置出巨大陣列
+    const buckets = new Map<number, DanmakuData[]>();
     for (const msg of messages) {
+      const time = msg.replayTime;
       if (
-        typeof msg.replayTime !== "number" ||
-        !Number.isFinite(msg.replayTime) ||
-        msg.replayTime < 0
+        typeof time !== "number" ||
+        !Number.isFinite(time) ||
+        time < 0 ||
+        // 超過片長的彈幕無法跳轉，不列入熱點
+        (hasDuration && time > duration)
       )
         continue;
 
-      const time = msg.replayTime;
-      if (time > maxTimeFound) maxTimeFound = time;
-      validMessages.push({
-        time,
-        text: typeof msg.text === "string" ? msg.text.trim() : "",
-      });
+      if (time > endTime) endTime = time;
+      const bIndex = Math.floor(time / bucketSeconds);
+      const bucket = buckets.get(bIndex);
+      if (bucket) bucket.push(msg);
+      else buckets.set(bIndex, [msg]);
     }
 
-    if (validMessages.length === 0) return [];
+    const candidates = [...buckets]
+      .filter(([, bucket]) => bucket.length >= 2)
+      .sort(([a, x], [b, y]) => y.length - x.length || a - b);
 
-    const maxTime =
-      typeof duration === "number" && Number.isFinite(duration) && duration > 0
-        ? duration
-        : maxTimeFound;
-
-    const bucketCount = Math.max(1, Math.ceil(maxTime / bucketSeconds) + 1);
-    const counts = new Uint32Array(bucketCount);
-
-    for (const item of validMessages) {
-      const bIndex = Math.min(
-        bucketCount - 1,
-        Math.floor(item.time / bucketSeconds),
-      );
-      counts[bIndex] = (counts[bIndex] || 0) + 1;
-    }
-
-    const candidateIndices: number[] = [];
-    for (let i = 0; i < bucketCount; i++) {
-      if ((counts[i] || 0) >= 2) {
-        candidateIndices.push(i);
-      }
-    }
-
-    candidateIndices.sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
-
-    const peakBuckets: number[] = [];
     const peaks: DanmakuHeatPeak[] = [];
 
-    for (const bIndex of candidateIndices) {
-      const peakCenterTime =
-        bIndex * bucketSeconds + Math.floor(bucketSeconds / 2);
-
-      const isTooClose = peaks.some(
-        (p) => Math.abs(p.time - peakCenterTime) < minDistanceSeconds,
+    for (const [bIndex, bucket] of candidates) {
+      const time = Math.min(
+        endTime,
+        bIndex * bucketSeconds + Math.floor(bucketSeconds / 2),
       );
-      if (isTooClose) continue;
+      if (peaks.some((p) => Math.abs(p.time - time) < minDistanceSeconds))
+        continue;
 
-      peakBuckets.push(bIndex);
       peaks.push({
-        time: peakCenterTime,
-        count: counts[bIndex] || 0,
-        representativeText: "",
+        time,
+        count: bucket.length,
+        representativeText: mostFrequentText(bucket),
       });
 
       if (peaks.length >= topN) break;
-    }
-
-    if (peaks.length > 0) {
-      const textMaps = peakBuckets.map(() => new Map<string, number>());
-      for (const item of validMessages) {
-        const bIndex = Math.floor(item.time / bucketSeconds);
-        const pIdx = peakBuckets.indexOf(bIndex);
-        if (pIdx !== -1 && item.text.length >= 2 && item.text.length <= 40) {
-          const map = textMaps[pIdx];
-          if (map) map.set(item.text, (map.get(item.text) || 0) + 1);
-        }
-      }
-
-      for (let j = 0; j < peaks.length; j++) {
-        const peak = peaks[j];
-        const map = textMaps[j];
-        if (!peak || !map) continue;
-        let repText = "";
-        let maxFreq = 0;
-        for (const [txt, freq] of map.entries()) {
-          if (freq > maxFreq) {
-            maxFreq = freq;
-            repText = txt;
-          }
-        }
-        if (!repText && map.size > 0) repText = map.keys().next().value || "";
-        peak.representativeText = repText;
-      }
     }
 
     return peaks;

@@ -748,7 +748,9 @@ globalThis.PipCompanion.util = (() => {
       Period: ".",
     };
     const key =
-      keyLabels[value.code] ??
+      (Object.hasOwn(keyLabels, value.code)
+        ? keyLabels[value.code]
+        : undefined) ??
       (value.code.startsWith("Key")
         ? value.code.slice(3)
         : value.code.startsWith("Digit")

@@ -586,11 +586,6 @@ body {
   gap: 12px;
 }
 
-.field-hint {
-  margin: 0;
-  font-size: 12px;
-}
-
 .translation-field-heading .key-link {
   flex: 0 0 auto;
   color: #93c5fd;

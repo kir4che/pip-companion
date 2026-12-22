@@ -34,18 +34,39 @@ cpSync("_locales", `${out}/_locales`, { recursive: true });
 const manifest = JSON.parse(readFileSync("manifest.json", "utf8"));
 manifest.content_scripts[0].js = contentScriptFiles;
 writeFileSync(`${out}/manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
-const locales = Object.fromEntries(
-  ["en", "zh_TW", "zh_CN", "ja", "ko", "es", "pt_BR", "vi", "id"].map(
-    (locale) => [
-      locale,
-      JSON.parse(readFileSync(`_locales/${locale}/messages.json`, "utf8")),
-    ],
-  ),
-);
+// 每個頁面都會載入這個檔案但只用到一種語系，所以存成字串、用到才 JSON.parse
+const localeGetters = [
+  "en",
+  "zh_TW",
+  "zh_CN",
+  "ja",
+  "ko",
+  "es",
+  "pt_BR",
+  "vi",
+  "id",
+].map((locale) => {
+  const messages = JSON.parse(
+    readFileSync(`_locales/${locale}/messages.json`, "utf8"),
+  );
+  const source = JSON.stringify(JSON.stringify(messages));
+  return `get ${locale}() { return define(this, "${locale}", ${source}); }`;
+});
 mkdirSync(`${out}/shared`, { recursive: true });
 writeFileSync(
   `${out}/shared/locales.js`,
-  `globalThis.PipCompanion = globalThis.PipCompanion || {};\nglobalThis.PipCompanion.locales = ${JSON.stringify(locales)};\n`,
+  `globalThis.PipCompanion = globalThis.PipCompanion || {};
+globalThis.PipCompanion.locales = (() => {
+  const define = (locales, key, source) => {
+    const value = JSON.parse(source);
+    Object.defineProperty(locales, key, { value });
+    return value;
+  };
+  return {
+    ${localeGetters.join(",\n    ")}
+  };
+})();
+`,
 );
 
 console.log(`copied static files to ${out}/`);

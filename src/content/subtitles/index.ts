@@ -1562,11 +1562,9 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
   return {
     initializeSubtitlesOn,
     setNativeSubtitleVideo,
-    setSubtitleEnabledOverride,
     setSubtitlesEnabledFromPipShortcut,
     onTranslationPreferencesChanged,
     onTranslationConfigChanged,
-    cancelSubtitleInitialization,
     isSubtitleTranslationSuspended: () => subtitleTranslationSuspended,
     resumeSubtitleTranslation,
     hasSubtitleSource,
@@ -1581,6 +1579,5 @@ globalThis.PipCompanion.ContentSubtitles = (() => {
     restoreNativeSubtitleModes,
     syncNativeSubtitles,
     renderSubtitle,
-    suppressNativeSubtitles,
   };
 })();

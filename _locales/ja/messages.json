@@ -119,7 +119,6 @@
   "popupDepressed": { "message": "沈み込み" },
   "popupOutline": { "message": "アウトライン" },
   "popupEdgeColor": { "message": "縁取り色" },
-  "popupOutlineWidth": { "message": "縁取りの幅" },
   "popupEdgeIntensity": { "message": "効果の強さ" },
   "popupLineHeight": { "message": "行の高さ" },
   "popupResetSubtitleStyle": { "message": "字幕スタイルをリセット" },
@@ -341,9 +340,6 @@
   "pipTranslationSecondaryUnavailable": {
     "message": "選択した字幕を読み込めませんでした。別のトラックをお試しください。"
   },
-  "pipTranslationLanguagesUnavailable": {
-    "message": "言語一覧を読み込めませんでした。既定の選択肢を使用しています。パネルを開き直して再試行してください。"
-  },
   "pipTranslationServiceUnavailable": {
     "message": "この翻訳サービスはまだ設定されていません。設定画面で API キーを追加してください。"
   },
@@ -382,12 +378,6 @@
   },
   "popupExtraDanmakuConnected": { "message": "ソースに接続しました。" },
   "optionsPlayerControls": { "message": "PiP 操作をカスタマイズ" },
-  "optionsPlayerControlsDesc": {
-    "message": "アイコンをドラッグして並べ替えたり非表示にできます。「設定を保存」をクリックして適用します。"
-  },
-  "optionsPlayerControlsHelpLabel": {
-    "message": "PiP 操作のカスタマイズについて"
-  },
   "optionsPlayerControlsActive": {
     "message": "プレーヤーバーに表示中（ドラッグで並べ替え、下へドラッグで非表示）"
   },
@@ -398,12 +388,9 @@
     "message": "プレーヤーバーに操作がありません。下からドラッグまたは追加してください。"
   },
   "optionsPlayerControlsSave": { "message": "設定を保存" },
-  "optionsPlayerControlsReset": { "message": "既定に戻す" },
-  "optionsPlayerControlsRevert": { "message": "変更を破棄" },
   "optionsPlayerControlsSaved": {
     "message": "プレーヤー操作の設定を保存しました！"
   },
-  "optionsPlayerControlsUnsaved": { "message": "未保存の変更" },
   "optionsPlayerControlsItemPlay": { "message": "再生 / 一時停止" },
   "optionsPlayerControlsItemDanmakuSend": { "message": "弾幕を送信" },
   "optionsPlayerControlsItemNext": { "message": "次のエピソード" },

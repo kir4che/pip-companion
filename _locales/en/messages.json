@@ -305,9 +305,6 @@
   "popupEdgeColor": {
     "message": "Edge color"
   },
-  "popupOutlineWidth": {
-    "message": "Outline width"
-  },
   "popupEdgeIntensity": {
     "message": "Effect intensity"
   },
@@ -725,9 +722,6 @@
   "pipTranslationSecondaryUnavailable": {
     "message": "Couldn't load the selected subtitles. Try another track."
   },
-  "pipTranslationLanguagesUnavailable": {
-    "message": "Couldn't load the language list. Using built-in options; reopen the panel to retry."
-  },
   "pipTranslationServiceUnavailable": {
     "message": "This translation service is not set up yet. Add an API key in Settings."
   },
@@ -776,12 +770,6 @@
   "optionsPlayerControls": {
     "message": "Customize PiP controls"
   },
-  "optionsPlayerControlsDesc": {
-    "message": "Drag icons to reorder or hide. Click \"Save settings\" to apply changes."
-  },
-  "optionsPlayerControlsHelpLabel": {
-    "message": "About customizing PiP controls"
-  },
   "optionsPlayerControlsActive": {
     "message": "Visible in player bar (drag to reorder or drag down to hide)"
   },
@@ -794,17 +782,8 @@
   "optionsPlayerControlsSave": {
     "message": "Save settings"
   },
-  "optionsPlayerControlsReset": {
-    "message": "Reset to default"
-  },
-  "optionsPlayerControlsRevert": {
-    "message": "Discard changes"
-  },
   "optionsPlayerControlsSaved": {
     "message": "Player controls configuration saved successfully!"
-  },
-  "optionsPlayerControlsUnsaved": {
-    "message": "Unsaved changes"
   },
   "optionsPlayerControlsItemPlay": {
     "message": "Play / pause"

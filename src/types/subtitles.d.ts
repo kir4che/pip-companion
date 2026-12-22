@@ -345,10 +345,6 @@ interface StandardTextTrackProvider {
     video: HTMLVideoElement | null,
     preferred: TextTrack | null,
   ): TextTrack | null;
-  getLines(
-    video: HTMLVideoElement | null,
-    selected: TextTrack | null,
-  ): SubtitleLine[];
   getActiveLines(
     video: HTMLVideoElement | null,
     selected: TextTrack,

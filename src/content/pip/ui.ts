@@ -869,9 +869,6 @@ globalThis.PipCompanion.PipUI = (() => {
       timeDuration,
       miniProgress,
       miniProgressFill,
-      timeTooltip,
-      timeTooltipThumb,
-      timeTooltipText,
       dispose: () => {
         eventScope.dispose();
         for (const select of pipSelects)
@@ -898,10 +895,6 @@ globalThis.PipCompanion.PipUI = (() => {
         }
       },
       setDanmakuEnabled: (enabled: boolean) => setDanmakuEnabled(enabled),
-      openDanmakuSearch: () => danmakuSearch.open(),
-      toggleDanmakuSearch: () => danmakuSearch.togglePanel(),
-      setDanmakuMessages: (messages: DanmakuData[], duration?: number) =>
-        danmakuSearch.setMessages(messages, duration),
       setThumbnailPreviewEnabled: (enabled: boolean) => {
         if (!enabled) clearTimeTooltipThumb();
       },
@@ -1230,13 +1223,6 @@ globalThis.PipCompanion.PipUI = (() => {
       danmakuSearch.close();
     });
 
-    const originalSearchOpen = danmakuSearch.open;
-    danmakuSearch.open = () => {
-      closePlaylist();
-      closeTranslationPanel();
-      closeDanmakuSendPanel();
-      originalSearchOpen();
-    };
     const originalSearchTogglePanel = danmakuSearch.togglePanel;
     danmakuSearch.togglePanel = () => {
       if (!danmakuSearch.isOpen()) {

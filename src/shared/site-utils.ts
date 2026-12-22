@@ -41,10 +41,10 @@ globalThis.PipCompanion.site = (() => {
   function parseYouTubeVideoId(href: string): string | null {
     try {
       const url = new URL(href);
-      const videoId = url.searchParams.get("v");
-      if (videoId) return videoId;
       return (
-        url.pathname.match(/^\/(?:live|shorts|embed)\/([^/?]+)/)?.[1] ?? null
+        url.pathname.match(/^\/(?:live|shorts|embed)\/([^/?]+)/)?.[1] ||
+        url.searchParams.get("v") ||
+        null
       );
     } catch {
       return null;

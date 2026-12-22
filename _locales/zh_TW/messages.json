@@ -305,9 +305,6 @@
   "popupEdgeColor": {
     "message": "邊緣顏色"
   },
-  "popupOutlineWidth": {
-    "message": "描邊粗細"
-  },
   "popupEdgeIntensity": {
     "message": "效果強度"
   },
@@ -725,9 +722,6 @@
   "pipTranslationSecondaryUnavailable": {
     "message": "無法載入所選字幕"
   },
-  "pipTranslationLanguagesUnavailable": {
-    "message": "語言清單載入失敗，暫用內建選項，重開面板可重試。"
-  },
   "pipTranslationServiceUnavailable": {
     "message": "此翻譯服務尚未設定，請至設定頁填寫 API 金鑰。"
   },
@@ -776,12 +770,6 @@
   "optionsPlayerControls": {
     "message": "自訂 PiP 播放列"
   },
-  "optionsPlayerControlsDesc": {
-    "message": "拖曳圖示可自訂順序與顯示項目，調整後需點擊「儲存設定」套用。"
-  },
-  "optionsPlayerControlsHelpLabel": {
-    "message": "關於自訂 PiP 播放列"
-  },
   "optionsPlayerControlsActive": {
     "message": "播放列顯示項目（可拖曳排序或拖至下方隱藏）"
   },
@@ -794,17 +782,8 @@
   "optionsPlayerControlsSave": {
     "message": "儲存設定"
   },
-  "optionsPlayerControlsReset": {
-    "message": "重設為預設值"
-  },
-  "optionsPlayerControlsRevert": {
-    "message": "還原變更"
-  },
   "optionsPlayerControlsSaved": {
     "message": "播放列設定已成功儲存！"
-  },
-  "optionsPlayerControlsUnsaved": {
-    "message": "有未儲存的變更"
   },
   "optionsPlayerControlsItemPlay": {
     "message": "播放 / 暫停"

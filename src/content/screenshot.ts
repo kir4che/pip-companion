@@ -6,9 +6,11 @@ globalThis.PipCompanion.ContentScreenshot = (() => {
       document.title
         .replace(/\s*[-–]\s*(YouTube|Twitch)\s*$/i, "")
         .replace(/[\\/:*?"<>|\r\n\t]/g, "_")
-        .replace(/^\.+/, "")
-        .trim()
-        .slice(0, 80) || "Screenshot";
+        .replace(/^[.\s]+/, "")
+        .slice(0, 80)
+        // 截斷點可能落在 emoji 中間，留下半個字元
+        .replace(/[\ud800-\udbff]$/, "")
+        .trim() || "Screenshot";
 
     const now = new Date();
     const pad = (n: number, width = 2) => String(n).padStart(width, "0");

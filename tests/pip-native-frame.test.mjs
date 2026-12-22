@@ -509,7 +509,6 @@ test("Bilibili videos in another document still open the custom Document PiP", a
       get: (_target, key) => {
         if (key === "VOLUME_ICON_PATH" || key === "MUTED_VOLUME_ICON_PATH")
           return "";
-        if (key === "getCapabilities") return () => ({ danmakuSend: false });
         return () => {};
       },
     },
@@ -559,7 +558,6 @@ test("Bilibili videos in another document still open the custom Document PiP", a
       ContentStoryboard: noopApi,
       ContentFeedback: noopApi,
       ContentDanmakuSender: noopApi,
-      ContentPlatform: { getCapabilities: () => ({ danmakuSend: false }) },
       ContentScreenshot: noopApi,
       ContentDanmakuSearch: noopApi,
       ContentDanmakuJump: noopApi,
@@ -949,8 +947,11 @@ test("stalled PiP recovery does not overwrite a later seek", async () => {
         showFrameStepIcon() {},
       },
       ContentScreenshot: { savePipScreenshot() {} },
-      ContentDanmakuSender: { getCharacterLimit: () => 100, send() {} },
-      ContentPlatform: { getCapabilities: () => ({ danmakuSend: false }) },
+      ContentDanmakuSender: {
+        isSupportedPage: () => false,
+        getCharacterLimit: () => 100,
+        send() {},
+      },
       PipAudio: {
         prepare() {},
         start() {
@@ -1167,12 +1168,7 @@ test("Hahow captureStream creates one stream per episode, preserves original inl
   const noop = new Proxy(
     {},
     {
-      get: (_t, key) =>
-        key === "VOLUME_ICON_PATH"
-          ? ""
-          : key === "getCapabilities"
-            ? () => ({ danmakuSend: false })
-            : () => {},
+      get: (_t, key) => (key === "VOLUME_ICON_PATH" ? "" : () => {}),
     },
   );
   const context = {
@@ -1215,7 +1211,6 @@ test("Hahow captureStream creates one stream per episode, preserves original inl
       ContentStoryboard: noop,
       ContentFeedback: noop,
       ContentDanmakuSender: noop,
-      ContentPlatform: { getCapabilities: () => ({ danmakuSend: false }) },
       ContentScreenshot: noop,
       ContentDanmakuSearch: noop,
       ContentDanmakuJump: noop,
@@ -1392,12 +1387,7 @@ test("frame stall tracking throttles requestVideoFrameCallback probes and still 
   const noop = new Proxy(
     {},
     {
-      get: (_t, key) =>
-        key === "VOLUME_ICON_PATH"
-          ? ""
-          : key === "getCapabilities"
-            ? () => ({ danmakuSend: false })
-            : () => {},
+      get: (_t, key) => (key === "VOLUME_ICON_PATH" ? "" : () => {}),
     },
   );
   const context = {
@@ -1433,7 +1423,6 @@ test("frame stall tracking throttles requestVideoFrameCallback probes and still 
       ContentStoryboard: noop,
       ContentFeedback: noop,
       ContentDanmakuSender: noop,
-      ContentPlatform: { getCapabilities: () => ({ danmakuSend: false }) },
       ContentScreenshot: noop,
       ContentDanmakuSearch: noop,
       ContentDanmakuJump: noop,

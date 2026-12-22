@@ -123,7 +123,6 @@
   "popupDepressed": { "message": "Chìm xuống" },
   "popupOutline": { "message": "Viền ngoài" },
   "popupEdgeColor": { "message": "Màu viền" },
-  "popupOutlineWidth": { "message": "Độ rộng viền" },
   "popupEdgeIntensity": { "message": "Cường độ hiệu ứng" },
   "popupLineHeight": { "message": "Chiều cao dòng" },
   "popupResetSubtitleStyle": { "message": "Đặt lại kiểu phụ đề" },
@@ -343,9 +342,6 @@
   "pipTranslationSecondaryUnavailable": {
     "message": "Không thể tải phụ đề đã chọn. Hãy thử bản phụ đề khác."
   },
-  "pipTranslationLanguagesUnavailable": {
-    "message": "Không thể tải danh sách ngôn ngữ. Đang dùng tùy chọn tích hợp; hãy mở lại bảng để thử lại."
-  },
   "pipTranslationServiceUnavailable": {
     "message": "Dịch vụ dịch này chưa được thiết lập. Hãy thêm khóa API trong Cài đặt."
   },
@@ -380,12 +376,6 @@
   "popupExtraDanmakuConnecting": { "message": "Đang tìm hoặc mở tab nguồn…" },
   "popupExtraDanmakuConnected": { "message": "Đã kết nối nguồn." },
   "optionsPlayerControls": { "message": "Tùy chỉnh điều khiển PiP" },
-  "optionsPlayerControlsDesc": {
-    "message": "Kéo biểu tượng để sắp xếp lại hoặc ẩn. Nhấp \"Lưu cài đặt\" để áp dụng thay đổi."
-  },
-  "optionsPlayerControlsHelpLabel": {
-    "message": "Giới thiệu về tùy chỉnh điều khiển PiP"
-  },
   "optionsPlayerControlsActive": {
     "message": "Hiển thị trên thanh trình phát (kéo để sắp xếp lại hoặc kéo xuống để ẩn)"
   },
@@ -396,12 +386,9 @@
     "message": "Hiện không có điều khiển nào trên thanh trình phát. Hãy kéo hoặc thêm mục từ bên dưới."
   },
   "optionsPlayerControlsSave": { "message": "Lưu cài đặt" },
-  "optionsPlayerControlsReset": { "message": "Đặt lại mặc định" },
-  "optionsPlayerControlsRevert": { "message": "Hủy thay đổi" },
   "optionsPlayerControlsSaved": {
     "message": "Đã lưu cấu hình điều khiển trình phát thành công!"
   },
-  "optionsPlayerControlsUnsaved": { "message": "Thay đổi chưa lưu" },
   "optionsPlayerControlsItemPlay": { "message": "Phát / Tạm dừng" },
   "optionsPlayerControlsItemDanmakuSend": { "message": "Gửi danmaku" },
   "optionsPlayerControlsItemNext": { "message": "Tập tiếp theo" },

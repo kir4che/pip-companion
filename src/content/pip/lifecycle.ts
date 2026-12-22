@@ -664,7 +664,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
         toggleDanmaku:
           globalThis.PipCompanion.ContentPlayback.toggleDanmakuFromShortcut,
         canSendDanmaku:
-          globalThis.PipCompanion.ContentPlatform.getCapabilities().danmakuSend,
+          globalThis.PipCompanion.ContentDanmakuSender.isSupportedPage(),
         getDanmakuCharacterLimit:
           globalThis.PipCompanion.ContentDanmakuSender.getCharacterLimit,
         sendDanmaku: globalThis.PipCompanion.ContentDanmakuSender.send,
@@ -1451,6 +1451,5 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     isPipVideoStalled,
     recoverStalledPipVideo,
     openPiP,
-    restorePipBounds,
   };
 })();

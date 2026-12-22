@@ -57,29 +57,29 @@ globalThis.PipCompanion.danmakuSettings = (() => {
     return typeof value === "string" && Object.hasOwn(FONT_FAMILIES, value);
   }
 
+  const clamp = (
+    input: unknown,
+    min: number,
+    max: number,
+    step: number,
+    fallback: number,
+  ) => {
+    if (typeof input !== "number" || !Number.isFinite(input)) return fallback;
+    const bounded = Math.max(min, Math.min(max, input));
+    return min + Math.round((bounded - min) / step) * step;
+  };
+
+  function normalizeFontFamily(
+    value: unknown,
+    fallback: DanmakuFontFamily,
+  ): DanmakuFontFamily {
+    const migrated =
+      value === "system" ? "default" : value === "newSong" ? "song" : value;
+    return isDanmakuFontFamily(migrated) ? migrated : fallback;
+  }
+
   function normalize(value: unknown): DanmakuStyleSettings {
     const settings = globalThis.PipCompanion.util.isRecord(value) ? value : {};
-    const clamp = (
-      input: unknown,
-      min: number,
-      max: number,
-      step: number,
-      fallback: number,
-    ) => {
-      if (typeof input !== "number" || !Number.isFinite(input)) return fallback;
-      const bounded = Math.max(min, Math.min(max, input));
-      return min + Math.round((bounded - min) / step) * step;
-    };
-    const storedFontFamily = settings.fontFamily;
-    const fontFamilyValue =
-      storedFontFamily === "system"
-        ? "default"
-        : storedFontFamily === "newSong"
-          ? "song"
-          : storedFontFamily;
-    const fontFamily = isDanmakuFontFamily(fontFamilyValue)
-      ? fontFamilyValue
-      : DEFAULTS.fontFamily;
     const requestedSpeedScale = settings.speedScale;
     const speedOptions = getSpeedOptions();
     const speedScale =
@@ -95,7 +95,7 @@ globalThis.PipCompanion.danmakuSettings = (() => {
           )
         : DEFAULTS.speedScale;
     return {
-      fontFamily,
+      fontFamily: normalizeFontFamily(settings.fontFamily, DEFAULTS.fontFamily),
       fontSizeScale: clamp(
         settings.fontSizeScale,
         50,
@@ -126,6 +126,8 @@ globalThis.PipCompanion.danmakuSettings = (() => {
   return {
     STORAGE_KEY,
     FONT_FAMILIES,
+    clamp,
+    normalizeFontFamily,
     get SPEED_OPTIONS() {
       return getSpeedOptions();
     },

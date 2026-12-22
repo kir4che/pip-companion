@@ -42,7 +42,6 @@ export const contentScriptFiles = [
   "content/danmaku/sender/youtube.js",
   "content/danmaku/sender/index.js",
   "content/danmaku/index.js",
-  "content/platform.js",
   "content/video-source.js",
   "content/subtitles/providers/standard-text-track.js",
   "content/subtitles/generic-overlay-detection.js",

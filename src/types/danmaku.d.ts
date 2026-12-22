@@ -42,11 +42,6 @@ interface DanmakuPendingItem {
   queuedAt: number;
 }
 
-interface LaneOccupancy {
-  left: number;
-  right: number;
-}
-
 interface ReplayMessageEntry {
   data: DanmakuData;
   replayTime: number;
@@ -100,8 +95,6 @@ interface DanmakuRendererHandle {
   setPlaybackRate(rate: number): void;
   clear(): void;
   purgeBlocked?(predicate: (text?: string | null) => boolean): void;
-  beginSeekRestore(): void;
-  endSeekRestore(): void;
   emit(data: DanmakuData, options?: DanmakuEmitOptions): void;
   destroy(): void;
 }
@@ -171,12 +164,9 @@ interface ContentDanmakuSourcesApi {
 interface ContentYouTubeDanmakuDependencies {
   relay?: boolean;
   lateToleranceSeconds: number;
-  restoreWindowSeconds: number;
   isSettingsLoaded(): boolean;
   isVisible(): boolean;
   getSourceVideo(): HTMLVideoElement | null;
-  getMainRenderer(): DanmakuRendererHandle | null;
-  getPipRenderer(): DanmakuRendererHandle | null;
   ensureMainRenderer(): DanmakuRendererHandle | null;
   broadcast(data: DanmakuData, options?: DanmakuEmitOptions): void;
   clear(): void;
@@ -245,7 +235,6 @@ interface DanmakuSearchPanelElements {
   close(): void;
   togglePanel(): void;
   isOpen(): boolean;
-  setMessages(messages: DanmakuData[], duration?: number): void;
 }
 
 interface DanmakuSearchPanelApi {
@@ -271,9 +260,7 @@ interface DanmakuSearchPanelApi {
 interface DanmakuBlocklistApi {
   STORAGE_KEY: string;
   MAX_BLOCKLIST_ITEMS: number;
-  MAX_PATTERN_LENGTH: number;
   normalize(raw: unknown): string[];
-  compileRule(rule: string): ((text: string) => boolean) | null;
   createFilter(rules: readonly string[]): (text?: string | null) => boolean;
 }
 

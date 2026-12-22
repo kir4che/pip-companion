@@ -135,7 +135,6 @@
   "popupDepressed": { "message": "Rebaixado" },
   "popupOutline": { "message": "Contorno" },
   "popupEdgeColor": { "message": "Cor da borda" },
-  "popupOutlineWidth": { "message": "Largura do contorno" },
   "popupEdgeIntensity": { "message": "Intensidade do efeito" },
   "popupLineHeight": { "message": "Altura da linha" },
   "popupResetSubtitleStyle": { "message": "Redefinir estilo da legenda" },
@@ -367,9 +366,6 @@
   "pipTranslationSecondaryUnavailable": {
     "message": "Não foi possível carregar as legendas selecionadas. Tente outra faixa."
   },
-  "pipTranslationLanguagesUnavailable": {
-    "message": "Não foi possível carregar a lista de idiomas. Usando opções integradas; reabra o painel para tentar novamente."
-  },
   "pipTranslationServiceUnavailable": {
     "message": "Este serviço de tradução ainda não está configurado. Adicione uma chave de API nas Configurações."
   },
@@ -408,12 +404,6 @@
   },
   "popupExtraDanmakuConnected": { "message": "Origem conectada." },
   "optionsPlayerControls": { "message": "Personalizar controles do PiP" },
-  "optionsPlayerControlsDesc": {
-    "message": "Arraste os ícones para reordenar ou ocultar. Clique em \"Salvar configurações\" para aplicar as alterações."
-  },
-  "optionsPlayerControlsHelpLabel": {
-    "message": "Sobre a personalização dos controles do PiP"
-  },
   "optionsPlayerControlsActive": {
     "message": "Visíveis na barra do player (arraste para reordenar ou para baixo para ocultar)"
   },
@@ -424,12 +414,9 @@
     "message": "Nenhum controle na barra do player. Arraste ou adicione itens abaixo."
   },
   "optionsPlayerControlsSave": { "message": "Salvar configurações" },
-  "optionsPlayerControlsReset": { "message": "Redefinir para o padrão" },
-  "optionsPlayerControlsRevert": { "message": "Descartar alterações" },
   "optionsPlayerControlsSaved": {
     "message": "Configurações dos controles do player salvas com sucesso!"
   },
-  "optionsPlayerControlsUnsaved": { "message": "Alterações não salvas" },
   "optionsPlayerControlsItemPlay": { "message": "Reproduzir / pausar" },
   "optionsPlayerControlsItemDanmakuSend": { "message": "Enviar danmaku" },
   "optionsPlayerControlsItemNext": { "message": "Próximo episódio" },

@@ -115,7 +115,6 @@
   "popupDepressed": { "message": "음각" },
   "popupOutline": { "message": "외곽선" },
   "popupEdgeColor": { "message": "테두리 색상" },
-  "popupOutlineWidth": { "message": "외곽선 너비" },
   "popupEdgeIntensity": { "message": "효과 강도" },
   "popupLineHeight": { "message": "줄 높이" },
   "popupResetSubtitleStyle": { "message": "자막 스타일 초기화" },
@@ -335,9 +334,6 @@
   "pipTranslationSecondaryUnavailable": {
     "message": "선택한 자막을 불러오지 못했습니다. 다른 트랙을 시도하세요."
   },
-  "pipTranslationLanguagesUnavailable": {
-    "message": "언어 목록을 불러오지 못했습니다. 내장 옵션을 사용 중입니다. 패널을 다시 열어 재시도하세요."
-  },
   "pipTranslationServiceUnavailable": {
     "message": "이 번역 서비스는 아직 설정되지 않았습니다. 설정 페이지에서 API 키를 추가하세요."
   },
@@ -374,12 +370,6 @@
   "popupExtraDanmakuConnecting": { "message": "소스 탭을 찾거나 여는 중…" },
   "popupExtraDanmakuConnected": { "message": "소스에 연결되었습니다." },
   "optionsPlayerControls": { "message": "PiP 컨트롤 사용자 지정" },
-  "optionsPlayerControlsDesc": {
-    "message": "아이콘을 끌어 순서를 바꾸거나 숨길 수 있습니다. '설정 저장'을 클릭해 적용하세요."
-  },
-  "optionsPlayerControlsHelpLabel": {
-    "message": "PiP 컨트롤 사용자 지정 정보"
-  },
   "optionsPlayerControlsActive": {
     "message": "플레이어 바에 표시됨(끌어서 순서 변경, 아래로 끌어 숨기기)"
   },
@@ -390,12 +380,9 @@
     "message": "플레이어 바에 컨트롤이 없습니다. 아래에서 끌어오거나 추가하세요."
   },
   "optionsPlayerControlsSave": { "message": "설정 저장" },
-  "optionsPlayerControlsReset": { "message": "기본값으로 재설정" },
-  "optionsPlayerControlsRevert": { "message": "변경 사항 취소" },
   "optionsPlayerControlsSaved": {
     "message": "플레이어 컨트롤 설정이 저장되었습니다!"
   },
-  "optionsPlayerControlsUnsaved": { "message": "저장되지 않은 변경 사항" },
   "optionsPlayerControlsItemPlay": { "message": "재생 / 일시정지" },
   "optionsPlayerControlsItemDanmakuSend": { "message": "탄막 보내기" },
   "optionsPlayerControlsItemNext": { "message": "다음 에피소드" },

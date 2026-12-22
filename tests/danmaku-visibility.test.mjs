@@ -139,8 +139,6 @@ test("PiP active stops emitting to main renderer, clears residual main danmaku, 
             clear() {
               this.clearCount++;
             },
-            beginSeekRestore() {},
-            endSeekRestore() {},
             emit(data, emitOptions) {
               this.emitted.push({ data, options: emitOptions });
             },

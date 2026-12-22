@@ -1,6 +1,51 @@
 "use strict";
 
 globalThis.PipCompanion = globalThis.PipCompanion || ({} as PipCompanionGlobal);
+
+// 依開始時間排序的字幕，加上「到此為止最晚的結束時間」即可二分搜尋；未排序則為 null。
+const cueEndTimes = new WeakMap<TimedSubtitleCue[], Float64Array | null>();
+
+function getCueEndTimes(cues: TimedSubtitleCue[]): Float64Array | null {
+  const cached = cueEndTimes.get(cues);
+  if (cached !== undefined) return cached;
+  let ends: Float64Array | null = new Float64Array(cues.length);
+  let previousFrom = -Infinity;
+  let latestEnd = -Infinity;
+  for (const [i, cue] of cues.entries()) {
+    // NaN 會讓比較為 false，一併退回逐筆掃描
+    if (!(cue.from >= previousFrom && cue.to > cue.from)) {
+      ends = null;
+      break;
+    }
+    previousFrom = cue.from;
+    latestEnd = Math.max(latestEnd, cue.to);
+    ends[i] = latestEnd;
+  }
+  cueEndTimes.set(cues, ends);
+  return ends;
+}
+
+function findActiveCues(
+  cues: TimedSubtitleCue[],
+  currentTime: number,
+): TimedSubtitleCue[] {
+  const isActive = (cue: TimedSubtitleCue) =>
+    cue.from <= currentTime && currentTime < cue.to;
+  const ends = getCueEndTimes(cues);
+  if (!ends) return cues.filter(isActive);
+
+  let low = 0;
+  let high = cues.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (cues[mid]!.from <= currentTime) low = mid + 1;
+    else high = mid;
+  }
+  let start = low;
+  while (start > 0 && ends[start - 1]! > currentTime) start--;
+  return cues.slice(start, low).filter(isActive);
+}
+
 globalThis.PipCompanion.subtitleCueData = {
   parseTimedCue(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value))
@@ -90,13 +135,9 @@ globalThis.PipCompanion.subtitleCueData = {
       .map((text) => ({ segments: [{ text }] }));
   },
   getActiveLines(cues, currentTime) {
-    return (cues ?? [])
-      .filter((cue) => cue.from <= currentTime && currentTime < cue.to)
-      .flatMap((cue) => {
-        const text = cue.content.replace(/\r?\n/g, " ").trim();
-        return text
-          ? [{ segments: [{ text }], from: cue.from, to: cue.to }]
-          : [];
-      });
+    return findActiveCues(cues ?? [], currentTime).flatMap((cue) => {
+      const text = cue.content.replace(/\r?\n/g, " ").trim();
+      return text ? [{ segments: [{ text }], from: cue.from, to: cue.to }] : [];
+    });
   },
 };

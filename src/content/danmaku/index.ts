@@ -21,9 +21,6 @@ const DANMAKU_IS_SUPPORTED_SITE =
   DANMAKU_IS_BAHAMUT ||
   DANMAKU_IS_HUYA;
 const REPLAY_LATE_TOLERANCE_SECONDS = 5;
-const REPLAY_RESTORE_WINDOW_SECONDS = 5;
-const MAX_SCROLL_DANMAKU_RESTORE_SECONDS = 3;
-const MAX_FIXED_DANMAKU_RESTORE_SECONDS = 2;
 // 依解析器的 600 秒上限及最慢 50% 速度設定計算
 const MAX_ADVANCED_DANMAKU_RESTORE_SECONDS = 1200;
 
@@ -32,6 +29,7 @@ let danmakuVisible = true;
 let danmakuSettingsLoaded = false;
 let danmakuEnabledChangedDuringLoad = false;
 let danmakuStyleChangedDuringLoad = false;
+let danmakuBlocklistChangedDuringLoad = false;
 let danmakuStyle = globalThis.PipCompanion.danmakuSettings.normalize(null);
 let danmakuBlocklist: string[] = [];
 let isDanmakuBlocked: (text?: string | null) => boolean = () => false;
@@ -94,11 +92,7 @@ const bilibiliDanmakuController =
     getRenderer: () => (isPipDanmakuActive() ? pipDanmakuRenderer : null),
     isSettingsLoaded: () => danmakuSettingsLoaded,
     isVisible: isDanmakuVisible,
-    getSpeedScale: () => danmakuStyle.speedScale,
     lateToleranceSeconds: REPLAY_LATE_TOLERANCE_SECONDS,
-    restoreWindowSeconds: REPLAY_RESTORE_WINDOW_SECONDS,
-    maxScrollRestoreSeconds: MAX_SCROLL_DANMAKU_RESTORE_SECONDS,
-    maxFixedRestoreSeconds: MAX_FIXED_DANMAKU_RESTORE_SECONDS,
     maxAdvancedRestoreSeconds: MAX_ADVANCED_DANMAKU_RESTORE_SECONDS,
   });
 
@@ -349,12 +343,9 @@ const extraBilibiliDanmakuController =
 const youtubeDanmakuController =
   globalThis.PipCompanion.ContentYouTubeDanmaku.create({
     lateToleranceSeconds: REPLAY_LATE_TOLERANCE_SECONDS,
-    restoreWindowSeconds: REPLAY_RESTORE_WINDOW_SECONDS,
     isSettingsLoaded: () => danmakuSettingsLoaded,
     isVisible: isDanmakuVisible,
     getSourceVideo: () => state.sourceVideo,
-    getMainRenderer: () => mainDanmakuRenderer,
-    getPipRenderer: () => pipDanmakuRenderer,
     ensureMainRenderer,
     broadcast: broadcastDanmaku,
     clear: clearDanmaku,
@@ -403,6 +394,7 @@ try {
         updateAllDanmakuVisibility();
       }
       if (changes[DANMAKU_BLOCKLIST_STORAGE_KEY]) {
+        if (!danmakuSettingsLoaded) danmakuBlocklistChangedDuringLoad = true;
         applyDanmakuBlocklist(changes[DANMAKU_BLOCKLIST_STORAGE_KEY].newValue);
       }
     });
@@ -424,7 +416,8 @@ try {
         danmakuStyle = globalThis.PipCompanion.danmakuSettings.normalize(
           result?.[DANMAKU_STYLE_STORAGE_KEY],
         );
-      applyDanmakuBlocklist(result?.[DANMAKU_BLOCKLIST_STORAGE_KEY]);
+      if (!danmakuBlocklistChangedDuringLoad)
+        applyDanmakuBlocklist(result?.[DANMAKU_BLOCKLIST_STORAGE_KEY]);
       danmakuSettingsLoaded = true;
       updateAllDanmakuStyles();
       updateAllDanmakuVisibility();

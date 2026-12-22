@@ -137,7 +137,6 @@ interface DanmakuRendererOptions {
     lastClockUpdate: number;
     pendingDanmaku: DanmakuPendingItem[] = [];
     pendingTimer: number | null = null;
-    restoreOccupancy: Record<DanmakuType, LaneOccupancy[][]> | null = null;
     widthCache = new Map<string, number>();
     cachedOverlayWidth = 0;
     cachedOverlayHeight = 0;
@@ -299,7 +298,6 @@ interface DanmakuRendererOptions {
     clear(): void {
       this.clearPendingTimer();
       this.pendingDanmaku.length = 0;
-      this.restoreOccupancy = null;
       if (!this.overlay) return;
       this.overlay.replaceChildren();
 
@@ -320,19 +318,6 @@ interface DanmakuRendererOptions {
         const text = item.dataset.danmakuText ?? item.textContent ?? "";
         if (predicate(text)) item.remove();
       }
-    }
-
-    beginSeekRestore(): void {
-      this.recalcLanes();
-      this.restoreOccupancy = {
-        right: this.laneAvailableTime.right.map(() => []),
-        top: this.laneAvailableTime.top.map(() => []),
-        bottom: this.laneAvailableTime.bottom.map(() => []),
-      };
-    }
-
-    endSeekRestore(): void {
-      this.restoreOccupancy = null;
     }
 
     recalcLanes(): void {
@@ -698,59 +683,35 @@ interface DanmakuRendererOptions {
       let animationDelay = 0;
       let scheduledStartTime = now;
       if (!isAdvanced) {
-        let restoredRight: number | null = null;
-        const occupancy = restoring
-          ? this.restoreOccupancy?.[danmakuType]
-          : null;
-        if (occupancy) {
-          const left = isFixed
-            ? (overlayWidth - estimatedWidth) / 2
-            : overlayWidth - speed * elapsed * 1000;
-          const right = left + estimatedWidth;
-          if (!isFixed && (right <= 0 || left >= overlayWidth)) return;
-          restoredRight = right;
-          selectedLane = occupancy.findIndex((lane) =>
-            lane.every(
-              (occupied) =>
-                right + gap <= occupied.left || left >= occupied.right + gap,
-            ),
-          );
-          if (selectedLane < 0) return;
-          const selectedOccupancy = occupancy[selectedLane];
-          if (!selectedOccupancy) return;
-          selectedOccupancy.push({ left, right });
-        } else {
-          let bestLane = 0;
-          let minTime = lanes[0];
-          if (minTime === undefined) return;
-          const freeLanes: number[] = [];
+        let bestLane = 0;
+        let minTime = lanes[0];
+        if (minTime === undefined) return;
+        const freeLanes: number[] = [];
 
-          for (let i = 0; i < numLanes; i++) {
-            const availableAt = lanes[i];
-            if (availableAt === undefined) continue;
-            if (availableAt <= now) freeLanes.push(i);
-            if (availableAt < minTime) {
-              minTime = availableAt;
-              bestLane = i;
-            }
+        for (let i = 0; i < numLanes; i++) {
+          const availableAt = lanes[i];
+          if (availableAt === undefined) continue;
+          if (availableAt <= now) freeLanes.push(i);
+          if (availableAt < minTime) {
+            minTime = availableAt;
+            bestLane = i;
           }
-
-          if (restoring && freeLanes.length === 0) return;
-          selectedLane =
-            freeLanes.length > 0
-              ? (freeLanes[Math.floor(Math.random() * freeLanes.length)] ??
-                bestLane)
-              : bestLane;
         }
+
+        if (restoring && freeLanes.length === 0) return;
+        selectedLane =
+          freeLanes.length > 0
+            ? (freeLanes[Math.floor(Math.random() * freeLanes.length)] ??
+              bestLane)
+            : bestLane;
 
         const selectedLaneTime = lanes[selectedLane];
         if (selectedLaneTime === undefined) return;
         const laneStartTime = restoring ? now : Math.max(now, selectedLaneTime);
-        const remainingLaneTime = occupancy
-          ? isFixed
-            ? Math.max(0, totalLifetime - elapsed * 1000)
-            : Math.max(0, ((restoredRight ?? 0) + gap - overlayWidth) / speed)
-          : Math.max(0, clearTailDuration - elapsed * 1000);
+        const remainingLaneTime = Math.max(
+          0,
+          clearTailDuration - elapsed * 1000,
+        );
         scheduledStartTime = laneStartTime;
         animationDelay = Math.max(0, laneStartTime - now) / this.playbackRate;
         if (

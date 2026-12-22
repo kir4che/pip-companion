@@ -305,9 +305,6 @@
   "popupEdgeColor": {
     "message": "边缘颜色"
   },
-  "popupOutlineWidth": {
-    "message": "描边粗细"
-  },
   "popupEdgeIntensity": {
     "message": "效果强度"
   },
@@ -725,9 +722,6 @@
   "pipTranslationSecondaryUnavailable": {
     "message": "无法加载所选字幕的时间轴，请改选其他字幕轨。"
   },
-  "pipTranslationLanguagesUnavailable": {
-    "message": "语言列表加载失败，暂用内置选项，重开面板可重试。"
-  },
   "pipTranslationServiceUnavailable": {
     "message": "此翻译服务尚未设置，请至设置页填写 API 密钥。"
   },
@@ -776,12 +770,6 @@
   "optionsPlayerControls": {
     "message": "自定义 PiP 控制栏"
   },
-  "optionsPlayerControlsDesc": {
-    "message": "拖拽图标可自定义顺序与显示项，调整后需点击「保存设置」应用。"
-  },
-  "optionsPlayerControlsHelpLabel": {
-    "message": "关于自定义 PiP 控制栏"
-  },
   "optionsPlayerControlsActive": {
     "message": "播放列显示项（可拖拽排序或拖至下方隐藏）"
   },
@@ -794,17 +782,8 @@
   "optionsPlayerControlsSave": {
     "message": "保存设置"
   },
-  "optionsPlayerControlsReset": {
-    "message": "重置为默认值"
-  },
-  "optionsPlayerControlsRevert": {
-    "message": "还原变更"
-  },
   "optionsPlayerControlsSaved": {
     "message": "播放列设置已成功保存！"
-  },
-  "optionsPlayerControlsUnsaved": {
-    "message": "有未保存的变更"
   },
   "optionsPlayerControlsItemPlay": {
     "message": "播放 / 暂停"

@@ -990,12 +990,9 @@
         relay = createYouTubeDanmaku({
           relay: true,
           lateToleranceSeconds: 0.5,
-          restoreWindowSeconds: 0,
           isSettingsLoaded: () => true,
           isVisible: () => true,
           getSourceVideo: () => null,
-          getMainRenderer: () => null,
-          getPipRenderer: () => null,
           ensureMainRenderer: () => null,
           clear: () => {},
           broadcast(data) {

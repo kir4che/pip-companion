@@ -385,19 +385,21 @@ globalThis.PipCompanion.ContentBilibiliDanmaku = (() => {
           .map((msg) => msg.id)
           .filter((id): id is string => Boolean(id && id !== "0")),
       );
-      const knownKeys = new Set(
-        bilibiliMessages.map(
-          (msg) =>
-            `${msg.replayTime.toFixed(3)}:${msg.type}:${msg.color || ""}:${msg.text || ""}`,
-        ),
-      );
+      const contentKey = (msg: BilibiliDanmakuMessage) =>
+        `${msg.replayTime.toFixed(3)}:${msg.type}:${msg.color || ""}:${msg.text || ""}`;
+      // 多數彈幕都有 ID，遇到沒有 ID 的才建立內容索引
+      let knownKeys: Set<string> | null = null;
+      const existingCount = bilibiliMessages.length;
       let addedMessages = false;
       for (const message of messages) {
         if (message.id && message.id !== "0") {
           if (knownIds.has(message.id)) continue;
           knownIds.add(message.id);
         } else {
-          const key = `${message.replayTime.toFixed(3)}:${message.type}:${message.color || ""}:${message.text || ""}`;
+          knownKeys ??= new Set(
+            bilibiliMessages.slice(0, existingCount).map(contentKey),
+          );
+          const key = contentKey(message);
           if (knownKeys.has(key)) continue;
           knownKeys.add(key);
         }

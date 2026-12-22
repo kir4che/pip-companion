@@ -411,47 +411,64 @@ async function fetchBilibiliBangumiMetadata(
   return match;
 }
 
-function readProtoVarint(
-  bytes: Uint8Array,
-  offset: number,
-  limit = bytes.length,
-) {
-  let value = 0n;
-  let shift = 0n;
-  while (offset < limit && shift <= 63n) {
-    const byte = bytes[offset++];
-    if (byte === undefined)
-      throw new Error("Truncated Bilibili danmaku protobuf");
-    if (shift === 63n && byte > 1)
-      throw new Error("Invalid Bilibili danmaku protobuf");
-    value |= BigInt(byte & 0x7f) << shift;
-    if ((byte & 0x80) === 0) return { value, offset };
-    shift += 7n;
-  }
-  throw new Error("Invalid Bilibili danmaku protobuf");
-}
+/** 逐欄讀取 protobuf。varint 以 Number 累加，避免每個 byte 都配置 BigInt。 */
+class ProtoReader {
+  offset = 0;
 
-function skipProtoField(
-  bytes: Uint8Array,
-  wireType: number,
-  offset: number,
-  limit = bytes.length,
-): number {
-  if (wireType === 0) return readProtoVarint(bytes, offset, limit).offset;
-  if (wireType === 1 || wireType === 5) {
-    const end = offset + (wireType === 1 ? 8 : 4);
-    if (end > limit) throw new Error("Truncated danmaku protobuf");
-    return end;
+  constructor(private readonly bytes: Uint8Array) {}
+
+  /** 超過 2^53 的值會失去精度但仍大於 2^53，呼叫端以範圍檢查排除。 */
+  readVarint(limit: number): number {
+    let value = 0;
+    let scale = 1;
+    for (let length = 1; length <= 10 && this.offset < limit; length++) {
+      const byte = this.bytes[this.offset++]!;
+      if (length === 10 && byte > 1) break;
+      value += (byte & 0x7f) * scale;
+      if (byte < 0x80) return value;
+      scale *= 128;
+    }
+    throw new Error("Invalid Bilibili danmaku protobuf");
   }
-  if (wireType === 2) {
-    const length = readProtoVarint(bytes, offset, limit);
-    const size = Number(length.value);
-    const end = length.offset + size;
+
+  /** 彈幕 ID 是完整的 uint64，必須保留每一位數字。 */
+  readUint64String(limit: number): string {
+    const start = this.offset;
+    const value = this.readVarint(limit);
+    if (Number.isSafeInteger(value)) return String(value);
+    let low = 0;
+    let high = 0;
+    for (let i = this.offset - 1; i >= start + 4; i--)
+      high = high * 128 + (this.bytes[i]! & 0x7f);
+    for (let i = start + 3; i >= start; i--)
+      low = low * 128 + (this.bytes[i]! & 0x7f);
+    return ((BigInt(high) << 28n) | BigInt(low)).toString();
+  }
+
+  readKey(limit: number): { tag: number; wireType: number } {
+    // 最低 3 bits 只在第一個 byte，直接取用不受精度影響
+    const wireType = (this.bytes[this.offset] ?? 0) & 7;
+    return { tag: Math.floor(this.readVarint(limit) / 8), wireType };
+  }
+
+  /** 讀取長度前綴並回傳內容結尾，offset 停在內容開頭。 */
+  readLengthEnd(limit: number): number {
+    const size = this.readVarint(limit);
+    const end = this.offset + size;
     if (!Number.isSafeInteger(size) || end > limit)
       throw new Error("Truncated danmaku protobuf");
     return end;
   }
-  throw new Error("Unsupported Bilibili danmaku protobuf field");
+
+  skipField(wireType: number, limit: number): void {
+    if (wireType === 0) this.readVarint(limit);
+    else if (wireType === 2) this.offset = this.readLengthEnd(limit);
+    else if (wireType === 1 || wireType === 5) {
+      const end = this.offset + (wireType === 1 ? 8 : 4);
+      if (end > limit) throw new Error("Truncated danmaku protobuf");
+      this.offset = end;
+    } else throw new Error("Unsupported Bilibili danmaku protobuf field");
+  }
 }
 
 function decodeBilibiliXmlText(value: string): string {
@@ -480,15 +497,17 @@ function decodeBilibiliXmlText(value: string): string {
   );
 }
 
+interface BilibiliComment {
+  id?: string;
+  replayTime: number;
+  type: "right" | "top" | "bottom";
+  color: string;
+  text: string;
+  advanced?: BilibiliAdvancedDanmaku;
+}
+
 function parseBilibiliDanmakuXml(xml: string) {
-  const comments: {
-    id?: string;
-    replayTime: number;
-    type: "right" | "top" | "bottom";
-    color: string;
-    text: string;
-    advanced?: BilibiliAdvancedDanmaku;
-  }[] = [];
+  const comments: BilibiliComment[] = [];
   const decoder = new RegExp(
     "<d\\b[^>]*\\bp=(?:\"([^\"]*)\"|'([^']*)')[^>]*>([\\s\\S]*?)<\\/d>",
     "gi",
@@ -577,65 +596,40 @@ function getCachedLegacyBilibiliDanmaku(cid: string | number) {
 }
 
 function parseBilibiliSegment(bytes: Uint8Array) {
-  const comments: {
-    id?: string;
-    replayTime: number;
-    type: "right" | "top" | "bottom";
-    color: string;
-    text: string;
-    advanced?: BilibiliAdvancedDanmaku;
-  }[] = [];
-  let offset = 0;
+  const comments: BilibiliComment[] = [];
+  const reader = new ProtoReader(bytes);
   const decoder = new TextDecoder();
 
-  while (offset < bytes.length) {
-    const key = readProtoVarint(bytes, offset, bytes.length);
-    offset = key.offset;
-    const tag = Number(key.value >> 3n);
-    const wireType = Number(key.value & 7n);
+  while (reader.offset < bytes.length) {
+    const { tag, wireType } = reader.readKey(bytes.length);
     if (tag === 0) throw new Error("Invalid Bilibili danmaku protobuf tag");
     if (tag !== 1 || wireType !== 2) {
-      offset = skipProtoField(bytes, wireType, offset, bytes.length);
+      reader.skipField(wireType, bytes.length);
       continue;
     }
 
-    const size = readProtoVarint(bytes, offset, bytes.length);
-    offset = size.offset;
-    const elementSize = Number(size.value);
-    const end = offset + elementSize;
-    if (!Number.isSafeInteger(elementSize) || end > bytes.length)
-      throw new Error("Truncated danmaku element");
-
+    const end = reader.readLengthEnd(bytes.length);
     let id = "";
     let progress: number | null = null;
     let mode = 0;
     let color = 0xffffff;
     let text = "";
 
-    while (offset < end) {
-      const fieldKey = readProtoVarint(bytes, offset, end);
-      offset = fieldKey.offset;
-      const fieldTag = Number(fieldKey.value >> 3n);
-      const fieldWireType = Number(fieldKey.value & 7n);
-      if (fieldTag === 0) throw new Error("Invalid danmaku field tag");
-      if (fieldWireType === 0) {
-        const fieldValue = readProtoVarint(bytes, offset, end);
-        offset = fieldValue.offset;
-        if (fieldTag === 1) id = fieldValue.value.toString();
-        else if (fieldTag === 2) progress = Number(fieldValue.value);
-        else if (fieldTag === 3) mode = Number(fieldValue.value);
-        else if (fieldTag === 5) color = Number(fieldValue.value);
-      } else if (fieldWireType === 2) {
-        const fieldSize = readProtoVarint(bytes, offset, end);
-        offset = fieldSize.offset;
-        const fieldLength = Number(fieldSize.value);
-        const fieldEnd = offset + fieldLength;
-        if (!Number.isSafeInteger(fieldLength) || fieldEnd > end)
-          throw new Error("Truncated danmaku field");
-        if (fieldTag === 7)
-          text = decoder.decode(bytes.subarray(offset, fieldEnd));
-        offset = fieldEnd;
-      } else offset = skipProtoField(bytes, fieldWireType, offset, end);
+    while (reader.offset < end) {
+      const field = reader.readKey(end);
+      if (field.tag === 0) throw new Error("Invalid danmaku field tag");
+      if (field.wireType === 0 && field.tag === 1)
+        id = reader.readUint64String(end);
+      else if (field.wireType === 0) {
+        const value = reader.readVarint(end);
+        if (field.tag === 2) progress = value;
+        else if (field.tag === 3) mode = value;
+        else if (field.tag === 5) color = value;
+      } else if (field.wireType === 2 && field.tag === 7) {
+        const textEnd = reader.readLengthEnd(end);
+        text = decoder.decode(bytes.subarray(reader.offset, textEnd));
+        reader.offset = textEnd;
+      } else reader.skipField(field.wireType, end);
     }
 
     const advanced =
@@ -660,8 +654,6 @@ function parseBilibiliSegment(bytes: Uint8Array) {
         ...(advanced ? { advanced } : {}),
       });
     }
-
-    offset = end;
   }
   return comments;
 }

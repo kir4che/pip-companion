@@ -1,4 +1,5 @@
 import { isRecord } from "../shared/type-guards.js";
+import { readResponseBytes } from "./danmaku-utils.js";
 import { runtimeMessageDispatcher } from "./message-dispatcher.js";
 
 const MAX_SUBTITLE_BYTES = 1_000_000;
@@ -13,30 +14,6 @@ function isBilibiliSubtitleRequest(
     typeof value.url === "string" &&
     value.url.length <= 8192
   );
-}
-
-async function readLimitedJson(res: Response): Promise<unknown> {
-  const reader = res.body?.getReader();
-  if (!reader) throw new Error("Missing subtitle response body");
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_SUBTITLE_BYTES) {
-      await reader.cancel();
-      throw new Error("Subtitle response is too large");
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
 }
 
 function sanitizeSubtitleCues(value: unknown) {
@@ -97,7 +74,12 @@ export function registerBilibiliSubtitleListener() {
           )
             throw new Error("Subtitle request failed");
 
-          const data = await readLimitedJson(res);
+          const bytes = await readResponseBytes(
+            res,
+            MAX_SUBTITLE_BYTES,
+            "Subtitle",
+          );
+          const data: unknown = JSON.parse(new TextDecoder().decode(bytes));
           if (!isRecord(data)) throw new Error("Invalid subtitle data");
           const cues = sanitizeSubtitleCues(data.body);
           if (!cues) throw new Error("Invalid subtitle cues");

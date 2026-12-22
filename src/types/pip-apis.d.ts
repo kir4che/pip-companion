@@ -196,15 +196,9 @@ interface PipUiHandle {
   readonly timeDuration: HTMLElement;
   readonly miniProgress: HTMLElement;
   readonly miniProgressFill: HTMLElement;
-  readonly timeTooltip: HTMLElement;
-  readonly timeTooltipThumb: HTMLElement;
-  readonly timeTooltipText: HTMLElement;
   dispose(): void;
   refreshLocale(): void;
   refreshShortcuts(): void;
-  openDanmakuSearch?(): void;
-  toggleDanmakuSearch?(): void;
-  setDanmakuMessages?(messages: DanmakuData[], duration?: number): void;
   setDanmakuEnabled(enabled: boolean): void;
   setThumbnailPreviewEnabled(enabled: boolean): void;
   setVideoEnhancementEnabled(enabled: boolean): void;
@@ -372,6 +366,17 @@ interface PipUiApi {
 interface DanmakuSettingsApi {
   STORAGE_KEY: string;
   FONT_FAMILIES: Record<DanmakuFontFamily, string>;
+  clamp(
+    input: unknown,
+    min: number,
+    max: number,
+    step: number,
+    fallback: number,
+  ): number;
+  normalizeFontFamily(
+    value: unknown,
+    fallback: DanmakuFontFamily,
+  ): DanmakuFontFamily;
   SPEED_OPTIONS: readonly { value: number; label: string }[];
   DEFAULTS: DanmakuStyleSettings;
   normalize(value: unknown): DanmakuStyleSettings;
@@ -483,8 +488,6 @@ interface SubtitleTranslationSettingsApi {
 interface BilibiliDanmakuRenderer {
   duration: number;
   clear(): void;
-  beginSeekRestore(): void;
-  endSeekRestore(): void;
   emit(data: DanmakuData, options?: DanmakuEmitOptions): void;
   setPlaybackRate(rate: number): void;
 }
@@ -493,11 +496,7 @@ interface ContentBilibiliDanmakuDependencies {
   getRenderer(): BilibiliDanmakuRenderer | null;
   isSettingsLoaded(): boolean;
   isVisible(): boolean;
-  getSpeedScale(): number;
   lateToleranceSeconds: number;
-  restoreWindowSeconds: number;
-  maxScrollRestoreSeconds: number;
-  maxFixedRestoreSeconds: number;
   maxAdvancedRestoreSeconds: number;
 }
 
@@ -564,18 +563,6 @@ interface PipCompanionUtil {
   parseTime(input: string): number | null;
 }
 
-interface ContentPlatformCapabilities {
-  id: "youtube" | "bilibili" | "twitch" | "bahamut" | "generic";
-  subtitless: boolean;
-  danmakuDisplay: boolean;
-  danmakuSend: boolean;
-  screenshot: boolean;
-}
-
-interface ContentPlatformApi {
-  getCapabilities(): ContentPlatformCapabilities;
-}
-
 interface ContentVideoApi {
   getDocumentPip(): Window["documentPictureInPicture"];
   findVideo(
@@ -637,9 +624,7 @@ interface ContentSubtitlesApi {
     next: SubtitleTranslationPreferences,
   ): void;
   onTranslationConfigChanged(previous: unknown, next: unknown): void;
-  setSubtitleEnabledOverride(enabled: boolean, nativeControl?: boolean): void;
   setSubtitlesEnabledFromPipShortcut(enabled: boolean): void;
-  cancelSubtitleInitialization(): void;
   isSubtitleTranslationSuspended(): boolean;
   resumeSubtitleTranslation(): void;
   hasSubtitleSource(): boolean;
@@ -654,7 +639,6 @@ interface ContentSubtitlesApi {
   restoreNativeSubtitleModes(): void;
   syncNativeSubtitles(): void;
   renderSubtitle(): void;
-  suppressNativeSubtitles(): void;
 }
 
 interface ContentFeedbackApi {
@@ -723,7 +707,6 @@ interface ContentPipLifecycleApi {
   isPipVideoStalled(): boolean;
   recoverStalledPipVideo(): boolean;
   openPiP(): Promise<PipOperationResult>;
-  restorePipBounds(): Promise<{ ok?: boolean; missing?: boolean }>;
 }
 
 interface ContentDanmakuSenderPlatformApi {
@@ -1114,7 +1097,6 @@ interface PipCompanionGlobal {
   danmakuSearchPanel: DanmakuSearchPanelApi;
   playbackControls: PlaybackControlsApi;
   ContentVideo: ContentVideoApi;
-  ContentPlatform: ContentPlatformApi;
   ContentSubtitles: ContentSubtitlesApi;
   BilibiliSubtitles: typeof bilibiliSubtitles;
   NativeSecondarySubtitleTrack: NativeSecondarySubtitleTrackApi;

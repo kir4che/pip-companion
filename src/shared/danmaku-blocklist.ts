@@ -25,72 +25,59 @@ globalThis.PipCompanion.danmakuBlocklist = (() => {
     return result;
   }
 
-  function compileRule(rule: string): ((text: string) => boolean) | null {
-    const trimmed = rule.trim();
-    if (!trimmed) return null;
-
-    const regexMatch = /^\/(.+)\/([dgimsuy]*)$/i.exec(trimmed);
-    if (regexMatch && regexMatch[1]) {
-      try {
-        const flags = (regexMatch[2] || "").toLowerCase().replace(/[gy]/g, "");
-        const reg = new RegExp(regexMatch[1], flags);
-        return (text: string) => {
-          reg.lastIndex = 0;
-          return reg.test(text);
-        };
-      } catch {
-        // 若正則語法不合法，以正則內容降級為普通關鍵字比對。
-        const fallbackKeyword = regexMatch[1].toLowerCase();
-        const fallbackStripped = fallbackKeyword.replace(WHITESPACE_REGEX, "");
-        return (text: string) => {
-          const lowerText = text.toLowerCase();
-          if (lowerText.includes(fallbackKeyword)) return true;
-          if (
-            fallbackStripped &&
-            lowerText.replace(WHITESPACE_REGEX, "").includes(fallbackStripped)
-          )
-            return true;
-          return false;
-        };
-      }
-    }
-
-    const lowerKeyword = trimmed.toLowerCase();
-    const strippedKeyword = lowerKeyword.replace(WHITESPACE_REGEX, "");
-
-    return (text: string) => {
-      const lowerText = text.toLowerCase();
-      if (lowerText.includes(lowerKeyword)) return true;
-      if (
-        strippedKeyword &&
-        lowerText.replace(WHITESPACE_REGEX, "").includes(strippedKeyword)
-      )
-        return true;
-      return false;
-    };
-  }
-
   function createFilter(
     rules: readonly string[],
   ): (text?: string | null) => boolean {
-    const compiled = rules
-      .map(compileRule)
-      .filter((fn): fn is (text: string) => boolean => fn !== null);
+    const patterns: RegExp[] = [];
+    const rawKeywords: string[] = [];
+    const strippedKeywords: string[] = [];
 
-    if (compiled.length === 0) return () => false;
+    for (const rule of rules) {
+      const trimmed = rule.trim();
+      if (!trimmed) continue;
+
+      let keyword = trimmed;
+      const regexMatch = /^\/(.+)\/([dgimsuy]*)$/i.exec(trimmed);
+      if (regexMatch?.[1]) {
+        try {
+          // 去掉 g、y，test() 才不會帶著 lastIndex 狀態
+          const flags = (regexMatch[2] || "")
+            .toLowerCase()
+            .replace(/[gy]/g, "");
+          patterns.push(new RegExp(regexMatch[1], flags));
+          continue;
+        } catch {
+          // 若正則語法不合法，以正則內容降級為普通關鍵字比對。
+          keyword = regexMatch[1];
+        }
+      }
+
+      const lowerKeyword = keyword.toLowerCase();
+      const stripped = lowerKeyword.replace(WHITESPACE_REGEX, "");
+      // 原文包含關鍵字時，兩邊去空白後必定仍包含，所以只需比對去空白的版本
+      if (stripped) strippedKeywords.push(stripped);
+      else rawKeywords.push(lowerKeyword);
+    }
+
+    if (!patterns.length && !rawKeywords.length && !strippedKeywords.length)
+      return () => false;
 
     return (text?: string | null) => {
       if (typeof text !== "string" || !text) return false;
-      return compiled.some((fn) => fn(text));
+      const lowerText = text.toLowerCase();
+      const strippedText = lowerText.replace(WHITESPACE_REGEX, "");
+      return (
+        strippedKeywords.some((keyword) => strippedText.includes(keyword)) ||
+        rawKeywords.some((keyword) => lowerText.includes(keyword)) ||
+        patterns.some((pattern) => pattern.test(text))
+      );
     };
   }
 
   return {
     STORAGE_KEY,
     MAX_BLOCKLIST_ITEMS,
-    MAX_PATTERN_LENGTH,
     normalize,
-    compileRule,
     createFilter,
   };
 })();

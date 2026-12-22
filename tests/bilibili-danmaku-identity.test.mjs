@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
+import { check } from "./helpers/property.mjs";
 
 const bilibiliSource = ts.transpileModule(
   readFileSync(
@@ -14,7 +15,7 @@ const bilibiliSource = ts.transpileModule(
 
 function createBilibiliDanmakuEnvironment(
   initialUrl = "https://www.bilibili.com/video/BV1xx411c7mD/",
-  { messagesFor = () => [] } = {},
+  { messagesFor = () => [], segmentCount = 1 } = {},
 ) {
   const sentMessages = [];
   const clearedRenderers = [];
@@ -130,8 +131,6 @@ function createBilibiliDanmakuEnvironment(
     updateVisibility() {},
     setPlaybackRate() {},
     setPaused() {},
-    beginSeekRestore() {},
-    endSeekRestore() {},
     emit(data) {
       emittedMessages.push(data);
     },
@@ -147,10 +146,10 @@ function createBilibiliDanmakuEnvironment(
           return Promise.resolve({
             ok: true,
             messages: messagesFor(msg),
-            duration: 100,
-            segmentCount: 1,
-            segmentStart: 1,
-            segmentEnd: 1,
+            duration: segmentCount * 100,
+            segmentCount,
+            segmentStart: Math.min(msg.startSegment, segmentCount),
+            segmentEnd: Math.min(msg.endSegment, segmentCount),
           });
         },
       },
@@ -194,11 +193,7 @@ function createBilibiliDanmakuEnvironment(
     getRenderer: () => renderer,
     isSettingsLoaded: () => true,
     isVisible: () => true,
-    getSpeedScale: () => 100,
     lateToleranceSeconds: 0.5,
-    restoreWindowSeconds: 5,
-    maxScrollRestoreSeconds: 3,
-    maxFixedRestoreSeconds: 2,
     maxAdvancedRestoreSeconds: 1200,
   });
 
@@ -397,11 +392,7 @@ test("Bilibili danmaku does not request segments when renderer is null (PiP clos
       getRenderer: () => activeRenderer,
       isSettingsLoaded: () => true,
       isVisible: () => true,
-      getSpeedScale: () => 100,
       lateToleranceSeconds: 0.5,
-      restoreWindowSeconds: 5,
-      maxScrollRestoreSeconds: 3,
-      maxFixedRestoreSeconds: 2,
       maxAdvancedRestoreSeconds: 1200,
     });
 
@@ -470,4 +461,67 @@ test("Bilibili danmaku clears previous danmaku on seek and does not restore old 
   env.mockVideo.dispatchEvent("timeupdate");
   assert.equal(env.emittedMessages.length, 2);
   assert.equal(env.emittedMessages[1].text, "彈幕3");
+});
+
+test("loading all danmaku requests every segment exactly once wherever playback started", async () => {
+  const cases = [];
+  check(
+    (random) => ({
+      segmentCount: random.int(1, 30),
+      start: random.next(),
+    }),
+    (input) => cases.push(input),
+    { runs: 60 },
+  );
+  for (const { segmentCount, start } of cases) {
+    const env = createBilibiliDanmakuEnvironment(undefined, { segmentCount });
+    env.mockVideo.currentTime = Math.floor(start * segmentCount * 360);
+    env.controller.checkAndBind(env.mockVideo);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await env.controller.loadAllMessages();
+    const requested = env.sentMessages.flatMap((msg) => {
+      assert.ok(msg.endSegment - msg.startSegment <= 5);
+      return Array.from(
+        { length: msg.endSegment - msg.startSegment + 1 },
+        (_, i) => msg.startSegment + i,
+      );
+    });
+    // 首次請求時還不知道總段數，可能超出結尾
+    assert.deepEqual(
+      requested.filter((n) => n <= segmentCount).sort((a, b) => a - b),
+      Array.from({ length: segmentCount }, (_, i) => i + 1),
+      `segments=${segmentCount} time=${env.mockVideo.currentTime}`,
+    );
+  }
+});
+
+test("merged danmaku stay sorted and unique for any overlapping responses", async () => {
+  const cases = [];
+  check(
+    (random) =>
+      random.array(1, 40, () => ({
+        ...(random.bool() ? { id: String(random.int(0, 15)) } : {}),
+        replayTime: random.int(0, 20) / 2,
+        type: random.pick(["right", "top"]),
+        text: random.pick(["a", "b"]),
+      })),
+    (input) => cases.push(input),
+    { runs: 60 },
+  );
+  for (const messages of cases) {
+    const env = createBilibiliDanmakuEnvironment(undefined, {
+      messagesFor: () => messages,
+    });
+    env.controller.checkAndBind(env.mockVideo);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const merged = env.controller.getMessages();
+    const keys = merged.map((msg) =>
+      msg.id && msg.id !== "0"
+        ? `id:${msg.id}`
+        : `${msg.replayTime}:${msg.type}:${msg.text}`,
+    );
+    assert.equal(new Set(keys).size, keys.length);
+    for (let i = 1; i < merged.length; i++)
+      assert.ok(merged[i - 1].replayTime <= merged[i].replayTime);
+  }
 });

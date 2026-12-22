@@ -127,7 +127,6 @@
   "popupDepressed": { "message": "Cekung" },
   "popupOutline": { "message": "Garis tepi" },
   "popupEdgeColor": { "message": "Warna tepi" },
-  "popupOutlineWidth": { "message": "Ketebalan garis tepi" },
   "popupEdgeIntensity": { "message": "Intensitas efek" },
   "popupLineHeight": { "message": "Tinggi baris" },
   "popupResetSubtitleStyle": { "message": "Reset gaya subtitle" },
@@ -357,9 +356,6 @@
   "pipTranslationSecondaryUnavailable": {
     "message": "Gagal memuat subtitle yang dipilih. Coba trek subtitle lain."
   },
-  "pipTranslationLanguagesUnavailable": {
-    "message": "Gagal memuat daftar bahasa. Menggunakan daftar bawaan; buka ulang panel untuk mencoba lagi."
-  },
   "pipTranslationServiceUnavailable": {
     "message": "Layanan terjemahan ini belum diatur. Tambahkan kunci API di Pengaturan."
   },
@@ -398,12 +394,6 @@
   },
   "popupExtraDanmakuConnected": { "message": "Sumber terhubung." },
   "optionsPlayerControls": { "message": "Sesuaikan kontrol PiP" },
-  "optionsPlayerControlsDesc": {
-    "message": "Seret ikon untuk mengubah urutan atau menyembunyikan. Klik \"Simpan pengaturan\" untuk menerapkan perubahan."
-  },
-  "optionsPlayerControlsHelpLabel": {
-    "message": "Tentang penyesuaian kontrol PiP"
-  },
   "optionsPlayerControlsActive": {
     "message": "Tampil di bilah pemutar (seret untuk mengurutkan atau seret ke bawah untuk menyembunyikan)"
   },
@@ -414,12 +404,9 @@
     "message": "Belum ada kontrol di bilah pemutar. Seret atau tambahkan item dari bawah."
   },
   "optionsPlayerControlsSave": { "message": "Simpan pengaturan" },
-  "optionsPlayerControlsReset": { "message": "Reset ke default" },
-  "optionsPlayerControlsRevert": { "message": "Batalkan perubahan" },
   "optionsPlayerControlsSaved": {
     "message": "Pengaturan kontrol pemutar berhasil disimpan!"
   },
-  "optionsPlayerControlsUnsaved": { "message": "Perubahan belum disimpan" },
   "optionsPlayerControlsItemPlay": { "message": "Putar / Jeda" },
   "optionsPlayerControlsItemDanmakuSend": { "message": "Kirim danmaku" },
   "optionsPlayerControlsItemNext": { "message": "Episode berikutnya" },

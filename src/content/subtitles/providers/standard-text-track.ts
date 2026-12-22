@@ -86,16 +86,6 @@ const standardTextTrackProvider: StandardTextTrackProvider = (() => {
     return lines;
   }
 
-  function getLines(
-    video: HTMLVideoElement | null,
-    selected: TextTrack | null,
-  ): SubtitleLine[] {
-    const tracks = selected ? [selected] : getTracks(video);
-    return tracks
-      .filter((track) => track.mode === "showing" || track.mode === "hidden")
-      .flatMap((track) => cueLines(track.activeCues ?? []));
-  }
-
   function getActiveLines(
     video: HTMLVideoElement | null,
     selected: TextTrack,
@@ -148,7 +138,6 @@ const standardTextTrackProvider: StandardTextTrackProvider = (() => {
   return {
     getTracks,
     getSelectedTrack,
-    getLines,
     getActiveLines,
     getTimedCues,
     selectTrack,
