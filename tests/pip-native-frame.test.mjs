@@ -168,7 +168,67 @@ for (const pauseOnPipClose of [true, false]) {
   });
 }
 
-test("Bilibili Document PiP keeps the player video in place and captures its stream", async () => {
+test("Bilibili video in the page moves into the PiP window instead of being mirrored", () => {
+  let appendedVideo;
+  const pageDocument = {
+    createElement: () => ({ style: {}, setAttribute() {}, remove() {} }),
+  };
+  const video = {
+    ownerDocument: pageDocument,
+    parentNode: { isConnected: true, insertBefore() {} },
+    nextSibling: null,
+    paused: true,
+    controls: true,
+    style: { cssText: "" },
+    getBoundingClientRect: () => ({ width: 640, height: 360 }),
+    captureStream: () => assert.fail("page video must not be captured"),
+  };
+  const ui = {
+    video,
+    setVideo(next) {
+      this.video = next;
+    },
+    screen: { append: (next) => (appendedVideo = next) },
+  };
+  const context = {
+    state: { sourceVideo: video, videoStash: null, pipUi: ui },
+    document: pageDocument,
+    location: { hostname: "www.bilibili.com" },
+    getComputedStyle: () => ({ display: "block" }),
+    window: {},
+    chrome: {
+      runtime: { id: "test", sendMessage: () => Promise.resolve({}) },
+    },
+    PipCompanion: {
+      util: { getMessage: (key) => key },
+      site: {
+        isBilibiliHost: () => true,
+        isBilibiliLiveHost: () => false,
+        isHahowHost: () => false,
+      },
+      ContentSubtitles: { prepareNativeSubtitles() {} },
+    },
+  };
+  const source = readFileSync(
+    new URL("../src/content/pip/lifecycle.ts", import.meta.url),
+    "utf8",
+  ).replace(
+    "  return {\n    bindSourceVideo,",
+    "  globalThis.remountSourceVideoForTest = remountSourceVideo;\n  return {\n    bindSourceVideo,",
+  );
+  vm.runInNewContext(
+    ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 },
+    }).outputText,
+    context,
+  );
+
+  assert.equal(context.remountSourceVideoForTest(), true);
+  assert.equal(appendedVideo, video);
+  assert.equal(ui.video, video);
+});
+
+test("Bilibili iframe video stays in place and is mirrored from its stream", async () => {
   let pipVideo;
   let appendedVideo;
   let streamStopped = false;
@@ -277,7 +337,7 @@ test("Bilibili Document PiP keeps the player video in place and captures its str
   };
   const context = {
     state,
-    document: videoDocument,
+    document: {},
     location: { hostname: "www.bilibili.com" },
     console,
     performance: { now: () => now },
