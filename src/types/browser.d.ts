@@ -16,6 +16,7 @@ interface Window {
     data_?: Record<string, unknown>;
   };
   documentPictureInPicture?: {
+    readonly window: Window | null;
     requestWindow(options?: {
       width?: number;
       height?: number;

@@ -7,6 +7,24 @@ interface BilibiliPlaylistComponent {
 }
 
 (() => {
+  // Bilibili 播放器在分頁進入背景約 20 秒後會移除影片軌、只留聲音，造成 PiP 停格。
+  // PiP 開啟期間讓播放器視分頁為可見；只影響頁面本身，擴充功能仍讀到真實狀態。
+  function reportVisibleDuringPip(
+    key: "hidden" | "visibilityState",
+    visibleValue: false | "visible",
+  ) {
+    Object.defineProperty(document, key, {
+      configurable: true,
+      get: (): unknown =>
+        window.documentPictureInPicture?.window
+          ? visibleValue
+          : Reflect.get(Document.prototype, key, document),
+    });
+  }
+
+  reportVisibleDuringPip("hidden", false);
+  reportVisibleDuringPip("visibilityState", "visible");
+
   window.addEventListener(
     "message",
     (e) => {

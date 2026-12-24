@@ -828,7 +828,7 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
     if (!state.pipUi || !state.sourceVideo) return true;
     const wasPlaying = !state.sourceVideo.paused;
     globalThis.PipCompanion.ContentSubtitles.prepareNativeSubtitles();
-    // 背景分頁的影片會被 Chrome 停止解碼，擷取串流因此停格，所以直接移動影片元素。
+    // 頁面內的影片直接移進 PiP，不經擷取串流，與其他網站一致。
     // 只有 iframe 內的 Bilibili 影片仍用串流，避免跨文件搬移。
     const homeDocument =
       state.videoStash?.parent?.ownerDocument ??
