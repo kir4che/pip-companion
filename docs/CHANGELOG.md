@@ -1,3 +1,7 @@
+## 0.8.2
+
+- Fixed the Bilibili PiP picture still freezing about 20 seconds after switching to another tab, which 0.8.1 did not fully resolve
+
 ## 0.8.1
 
 - Fixed the Bilibili PiP picture freezing while audio kept playing after switching to another tab
