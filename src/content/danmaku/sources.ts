@@ -6,6 +6,7 @@
   const SOURCE_IS_BAHAMUT = site.isBahamutHost(location.hostname);
   const SOURCE_IS_BILIBILI_LIVE = site.isBilibiliLiveHost(location.hostname);
   const SOURCE_IS_HUYA = site.isHuyaHost(location.hostname);
+  const SOURCE_IS_DOUYIN_LIVE = site.isDouyinLiveHost(location.hostname);
 
   function getSuperChatColor(node: HTMLElement): string {
     const primary =
@@ -205,9 +206,16 @@
       '[class*="danmu" i], [class*="danmaku" i], [id*="danmu" i], [id*="danmaku" i]';
     const BILIBILI_LIVE_DANMAKU_SELECTOR = ".danmaku-item";
     const HUYA_DANMAKU_SELECTOR = ".msg-normal";
+    const DOUYIN_LIVE_DANMAKU_SELECTOR =
+      ".webcast-chatroom___item:not(.webcast-chatroom___bottom_message)";
 
     function getSiteDanmakuPageKey(): string {
-      if (SOURCE_IS_TWITCH || SOURCE_IS_BILIBILI_LIVE || SOURCE_IS_HUYA)
+      if (
+        SOURCE_IS_TWITCH ||
+        SOURCE_IS_BILIBILI_LIVE ||
+        SOURCE_IS_HUYA ||
+        SOURCE_IS_DOUYIN_LIVE
+      )
         return location.pathname.toLowerCase();
       if (SOURCE_IS_BAHAMUT) {
         const url = new URL(location.href);
@@ -234,6 +242,8 @@
       }
       if (SOURCE_IS_BILIBILI_LIVE) return document.querySelector("#chat-items");
       if (SOURCE_IS_HUYA) return document.querySelector("#chat-room__list");
+      if (SOURCE_IS_DOUYIN_LIVE)
+        return document.querySelector(".webcast-chatroom___list");
       if (!SOURCE_IS_BAHAMUT) return null;
 
       const video = document.querySelector("video");
@@ -253,6 +263,7 @@
           : TWITCH_MESSAGE_SELECTOR;
       if (SOURCE_IS_BILIBILI_LIVE) return BILIBILI_LIVE_DANMAKU_SELECTOR;
       if (SOURCE_IS_HUYA) return HUYA_DANMAKU_SELECTOR;
+      if (SOURCE_IS_DOUYIN_LIVE) return DOUYIN_LIVE_DANMAKU_SELECTOR;
       return BAHAMUT_DANMAKU_SELECTOR;
     }
 
@@ -261,8 +272,15 @@
       const candidates: Element[] = [];
       if (node instanceof Element) {
         const element = node;
-        if (element.matches(selector)) candidates.push(element);
-        candidates.push(...element.querySelectorAll(selector));
+        const selfMatches = element.matches(selector);
+        if (selfMatches) candidates.push(element);
+        const descendants = element.querySelectorAll(selector);
+        if (descendants.length > 0) {
+          candidates.push(...descendants);
+        } else if (!selfMatches) {
+          const ancestor = element.closest(selector);
+          if (ancestor) candidates.push(ancestor);
+        }
       } else if (node.parentElement) {
         const candidate = node.parentElement.closest(selector);
         if (candidate) candidates.push(candidate);
@@ -308,6 +326,47 @@
         author = (authorNode?.textContent || "").trim();
         messageNode = node.querySelector(".msg") || node;
       }
+      if (SOURCE_IS_DOUYIN_LIVE) {
+        if (
+          node.classList.contains("webcast-chatroom___bottom_message") ||
+          node.querySelector(".webcast-chatroom__room-message")
+        )
+          return null;
+        const [firstMarker, ...restMarkers] = node.querySelectorAll(
+          ".webcast-chatroom___content-with-emoji-text, .webcast-chatroom___content-with-emoji-emoji",
+        );
+        if (!firstMarker) return null;
+        let messageContainer: Element | null = firstMarker.parentElement;
+        for (const marker of restMarkers) {
+          while (
+            messageContainer &&
+            messageContainer !== node &&
+            !messageContainer.contains(marker)
+          ) {
+            messageContainer = messageContainer.parentElement;
+          }
+        }
+        messageNode =
+          messageContainer && messageContainer !== node
+            ? messageContainer
+            : node;
+        let cursor: Element | null = messageNode;
+        let authorNode: Element | null = null;
+        while (cursor && cursor !== node && !authorNode) {
+          let sibling = cursor.previousElementSibling;
+          while (sibling && !(sibling.textContent || "").trim()) {
+            sibling = sibling.previousElementSibling;
+          }
+          if (sibling) authorNode = sibling;
+          else cursor = cursor.parentElement;
+        }
+        if (authorNode) {
+          author = (authorNode.textContent || "")
+            .trim()
+            .replace(/[:：]\s*$/, "")
+            .trim();
+        }
+      }
       if (SOURCE_IS_TWITCH) {
         const body = node.querySelector(
           '[data-a-target="chat-line-message-body"], [data-a-target="chat-message-text"], .text-fragment, .message',
@@ -343,7 +402,8 @@
       }
 
       const { parts, text } = extractMessageContent(messageNode);
-      if (!text) return null;
+      const hasImageParts = parts.some((part) => part.type === "image");
+      if (!text && !hasImageParts) return null;
       return {
         text,
         parts,
@@ -356,7 +416,13 @@
       for (const candidate of getSiteDanmakuCandidates(node)) {
         const data = extractSiteDanmaku(candidate);
         if (!data) continue;
-        const signature = `${data.author || ""}\u0000${data.text || ""}`;
+        const contentKey =
+          data.text ||
+          (data.parts
+            ?.map((part) => (part.type === "image" ? part.src : part.text))
+            .join("\u0001") ??
+            "");
+        const signature = `${data.author || ""}\u0000${contentKey}`;
         if (processedSiteDanmaku.get(candidate) === signature) continue;
         processedSiteDanmaku.set(candidate, signature);
         collectedMessages.push(data);
@@ -372,7 +438,8 @@
         !SOURCE_IS_TWITCH &&
         !SOURCE_IS_BAHAMUT &&
         !SOURCE_IS_BILIBILI_LIVE &&
-        !SOURCE_IS_HUYA
+        !SOURCE_IS_HUYA &&
+        !SOURCE_IS_DOUYIN_LIVE
       )
         return;
 

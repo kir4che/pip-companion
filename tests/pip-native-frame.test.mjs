@@ -611,6 +611,7 @@ test("Bilibili videos in another document still open the custom Document PiP", a
         isHahowHost: () => false,
         isTwitchHost: () => false,
         isBahamutHost: () => false,
+        isDouyinLiveHost: () => false,
       },
       ContentPlayback: noopApi,
       ContentVideo: { getDocumentPip: () => pipWindowApi },
@@ -1266,6 +1267,7 @@ test("Hahow captureStream creates one stream per episode, preserves original inl
         isHahowHost: (h) => h === "hahow.in",
         isTwitchHost: () => false,
         isBahamutHost: () => false,
+        isDouyinLiveHost: () => false,
       },
       ContentPlayback: noop,
       ContentVideo: {
@@ -1493,6 +1495,7 @@ test("frame stall tracking throttles requestVideoFrameCallback probes and still 
         isHahowHost: () => false,
         isTwitchHost: () => false,
         isBahamutHost: () => false,
+        isDouyinLiveHost: () => false,
       },
       ContentPlayback: noop,
       ContentVideo: {

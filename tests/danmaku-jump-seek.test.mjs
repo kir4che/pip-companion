@@ -39,6 +39,7 @@ function createJump({
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
         isHuyaHost: () => false,
+        isDouyinLiveHost: () => false,
         isTwitchHost: () => false,
         isBahamutHost: () => false,
       },

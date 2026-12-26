@@ -741,6 +741,7 @@ interface PipCompanionSiteUtils {
   isTwitchHost(hostname: string): boolean;
   isBahamutHost(hostname: string): boolean;
   isHuyaHost(hostname: string): boolean;
+  isDouyinLiveHost(hostname: string): boolean;
   isNetflixHost(hostname: string): boolean;
   isHahowHost(hostname: string): boolean;
   isGamerHost(hostname: string): boolean;

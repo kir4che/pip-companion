@@ -24,6 +24,7 @@ function createDanmaku(enabled = true) {
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
         isHuyaHost: () => false,
+        isDouyinLiveHost: () => false,
         isTwitchHost: () => false,
         isBahamutHost: () => false,
       },
@@ -108,6 +109,7 @@ test("PiP active stops emitting to main renderer, clears residual main danmaku, 
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
         isHuyaHost: () => false,
+        isDouyinLiveHost: () => false,
         isTwitchHost: () => false,
         isBahamutHost: () => false,
       },
@@ -228,4 +230,137 @@ test("PiP active stops emitting to main renderer, clears residual main danmaku, 
   assert.equal(mainRenderer.emitted.length, 2);
   assert.equal(mainRenderer.emitted[1].data.text, "after-pip-close");
   assert.equal(pipRenderer.emitted.length, 3);
+});
+
+test("Douyin live only renders danmaku inside PiP and disconnects observer when PiP closes", () => {
+  const createdRenderers = [];
+  const sourceVisibleHistory = [];
+  let sourcesDeps = null;
+  const noop = () => ({ checkAndBind() {}, destroy() {}, setSourceVideo() {} });
+  const mainDoc = { querySelector: () => null };
+  const pipScreen = { ownerDocument: null };
+  const pipDoc = {
+    defaultView: null,
+    querySelector: (sel) => (sel === ".screen" ? pipScreen : null),
+  };
+  pipScreen.ownerDocument = pipDoc;
+  const pipWin = { closed: false, document: pipDoc };
+  pipDoc.defaultView = pipWin;
+  const video = {
+    playbackRate: 1,
+    paused: false,
+    ownerDocument: mainDoc,
+    parentElement: { ownerDocument: mainDoc },
+    closest: () => null,
+    addEventListener() {},
+  };
+
+  const context = {
+    AbortController,
+    document: mainDoc,
+    PipCompanion: {
+      danmakuSettings: { STORAGE_KEY: "danmakuStyle", normalize: () => ({}) },
+      site: {
+        isYouTubeHost: () => false,
+        isBilibiliHost: () => false,
+        isBilibiliLiveHost: () => false,
+        isHuyaHost: () => false,
+        isDouyinLiveHost: () => true,
+        isTwitchHost: () => false,
+        isBahamutHost: () => false,
+      },
+      ContentVideo: { findVideo: () => video },
+      ContentBilibiliDanmaku: { create: noop },
+      ContentDanmakuSources: {
+        create(deps) {
+          sourcesDeps = deps;
+          return {
+            checkAndBind() {
+              sourceVisibleHistory.push(deps.isVisible());
+            },
+            destroy() {},
+          };
+        },
+      },
+      ContentExtraBilibiliDanmaku: { create: noop },
+      ContentYouTubeDanmaku: { create: noop },
+      ContentDanmakuRenderer: {
+        create(container, deps, options) {
+          const overlay = {
+            isConnected: true,
+            hidden: !deps.isVisible(),
+            ownerDocument: container.ownerDocument,
+          };
+          const handle = {
+            container,
+            overlay,
+            isPip: Boolean(options?.isPip),
+            emitted: [],
+            updateStyle() {},
+            updateVisibility() {
+              overlay.hidden = !deps.isVisible();
+            },
+            setPaused() {},
+            setPlaybackRate() {},
+            clear() {},
+            emit(data, emitOptions) {
+              this.emitted.push({ data, options: emitOptions });
+            },
+            destroy() {
+              overlay.isConnected = false;
+            },
+          };
+          createdRenderers.push(handle);
+          return handle;
+        },
+      },
+    },
+    chrome: {
+      storage: {
+        onChanged: { addListener() {} },
+        local: {
+          get(_keys, callback) {
+            callback({ danmakuEnabled: true });
+          },
+          set() {},
+        },
+      },
+    },
+    location: { hostname: "live.douyin.com" },
+    state: { sourceVideo: video, pipWindow: null },
+    window: { addEventListener() {} },
+  };
+  vm.runInNewContext(source, context);
+
+  // 未開 PiP 時不建立 main renderer，且 sources 不應處於 visible 狀態
+  context.broadcastDanmaku({ text: "before-pip" });
+  assert.equal(createdRenderers.length, 0);
+  assert.equal(sourcesDeps.isVisible(), false);
+  assert.equal(sourceVisibleHistory.at(-1), false);
+
+  // 開啟 PiP：sources 變為 visible 並綁定，彈幕送進 PiP renderer
+  context.state.pipWindow = pipWin;
+  context.initDanmakuInPip(pipWin, video);
+  const pipRenderer = createdRenderers.find((r) => r.isPip);
+  assert.ok(pipRenderer);
+  assert.equal(sourcesDeps.isVisible(), true);
+  assert.equal(sourceVisibleHistory.at(-1), true);
+
+  sourcesDeps.broadcast({ text: "天霸加油" });
+  assert.deepEqual(
+    pipRenderer.emitted.map((e) => e.data.text),
+    ["天霸加油"],
+  );
+
+  // 關閉 PiP：sources 重新檢查並回到不可見狀態，不再建立 main renderer
+  context.state.pipWindow = null;
+  context.destroyDanmakuInPip();
+  assert.equal(sourcesDeps.isVisible(), false);
+  assert.equal(sourceVisibleHistory.at(-1), false);
+  context.broadcastDanmaku({ text: "after-pip" });
+  assert.equal(
+    createdRenderers.filter((r) => !r.isPip).length,
+    0,
+    "Douyin live must not render duplicate danmaku onto native player",
+  );
 });

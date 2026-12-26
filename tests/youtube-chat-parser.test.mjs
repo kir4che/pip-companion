@@ -18,6 +18,7 @@ function parser() {
         isBahamutHost: () => false,
         isBilibiliLiveHost: () => false,
         isHuyaHost: () => false,
+        isDouyinLiveHost: () => false,
       },
       util: {
         parseTime: (value) =>

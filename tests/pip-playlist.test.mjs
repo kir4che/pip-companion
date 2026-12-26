@@ -347,6 +347,7 @@ test("clicks a semantic next-lesson link outside the player without a playlist",
         isBahamutHost: () => false,
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
+        isDouyinLiveHost: () => false,
       },
       util: { getMessage: () => "" },
       ContentPlaylist: {

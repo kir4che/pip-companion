@@ -699,7 +699,8 @@ globalThis.PipCompanion.ContentPipLifecycle = (() => {
           (IS_YOUTUBE ||
             IS_BILIBILI ||
             globalThis.PipCompanion.site.isTwitchHost(location.hostname) ||
-            globalThis.PipCompanion.site.isBahamutHost(location.hostname)) &&
+            globalThis.PipCompanion.site.isBahamutHost(location.hostname) ||
+            globalThis.PipCompanion.site.isDouyinLiveHost(location.hostname)) &&
           matchesShortcut(e, state.shortcuts.danmakuShortcut),
         matchesScreenshotShortcut: (e) =>
           state.screenshotEnabled &&

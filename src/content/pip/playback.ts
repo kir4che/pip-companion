@@ -107,6 +107,7 @@ globalThis.PipCompanion.ContentPlayback = (() => {
 
     if (
       site.isBilibiliLiveHost(location.hostname) ||
+      site.isDouyinLiveHost(location.hostname) ||
       document.querySelector("#live-player, .live-room-app")
     )
       return true;

@@ -360,10 +360,16 @@ function onPageKeyDown(e: KeyboardEvent) {
     toggleFloatingComments();
     return;
   }
+  const canToggleDanmakuOnPage =
+    IS_YOUTUBE ||
+    IS_BILIBILI ||
+    IS_TWITCH ||
+    IS_BAHAMUT ||
+    (IS_DOUYIN_LIVE && globalThis.PipCompanion.ContentPipLifecycle.isPipOpen());
   if (
     state.danmakuEnabled &&
     isDanmakuEnabled() &&
-    (IS_YOUTUBE || IS_BILIBILI || IS_TWITCH || IS_BAHAMUT) &&
+    canToggleDanmakuOnPage &&
     matchesShortcut(e, state.shortcuts.danmakuShortcut)
   ) {
     e.preventDefault();
@@ -651,7 +657,13 @@ function scanPage() {
       globalThis.PipCompanion.ContentPipLifecycle.recoverStalledPipVideo();
   }
   if (IS_YOUTUBE) checkAndBindDanmakuChat();
-  if (IS_TWITCH || IS_BAHAMUT || IS_HUYA || isBilibiliLivePage())
+  if (
+    IS_TWITCH ||
+    IS_BAHAMUT ||
+    IS_HUYA ||
+    IS_DOUYIN_LIVE ||
+    isBilibiliLivePage()
+  )
     checkAndBindSiteDanmaku();
   if (!video) {
     if (state.sourceVideo && !state.sourceVideo.isConnected) {

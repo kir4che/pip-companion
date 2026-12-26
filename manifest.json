@@ -58,6 +58,7 @@
         "*://ani.gamer.com.tw/*",
         "*://huya.com/*",
         "*://*.huya.com/*",
+        "*://live.douyin.com/*",
         "*://netflix.com/*",
         "*://*.netflix.com/*"
       ],

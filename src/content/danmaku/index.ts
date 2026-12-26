@@ -14,12 +14,18 @@ const DANMAKU_IS_BILIBILI_LIVE = danmakuSiteUtils.isBilibiliLiveHost(
 const DANMAKU_IS_TWITCH = danmakuSiteUtils.isTwitchHost(location.hostname);
 const DANMAKU_IS_BAHAMUT = danmakuSiteUtils.isBahamutHost(location.hostname);
 const DANMAKU_IS_HUYA = danmakuSiteUtils.isHuyaHost(location.hostname);
+const DANMAKU_IS_DOUYIN_LIVE = danmakuSiteUtils.isDouyinLiveHost(
+  location.hostname,
+);
 const DANMAKU_IS_SUPPORTED_SITE =
   DANMAKU_IS_YOUTUBE ||
   DANMAKU_IS_BILIBILI ||
   DANMAKU_IS_TWITCH ||
   DANMAKU_IS_BAHAMUT ||
-  DANMAKU_IS_HUYA;
+  DANMAKU_IS_HUYA ||
+  DANMAKU_IS_DOUYIN_LIVE;
+// 抖音直播原頁已有原生 Canvas 彈幕，僅在 PiP 視窗中渲染，避免與原頁重疊。
+const DANMAKU_PIP_ONLY_SITE = DANMAKU_IS_DOUYIN_LIVE;
 const REPLAY_LATE_TOLERANCE_SECONDS = 5;
 // 依解析器的 600 秒上限及最慢 50% 速度設定計算
 const MAX_ADVANCED_DANMAKU_RESTORE_SECONDS = 1200;
@@ -54,6 +60,7 @@ function updateAllDanmakuVisibility(): void {
     DANMAKU_IS_TWITCH ||
     DANMAKU_IS_BAHAMUT ||
     DANMAKU_IS_HUYA ||
+    DANMAKU_IS_DOUYIN_LIVE ||
     DANMAKU_IS_BILIBILI_LIVE
   )
     checkAndBindSiteDanmaku();
@@ -141,7 +148,7 @@ function getMainPlayer(): HTMLElement | null {
 }
 
 function ensureMainRenderer(): DanmakuRendererHandle | null {
-  if (isPipDanmakuActive()) return null;
+  if (DANMAKU_PIP_ONLY_SITE || isPipDanmakuActive()) return null;
   const player = getMainPlayer();
   if (!player) return null;
   if (
@@ -212,6 +219,7 @@ function initDanmakuInPip(
     DANMAKU_IS_TWITCH ||
     DANMAKU_IS_BAHAMUT ||
     DANMAKU_IS_HUYA ||
+    DANMAKU_IS_DOUYIN_LIVE ||
     DANMAKU_IS_BILIBILI_LIVE
   )
     checkAndBindSiteDanmaku();
@@ -224,6 +232,7 @@ function destroyDanmakuInPip(): void {
   pipDanmakuRenderer?.destroy();
   pipDanmakuRenderer = null;
   mainDanmakuRenderer?.updateVisibility();
+  if (DANMAKU_PIP_ONLY_SITE) checkAndBindSiteDanmaku();
 }
 
 function setDanmakuPaused(paused: boolean): void {
@@ -318,7 +327,8 @@ function clearDanmaku(): void {
 const danmakuSourcesController =
   globalThis.PipCompanion.ContentDanmakuSources.create({
     isSettingsLoaded: () => danmakuSettingsLoaded,
-    isVisible: isDanmakuVisible,
+    isVisible: () =>
+      isDanmakuVisible() && (!DANMAKU_PIP_ONLY_SITE || isPipDanmakuActive()),
     broadcast: broadcastDanmaku,
     clear: clearDanmaku,
     getSourceVideo: () => state.sourceVideo,

@@ -13,7 +13,18 @@ globalThis.PipCompanion.ContentVideo = (() => {
     ".bilibili-player-video video", // Bilibili
     "#ani_video_html5_api", // Bahamut
     ".anime_video_area video", // Bahamut
+    ".douyin-player video", // Douyin Live
+    ".__livingPlayer__ video", // Douyin Live
   ];
+  const DOUYIN_LIVE_PLAYER_CONTAINERS = ".douyin-player, .__livingPlayer__";
+
+  function isDouyinLivePage(): boolean {
+    return (
+      globalThis.PipCompanion.site?.isDouyinLiveHost?.(
+        globalThis.location?.hostname ?? "",
+      ) ?? false
+    );
+  }
 
   function getDocumentPip() {
     return window.documentPictureInPicture ?? null;
@@ -57,6 +68,13 @@ globalThis.PipCompanion.ContentVideo = (() => {
     }
 
     let score = area;
+    // 抖音直播主串流為 Infinity duration，優先於同容器內的有限長度禮物特效動畫。
+    if (
+      isDouyinLivePage() &&
+      video.readyState >= 1 &&
+      !Number.isFinite(video.duration)
+    )
+      score += 2e9;
     // 正在播放中（未暫停且未結束）優先權最高，避免抓到靜態或暫停的殘留節點。
     if (!video.paused && !video.ended) score += 1e9;
     // 已載入目前影格或具備足夠資料
@@ -119,6 +137,14 @@ globalThis.PipCompanion.ContentVideo = (() => {
       );
       if (preferred) return preferred;
     }
+
+    // 抖音直播主影片移入 PiP 後，只要主播放器容器仍在頁面上，
+    // 不退回全頁掃描，避免換綁到禮物特效或推薦預覽影片。
+    if (
+      isDouyinLivePage() &&
+      document.querySelector(DOUYIN_LIVE_PLAYER_CONTAINERS)
+    )
+      return null;
 
     const light = pickBestVideo(document.querySelectorAll("video"));
     if (light) return light;

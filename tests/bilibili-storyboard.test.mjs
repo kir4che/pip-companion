@@ -53,6 +53,7 @@ function setup(fetchHandler, initialPath = "/bangumi/play/ep476878") {
       isBilibiliHost: (host) => host.includes("bilibili.com"),
       isBilibiliLiveHost: () => false,
       isHuyaHost: () => false,
+      isDouyinLiveHost: () => false,
       isBahamutHost: () => false,
       isNetflixHost: () => false,
       parseBilibiliVideoPath: (pathname) => {

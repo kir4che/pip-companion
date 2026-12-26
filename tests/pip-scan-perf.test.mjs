@@ -154,6 +154,7 @@ function createIndexHarness() {
     IS_TWITCH: false,
     IS_BAHAMUT: false,
     IS_HUYA: false,
+    IS_DOUYIN_LIVE: false,
     SHORTCUT_KEYS: [],
     SHORTCUT_DEFAULTS: {},
     DEFAULT_SEEK_SECONDS: 5,
@@ -471,6 +472,7 @@ test("updatePlaybackUi diffs DOM writes and caches playlist checks when playback
         isTwitchHost: () => false,
         isBilibiliHost: () => false,
         isBilibiliLiveHost: () => false,
+        isDouyinLiveHost: () => false,
       },
       PipAudio: {
         getVolumePercent: (v) => v.volume * 100,
